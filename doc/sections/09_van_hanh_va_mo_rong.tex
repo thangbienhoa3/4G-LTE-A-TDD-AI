@@ -1,0 +1,102 @@
+\chapter{Vận hành, triển khai và mở rộng}
+\label{chap:ops}
+
+\section{Các stage vận hành}
+
+Một run sản xuất nên là pipeline bất biến:
+
+\begin{enumerate}
+  \item \textbf{Generate}: sinh shard mới, không ghi đè file cũ.
+  \item \textbf{Audit}: kiểm schema, thống kê, leakage và checksum.
+  \item \textbf{Train}: tạo run directory mới chứa config khóa và log.
+  \item \textbf{Evaluate}: chạy test độc lập, không sửa checkpoint.
+  \item \textbf{Export}: đóng gói MATLAB với tensor parity.
+  \item \textbf{System test}: chạy 3GPP-inspired suite và link-level suite.
+  \item \textbf{Promote}: chỉ copy/đánh dấu artifact nếu mọi gate pass.
+\end{enumerate}
+
+Mỗi artifact phải truy ngược được: model $\rightarrow$ run config $\rightarrow$
+dataset manifest $\rightarrow$ generator commit $\rightarrow$ scenario/seed.
+Không đặt tên duy nhất là \code{best.pt}; dùng registry hoặc metadata bên cạnh để
+phân biệt các phiên bản.
+
+\section{Giám sát drift khi dùng dữ liệu thực}
+
+Không có perfect channel online nên giám sát proxy:
+
+\begin{itemize}
+  \item distribution SNR, Doppler estimate, SRS age, allocation và cell/site;
+  \item năng lượng LS, residual ratio $\lVert\Delta H\rVert/\lVert H_{base}\rVert$;
+  \item EVM, CRC/BLER, HARQ retransmission và decoder confidence;
+  \item tỷ lệ feature clip/missing và latency.
+\end{itemize}
+
+Drift không tự động kích hoạt training bằng dữ liệu chưa nhãn. Nó tạo cảnh báo,
+thu thập tập kiểm tra và review. Rollback phải là thao tác metadata/registry nhanh,
+không cần build lại model.
+
+\section{Thêm feature mới: ví dụ CFO}
+
+Quy trình thêm CFO không chỉ sửa số kênh input:
+
+\begin{enumerate}
+  \item định nghĩa \code{cfo\_norm}, đơn vị, range, clipping và nguồn ước lượng;
+  \item tăng schema version và feature fingerprint;
+  \item cập nhật MATLAB generator, manifest, loader và test permutation;
+  \item cập nhật model config/stem, checkpoint migration policy và MATLAB export;
+  \item sinh lại dữ liệu; không điền CFO=0 cho dataset cũ rồi xem như tương đương;
+  \item ablation có/không CFO và CFO estimate noise;
+  \item cập nhật parity tensor và link-level impairment test.
+\end{enumerate}
+
+Nếu CFO chỉ được biết sau một bước ước lượng khác, dữ liệu train phải dùng sai số
+của bước đó, không dùng CFO ground-truth lý tưởng. Nguyên tắc tương tự áp dụng
+cho timing offset, delay spread estimate hoặc power-control state.
+
+\section{Tối ưu inference}
+
+Thứ tự an toàn: export FP32 parity, sau đó đánh giá FP16. Với mỗi precision:
+
+\begin{itemize}
+  \item kiểm layer-wise và end-to-end error;
+  \item đánh giá NMSE/BLER, không chỉ cosine similarity tensor;
+  \item kiểm outlier của LS/SRS và FiLM scale;
+  \item đo latency end-to-end gồm chuyển dữ liệu và overlap-add.
+\end{itemize}
+
+GroupNorm/SiLU/FiLM có thể cần fusion hoặc kernel riêng. Nếu backend không hỗ
+trợ, thay đổi kiến trúc phải được retrain và chạy lại toàn bộ gate.
+
+\section{Rủi ro và biện pháp}
+
+\begin{longtable}{p{0.25\textwidth}p{0.33\textwidth}p{0.31\textwidth}}
+\caption{Risk register tối thiểu.}\label{tab:risk}\\
+\toprule
+Rủi ro & Dấu hiệu & Giảm thiểu \\
+\midrule
+\endfirsthead
+\toprule
+Rủi ro & Dấu hiệu & Giảm thiểu \\
+\midrule
+Leakage & Test gần train bất thường & Split trajectory, duplicate/hash audit. \\
+Simulation gap & Offline tốt, field xấu & Impairment/OOD test, dữ liệu đo, domain randomization. \\
+Metadata mismatch & FiLM nhạy SNR/Doppler & Jitter/dropout, confidence flag. \\
+Cross-language mismatch & MATLAB khác Python & Layer-wise parity package. \\
+Metric mismatch & NMSE tốt, BLER không tốt & Link-level gate và slice analysis. \\
+Non-reproducible resume & Run tiếp tục lệch & Lưu toàn state/RNG/manifest. \\
+Silent schema change & Model chạy nhưng sai & Version + fingerprint + fail closed. \\
+Runtime miss & GPU lab nhanh, target chậm & Benchmark trên target và p95/p99. \\
+\bottomrule
+\end{longtable}
+
+\section{Checklist trước phát hành}
+
+\begin{itemize}[label=$\square$]
+  \item Dataset manifest, checksum và audit report đã lưu.
+  \item Config/model/code hash và ba seed training có thể truy vết.
+  \item Offline, parity, OOD, link-level và runtime reports đều pass.
+  \item Tolerance, threshold và operating range được ghi trước kết quả cuối.
+  \item Model card nêu phạm vi LTE SISO, data coverage và giới hạn.
+  \item Rollback artifact đã được thử tải và chạy.
+\end{itemize}
+

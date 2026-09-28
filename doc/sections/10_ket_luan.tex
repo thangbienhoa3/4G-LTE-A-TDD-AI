@@ -1,0 +1,24 @@
+\chapter{Kết luận và lộ trình thực hiện}
+
+Kiến trúc đề xuất kết hợp chuẩn LTE và mô hình học residual: dữ liệu được sinh
+theo waveform/kênh có provenance, hợp đồng tensor khóa chặt, LS interpolation là
+baseline, CNN hiệu chỉnh có FiLM theo ngữ cảnh, huấn luyện theo NMSE và kiểm thử
+đến BER/BLER/EVM. Giá trị lớn nhất của thiết kế không nằm ở một layer cụ thể mà
+ở chuỗi bằng chứng xuyên suốt từ mẫu dữ liệu tới hành vi liên kết.
+
+Lộ trình triển khai thực tế:
+
+\begin{enumerate}
+  \item chạy smoke generator và audit contract;
+  \item train cấu hình Debug để xác nhận forward/backward/checkpoint;
+  \item sinh tập đầy đủ, đóng băng manifest và train cấu hình Balanced ba seed;
+  \item chọn bằng validation Pareto, khóa checkpoint;
+  \item chạy held-out test, MATLAB parity, OOD và link-level;
+  \item chỉ sau khi pass mới tối ưu precision/runtime và phát hành artifact.
+\end{enumerate}
+
+Các tuyên bố hợp lệ phải giới hạn trong miền đã kiểm tra. ``Tốt hơn LS trên tập
+test X'' là kết luận có thể chứng minh; ``đạt chuẩn 3GPP'' chỉ hợp lệ khi toàn bộ
+điều kiện và thủ tục conformance tương ứng được thực hiện. Cách diễn đạt chính
+xác giúp tránh chuyển một kết quả nghiên cứu tốt thành cam kết hệ thống quá mức.
+

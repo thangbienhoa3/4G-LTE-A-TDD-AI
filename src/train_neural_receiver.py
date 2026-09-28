@@ -1,10 +1,10 @@
 """Train the neural receiver on a CUDA GPU with resumable checkpoints.
 
 Example in a notebook:
-    %run train_neural_receiver.py --checkpoint-dir /content/drive/MyDrive/neural_receiver/checkpoints
+    %run src/train_neural_receiver.py --checkpoint-dir /content/checkpoints
 
 Example in a terminal:
-    python train_neural_receiver.py --checkpoint-dir ./checkpoints
+    python src/train_neural_receiver.py --checkpoint-dir artifacts/checkpoints/neural_receiver
 """
 
 from __future__ import annotations
@@ -18,6 +18,8 @@ from neural_receiver_core import E2ESystem, device, ebno_db_max, ebno_db_min
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse and validate neural-receiver training options."""
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iterations", type=int, default=30_000)
     parser.add_argument("--batch-size", type=int, default=128)
@@ -28,7 +30,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--checkpoint-dir",
         type=Path,
-        default=Path("checkpoints"),
+        default=Path("artifacts/checkpoints/neural_receiver"),
         help="Use a persistent path such as Google Drive.",
     )
     parser.add_argument(
@@ -36,7 +38,13 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Ignore an existing latest checkpoint and start from iteration zero.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    for name in ("iterations", "batch_size", "checkpoint_every", "log_every"):
+        if getattr(args, name) < 1:
+            parser.error(f"--{name.replace('_', '-')} must be positive.")
+    if args.learning_rate <= 0:
+        parser.error("--learning-rate must be positive.")
+    return args
 
 
 def save_checkpoint(
@@ -46,6 +54,8 @@ def save_checkpoint(
     iteration: int,
     args: argparse.Namespace,
 ) -> None:
+    """Atomically save enough state to resume one training run."""
+
     payload = {
         "iteration": iteration,
         "model_state_dict": model.state_dict(),
@@ -59,10 +69,22 @@ def save_checkpoint(
             "seed": args.seed,
         },
     }
-    torch.save(payload, path)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    torch.save(payload, temporary)
+    temporary.replace(path)
+
+
+def save_evaluation_weights(path: Path, model: E2ESystem) -> None:
+    """Atomically save only the neural receiver's evaluation weights."""
+
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    torch.save(model.neural_receiver.state_dict(), temporary)
+    temporary.replace(path)
 
 
 def main(args: argparse.Namespace) -> None:
+    """Train on simulated OFDM batches until completion or interruption."""
+
     if not torch.cuda.is_available() or device.type != "cuda":
         raise RuntimeError(
             "Training requires an A100/CUDA session. Current device: " f"{device}"
@@ -117,14 +139,14 @@ def main(args: argparse.Namespace) -> None:
 
             if (iteration + 1) % args.checkpoint_every == 0:
                 save_checkpoint(latest_path, model, optimizer, iteration, args)
-                torch.save(model._neural_receiver.state_dict(), weights_path)
+                save_evaluation_weights(weights_path, model)
                 print(f"Saved checkpoint at iteration {iteration:,}")
     except KeyboardInterrupt:
         print("Training interrupted; saving progress before exit.")
     finally:
         if last_completed >= 0:
             save_checkpoint(latest_path, model, optimizer, last_completed, args)
-            torch.save(model._neural_receiver.state_dict(), weights_path)
+            save_evaluation_weights(weights_path, model)
             print(f"Latest checkpoint: {latest_path}")
             print(f"Evaluation weights: {weights_path}")
 

@@ -1,0 +1,98 @@
+\chapter{Thu thập và sinh dữ liệu LTE}
+\label{chap:data}
+
+\section{Nguồn dữ liệu và nguyên tắc chung}
+
+Với ước lượng kênh, dữ liệu đo thực là đích cuối nhưng thường không cung cấp
+perfect channel để làm nhãn. Giai đoạn phát triển vì vậy dùng mô phỏng LTE chuẩn
+để kiểm soát ground truth, sau đó dùng dữ liệu đo hoặc kênh ngoài miền làm kiểm
+thử robustness. LTE Toolbox là nguồn tham chiếu thực thi cho waveform, reference
+measurement channel và conformance-style test~\cite{mathworks_lte_ug,mathworks_lte_rmc}.
+
+Mỗi mẫu phải đại diện cho một trạng thái vật lý có thể giải thích được, không
+phải một tensor ngẫu nhiên tách rời. Trạng thái tối thiểu gồm profile đa đường,
+delay spread, Doppler, SNR, allocation PRB, SRS age, cấu hình cyclic prefix,
+seed quỹ đạo và chỉ số subframe.
+
+\section{Ma trận kịch bản}
+
+Thiết kế tập dữ liệu theo factorial có kiểm soát. Một ma trận khởi đầu hợp lý:
+
+\begin{table}[htbp]
+\centering
+\caption{Không gian kịch bản đề xuất cho sinh dữ liệu.}
+\label{tab:scenario}
+\begin{tabularx}{\textwidth}{p{0.23\textwidth}X p{0.24\textwidth}}
+\toprule
+Biến & Giá trị gợi ý & Vai trò \\
+\midrule
+SNR & $-10,-5,0,5,10,15,20,25,30$ dB & Bao phủ outage đến vùng bão hòa. \\
+Doppler & $0,5,30,70,120,300$ Hz & Tĩnh, đi bộ, xe và biến thiên nhanh. \\
+Profile & EPA, EVA, ETU; thêm profile cấu hình theo dự án & Đa dạng delay spread. \\
+Allocation & Toàn băng và nhiều độ rộng PRB, vị trí mép/giữa & Tránh overfit phổ và băng thông. \\
+SRS age & $0,1,2,4,8$ đơn vị thời gian hệ thống & Đo giá trị của thông tin kênh cũ. \\
+Seed trajectory & Rời nhau theo split & Ngăn cùng realization xuất hiện ở nhiều split. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Không nhất thiết lấy Cartesian product đầy đủ nếu chi phí quá lớn. Có thể dùng
+Latin hypercube hoặc lấy mẫu trọng số theo distribution khai thác, nhưng luôn
+giữ một bộ grid cố định để so sánh model-to-model. Phải lưu xác suất lấy mẫu để
+có thể reweight metric về phân bố mục tiêu.
+
+\section{Quy trình sinh một mẫu}
+
+\begin{enumerate}
+  \item Lấy \code{scenario\_id}, \code{trajectory\_seed} và
+        \code{subframe\_index} từ manifest thiết kế trước.
+  \item Tạo resource grid đúng TS~36.211, ánh xạ DM-RS/PUSCH và SRS nếu có.
+  \item Sinh waveform, đưa qua mô hình fading liên tục theo quỹ đạo; không reset
+        trạng thái kênh giữa các subframe thuộc cùng trajectory.
+  \item Cộng AWGN sau khi xác định chính xác quy ước SNR: trên sample, resource
+        element hay năng lượng ký hiệu. Ghi công thức vào metadata.
+  \item Đồng bộ/FFT bằng cùng giả định sẽ dùng khi đánh giá; trích LS tại pilot.
+  \item Tính perfect channel bằng đáp ứng của bộ lọc kênh trên cùng grid làm nhãn.
+  \item Nội suy SRS lên trục subcarrier, tính tuổi SRS, ghép bảy feature.
+  \item Chọn scale chỉ từ quan sát LS nhiễu của mẫu hiện tại; áp cùng scale cho
+        input và target, rồi ghi scale để đảo biến đổi khi cần.
+  \item Kiểm tra hữu hạn, năng lượng, shape; ghi vào HDF5 theo chunk.
+\end{enumerate}
+
+\section{Tách train--validation--test theo quỹ đạo}
+
+Random split theo từng subframe là sai nếu các subframe liền nhau chia sẻ fading
+trajectory. Hiện thực mặc định dùng seed $1$--$700$ cho train, $701$--$850$ cho
+validation và $851$--$1000$ cho test, tương ứng khoảng $7000/1500/1500$ mẫu.
+Con số có thể thay đổi, nhưng tập seed phải rời nhau và được đóng băng trước khi
+nhìn kết quả test.
+
+Kiểm tra bắt buộc:
+\begin{equation}
+ S_{\rm train}\cap S_{\rm val}=S_{\rm train}\cap S_{\rm test}
+ =S_{\rm val}\cap S_{\rm test}=\varnothing.
+\end{equation}
+Ngoài seed, cần kiểm tra hash của tensor và cặp
+\code{(trajectory\_id, subframe\_index)} để phát hiện duplicate do resume sinh
+dữ liệu.
+
+\section{Các lỗi dữ liệu thường làm metric đẹp giả}
+
+\begin{itemize}
+  \item Dùng perfect channel để chuẩn hóa input hoặc tạo feature phụ.
+  \item Nội suy pilot bằng cả symbol tương lai mà lúc triển khai chưa quan sát.
+  \item Reset kênh cho mỗi mẫu khiến bài toán khác với kênh biến thiên liên tục.
+  \item Trộn subframe cùng trajectory vào train và test.
+  \item Đặt SNR là metadata lý tưởng trong mô phỏng nhưng triển khai lại dùng SNR
+        ước lượng có sai số mà không huấn luyện cho sai số đó.
+  \item Chỉ sinh một allocation cố định, khiến mạng học vị trí phổ thay vì quy
+        luật kênh.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.98\textwidth}{!}{\input{figures/data_lineage}}
+  \caption{Dòng dữ liệu và các điểm phải lưu provenance.}
+  \label{fig:lineage}
+\end{figure}
+

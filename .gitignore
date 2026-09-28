@@ -22,3 +22,21 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# Local datasets and generated experiment artifacts
+data/
+artifacts/checkpoints/
+artifacts/results/
+artifacts/models/*.mat
+artifacts/models/*.pt
+
+# LaTeX build outputs
+doc/*.aux
+doc/*.bbl
+doc/*.blg
+doc/*.lof
+doc/*.log
+doc/*.lot
+doc/*.out
+doc/*.pdf
+doc/*.toc

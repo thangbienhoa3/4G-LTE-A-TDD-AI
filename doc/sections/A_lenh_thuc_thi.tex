@@ -1,0 +1,115 @@
+\chapter{Lệnh thực thi tham chiếu}
+\label{app:commands}
+
+Các lệnh dưới đây chạy từ thư mục gốc dự án. Điều chỉnh đường dẫn dữ liệu theo
+máy. Trước run dài, luôn chạy smoke test.
+
+\section{Sinh dữ liệu MATLAB}
+
+\begin{lstlisting}[language=Matlab]
+% Trong MATLAB, từ thư mục gốc dự án
+addpath("matlab");
+generate_siso_channel_data("data/lte_smoke", SmokeTest=true);
+
+% Tập đầy đủ mặc định: seed train/val/test rời nhau
+generate_siso_channel_data("data/siso_h5", ...
+    SamplesPerSeed=10, SamplesPerFile=2000, BatchSize=64);
+\end{lstlisting}
+
+\section{Audit dữ liệu}
+
+\begin{lstlisting}[language=bash]
+python src/sanity_check_siso_h5.py data/siso_h5
+\end{lstlisting}
+
+Nếu dự án dùng manifest đã xác minh, truyền file đó khi train. Không tiếp tục nếu
+audit báo seed overlap, missing attribute hoặc shape sai.
+
+\section{Smoke training}
+
+\begin{lstlisting}[language=bash]
+python src/train_siso_channel_estimator.py \
+  --train "data/siso_h5/train_*.h5" \
+  --val "data/siso_h5/val_*.h5" \
+  --output-dir artifacts/checkpoints/siso_smoke \
+  --epochs 2 --batch-size 4 --channels 16 --blocks 2 \
+  --chunk-size 144 --chunk-overlap 24 \
+  --device cpu --smoke-test
+\end{lstlisting}
+
+\section{Training balanced trên GPU}
+
+\begin{lstlisting}[language=bash]
+python src/train_siso_channel_estimator.py \
+  --train "data/siso_h5/train_*.h5" \
+  --val "data/siso_h5/val_*.h5" \
+  --dataset-manifest data/siso_h5/manifest.json \
+  --output-dir artifacts/checkpoints/siso_balanced \
+  --epochs 50 --batch-size 16 --learning-rate 0.001 \
+  --channels 32 --blocks 4 \
+  --chunk-size 300 --chunk-overlap 48 \
+  --workers 4 --patience 10 --seed 42 \
+  --device cuda --amp --phase-augmentation
+\end{lstlisting}
+
+\section{Resume}
+
+\begin{lstlisting}[language=bash]
+python src/train_siso_channel_estimator.py \
+  --train "data/siso_h5/train_*.h5" \
+  --val "data/siso_h5/val_*.h5" \
+  --dataset-manifest data/siso_h5/manifest.json \
+  --output-dir artifacts/checkpoints/siso_balanced \
+  --resume artifacts/checkpoints/siso_balanced/latest.pt \
+  --epochs 80 --batch-size 16 --device cuda --amp
+\end{lstlisting}
+
+Các tham số kiến trúc/contract phải trùng checkpoint; thay đổi capacity là
+fine-tune/run mới.
+
+\section{Đánh giá checkpoint}
+
+\begin{lstlisting}[language=bash]
+python src/evaluate_siso_checkpoint.py \
+  --checkpoint artifacts/checkpoints/siso_balanced/best.pt \
+  --test "data/siso_h5/test_*.h5" \
+  --batch-size 64 --workers 4 --device cuda --amp \
+  --output artifacts/results/siso_test.json
+\end{lstlisting}
+
+\section{Export và kiểm thử MATLAB}
+
+\begin{lstlisting}[language=bash]
+python src/export_siso_checkpoint_for_matlab.py \
+  --checkpoint artifacts/checkpoints/siso_balanced/best.pt \
+  --test data/siso_h5/test_000.h5 \
+  --output artifacts/models/best_pt_matlab.mat
+\end{lstlisting}
+
+\begin{lstlisting}[language=Matlab]
+addpath("matlab");
+report = run_best_pt_3gpp_test_suite( ...
+    "artifacts/models/best_pt_matlab.mat", ...
+    Preset="smoke", ...
+    OutputDir="artifacts/results/3gpp_suite_smoke");
+
+% Sau khi smoke pass
+report = run_best_pt_3gpp_test_suite( ...
+    "artifacts/models/best_pt_matlab.mat", ...
+    Preset="full", ...
+    OutputDir="artifacts/results/3gpp_suite_full");
+\end{lstlisting}
+
+Suite này là kiểm thử estimator theo scenario mới, không tự thân là chứng nhận
+conformance 3GPP.
+
+\section{Biên dịch báo cáo}
+
+\begin{lstlisting}[language=bash]
+cd doc
+xelatex main.tex
+bibtex main
+xelatex main.tex
+xelatex main.tex
+\end{lstlisting}
+

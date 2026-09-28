@@ -1,0 +1,21 @@
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[data] (scenario) {Ma trận kịch bản\\SNR, Doppler, EPA/EVA/ETU};
+  \node[data,right=of scenario] (sim) {LTE waveform\\kênh + AWGN};
+  \node[data,right=of sim] (contract) {Trích đặc trưng\\ghi HDF5 v2};
+  \node[ltebox,below=12mm of contract] (loader) {Loader + kiểm tra\\hợp đồng dữ liệu};
+  \node[ltebox,left=of loader] (train) {Huấn luyện\\subband ngẫu nhiên};
+  \node[ltebox,left=of train] (model) {LS baseline +\\residual CNN};
+  \node[check,below=12mm of model] (test) {Test độc lập\\NMSE + parity};
+  \node[check,right=of test] (link) {Link-level\\BER/BLER/EVM};
+  \node[warn,right=of link] (gate) {Gate nghiệm thu\\và phát hành};
+
+  \draw[flow] (scenario)--(sim);
+  \draw[flow] (sim)--(contract);
+  \draw[flow] (contract)--(loader);
+  \draw[flow] (loader)--(train);
+  \draw[flow] (train)--(model);
+  \draw[flow] (model)--(test);
+  \draw[flow] (test)--(link);
+  \draw[flow] (link)--(gate);
+  \draw[flow,dashed] (gate.east) -- ++(8mm,0) |- node[flowlabel,pos=.25]{phản hồi cấu hình} (scenario.east);
+\end{tikzpicture}

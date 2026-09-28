@@ -1,0 +1,16 @@
+\begin{tikzpicture}[node distance=7mm and 7mm]
+  \node[data] (x) {$\tensor{X}\in\mathbb{R}^{7\times M\times2}$\\LS, SRS, ngữ cảnh};
+  \node[ltebox,right=of x] (pre) {Chuẩn hóa\\feature-wise};
+  \node[ltebox,right=of pre] (stem) {$1\times1$ stem\\$7\rightarrow C$};
+  \node[ltebox,right=of stem] (blocks) {Residual blocks\\dilation $1,2,4,8$};
+  \node[ltebox,below=11mm of blocks] (head) {$1\times1$ head\\$C\rightarrow2T$};
+  \node[data,left=of head] (base) {Nội suy LS\\$\widehat{H}_{\rm LS}$};
+  \node[check,left=of base] (out) {$\widehat{H}=\widehat{H}_{\rm LS}+\Delta H$\\$2\times M\times14$};
+  \node[warn,below=10mm of stem] (ctx) {Global context\\mean $\rightarrow$ FiLM};
+
+  \draw[flow] (x)--(pre); \draw[flow] (pre)--(stem); \draw[flow] (stem)--(blocks);
+  \draw[flow] (blocks)--(head); \draw[flow] (head)--node[flowlabel]{$\Delta H$}(base);
+  \draw[flow] (base)--(out);
+  \draw[flow] (x.south) |- (base.east);
+  \draw[flow] (pre.south) |- (ctx.west); \draw[flow] (ctx.east) -| (blocks.south);
+\end{tikzpicture}

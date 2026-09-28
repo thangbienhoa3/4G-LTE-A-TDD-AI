@@ -1,0 +1,101 @@
+\chapter{Quản trị dữ liệu, loader và tiền xử lý}
+\label{chap:dataops}
+
+\section{Schema HDF5 phiên bản hóa}
+
+HDF5 phù hợp với tensor lớn vì hỗ trợ dataset nhiều chiều, chunking và nén
+\cite{h5py_dataset}. Schema v2 đề xuất:
+
+\begin{lstlisting}[language={},caption={Cấu trúc logic của một shard HDF5.}]
+/inputs             float32 [N, 7, 1200, 2]
+/targets            float32 [N, 2, 1200, 14]
+/metadata/snr_db    float32 [N]
+/metadata/doppler   float32 [N]
+/metadata/srs_age   float32 [N]
+/metadata/seed      int32   [N]
+/metadata/scenario  int32   [N]
+/metadata/subframe  int32   [N]
+attrs/schema_version = "lte-siso-ce-v2"
+attrs/feature_names  = [...]
+attrs/pilot_symbols  = [3, 10]
+attrs/normalization  = {...}
+\end{lstlisting}
+
+Chunk theo trục mẫu, ví dụ $[16,7,1200,2]$ và
+$[16,2,1200,14]$, để batch đọc không kéo toàn file. Compression làm giảm I/O
+nhưng tăng CPU; benchmark \code{gzip} mức thấp và \code{lzf} thay vì mặc định
+chọn mức nén cao. Mỗi shard nên đủ lớn để đọc tuần tự hiệu quả nhưng không quá
+lớn khiến lỗi một file phá cả tập.
+
+\section{Manifest và provenance}
+
+Manifest độc lập chứa:
+
+\begin{itemize}
+  \item phiên bản schema, git commit của generator, phiên bản MATLAB/LTE Toolbox;
+  \item danh sách shard, số mẫu, kích thước byte và SHA-256;
+  \item dải seed, scenario distribution và công thức SNR;
+  \item danh sách feature theo đúng thứ tự, range và quy tắc missing;
+  \item thống kê train-only: mean/std, percentile, tỷ lệ NaN/clip;
+  \item thời gian sinh, máy sinh và command line đã dùng.
+\end{itemize}
+
+\code{dataset\_manifest\_id} phải được lưu trong checkpoint. Khi resume, nếu ID
+khác thì dừng, trừ khi người vận hành xác nhận một migration có chủ đích.
+
+\section{Loader đa định dạng}
+
+Loader hiện thực có thể đọc HDF5, MAT hoặc PT, nhưng phải đưa về cùng canonical
+layout. Trình tự an toàn:
+
+\begin{enumerate}
+  \item đọc metadata trước, từ chối schema không hỗ trợ;
+  \item ánh xạ feature theo \emph{tên}, không chỉ theo chỉ số;
+  \item hoán vị trục tường minh và assert đúng $[N,C,M,T]$;
+  \item broadcast metadata scalar thành map chỉ tại thời điểm cần thiết;
+  \item kiểm tra dtype \code{float32}, contiguous layout và giá trị hữu hạn;
+  \item trả thêm sample ID để truy ngược mẫu lỗi.
+\end{enumerate}
+
+Không nên lưu các metadata scalar đã broadcast nếu dung lượng là vấn đề; có thể
+ghép chúng trong loader. Tuy nhiên export sang MATLAB cần khóa đúng quy tắc
+broadcast và thứ tự feature bằng fingerprint.
+
+\section{Chuẩn hóa không rò rỉ}
+
+Với LS/SRS phức, scale năng lượng theo mẫu ổn định trước thay đổi công suất:
+\begin{equation}
+ s_b=\sqrt{\frac{1}{|\mathcal{P}|}
+ \sum_{(k,n)\in\mathcal{P}}|\widehat H_{\rm LS}^{(b)}[k,n]|^2+\epsilon}.
+\end{equation}
+Chia các feature kênh và target cho $s_b$. Metadata được chuẩn hóa bằng hằng số
+định nghĩa từ cấu hình train, ví dụ $\mathrm{SNR}/30$ và
+$f_D/f_{D,\max}$; không fit mean/std trên validation hoặc test. Nếu clip, báo tỷ
+lệ clip trên từng split vì đó là tín hiệu out-of-domain.
+
+\section{Huấn luyện subband và tái dựng toàn băng}
+
+Để giảm bộ nhớ, lấy crop ngẫu nhiên căn theo PRB. Mặc định $M=300$ subcarrier
+($25$ PRB), overlap khi suy luận là $48$ subcarrier. Với cửa sổ $w_i[k]>0$, tái
+dựng toàn băng:
+\begin{equation}
+ \widehat H[k,n]=
+ \frac{\sum_i w_i[k]\widehat H_i[k,n]}
+      {\sum_i w_i[k]+\epsilon}.
+ \label{eq:ola}
+\end{equation}
+Cửa sổ tam giác dương tránh đường nối giữa crop. Bắt buộc test rằng tổng trọng
+số không bằng 0, kết quả deterministic và crop/reconstruct của tensor hằng trả
+lại đúng tensor hằng.
+
+Random crop làm augmentation theo tần số và tăng số mẫu hiệu dụng. Tuy nhiên cần
+batch định kỳ chứa crop mép băng, vì padding ở mép khác vùng giữa. Đánh giá cuối
+luôn chạy reconstruction toàn $1200$ subcarrier, không báo metric chỉ trên crop.
+
+\section{Kiểm toán dữ liệu trước training}
+
+Một job audit cần xuất bảng: số mẫu theo split/kịch bản; histogram SNR, Doppler,
+SRS age; percentile năng lượng; số NaN/Inf; số duplicate; và giao seed giữa
+split. Chọn ngẫu nhiên ít nhất 20 mẫu để vẽ LS, target và nội suy baseline. Nếu
+baseline không bám pilot đúng vị trí, dừng trước khi chạy GPU.
+

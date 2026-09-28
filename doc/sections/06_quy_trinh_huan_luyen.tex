@@ -1,0 +1,137 @@
+\chapter{Quy trình huấn luyện và khả năng tái lập}
+\label{chap:training}
+
+\section{Vòng lặp huấn luyện chuẩn}
+
+Mỗi epoch thực hiện:
+
+\begin{enumerate}
+  \item đặt model ở \code{train()}, lấy batch và crop subband PRB-aligned;
+  \item áp augmentation chỉ trên train;
+  \item forward dưới automatic mixed precision nếu GPU hỗ trợ;
+  \item tính sample-wise NMSE, kiểm tra loss hữu hạn;
+  \item scale loss, backprop, unscale gradient, clip global norm;
+  \item optimizer step, cập nhật scaler;
+  \item cuối epoch chạy validation deterministic toàn băng, cập nhật scheduler,
+        checkpoint latest/best và early stopping.
+\end{enumerate}
+
+Không dùng random crop cho validation chính. Có thể có validation nhanh trên
+crop để theo dõi, nhưng checkpoint tốt nhất phải dựa trên reconstruction toàn
+băng giống inference.
+
+\section{Optimizer và scheduler}
+
+Cấu hình khởi đầu:
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu hình huấn luyện mặc định.}
+\label{tab:train-default}
+\begin{tabularx}{\textwidth}{p{0.29\textwidth}p{0.2\textwidth}X}
+\toprule
+Tham số & Mặc định & Lý do/điều chỉnh \\
+\midrule
+Optimizer & AdamW & Tách weight decay khỏi gradient update~\cite{loshchilov2019adamw,pytorch_adamw}. \\
+Learning rate & $10^{-3}$ & Giảm xuống $3\times10^{-4}$ nếu loss rung/diverge. \\
+Weight decay & $10^{-4}$ & Thử $10^{-5}$--$10^{-3}$; loại bias/norm nếu cần. \\
+Batch size & Theo VRAM, thường 16--64 & GroupNorm giúp ổn định khi batch nhỏ. \\
+Gradient clip & $1.0$ & Clip sau unscale AMP. \\
+Scheduler & ReduceLROnPlateau & Factor $0.5$, patience 3~\cite{pytorch_plateau}. \\
+Early stopping & Patience 10 & Chỉ sau khi scheduler có cơ hội giảm LR. \\
+AMP & Bật trên CUDA & Tăng throughput; vẫn tính denominator NMSE ổn định~\cite{pytorch_amp}. \\
+Subband/overlap & $300/48$ & Điểm cân bằng bộ nhớ và seam. \\
+Channels/blocks & $32/4$ & Dilation $1,2,4,8$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\code{ReduceLROnPlateau} phải step bằng validation metric sau epoch, không step
+theo từng batch. Log learning rate thực tế để phân biệt mô hình plateau vì LR
+chưa giảm hay vì capacity/dữ liệu.
+
+\section{Augmentation phù hợp vật lý}
+
+Phép quay pha chung bảo toàn biên độ và quan hệ kênh:
+\begin{equation}
+ H' = H e^{j\phi},\quad \widehat H_{\rm LS}'=\widehat H_{\rm LS}e^{j\phi},
+ \quad \phi\sim\mathcal U(0,2\pi).
+\end{equation}
+Phải quay đồng thời tất cả feature phức và target. Các augmentation bổ sung có
+thể gồm SNR metadata jitter, SRS dropout, small gain jitter và crop tần số. Không
+đảo trục tần số hoặc thời gian nếu không chứng minh phép biến đổi tương ứng với
+một kịch bản vật lý hợp lệ.
+
+\section{Checkpoint đầy đủ}
+
+Checkpoint \code{latest.pt} dùng resume và \code{best.pt} dùng đánh giá. Mỗi file
+cần chứa:
+
+\begin{itemize}
+  \item model/optimizer/scheduler/GradScaler state;
+  \item epoch, global step, best metric và early-stop counter;
+  \item RNG state của Python, NumPy, CPU/CUDA;
+  \item data sampler/generator state;
+  \item cấu hình model, feature spec, pilot indices, normalization constants;
+  \item dataset manifest ID, git commit và phiên bản thư viện.
+\end{itemize}
+
+Resume phải từ chối thay đổi làm đổi nghĩa thí nghiệm: thứ tự feature, pilot,
+channels/blocks, dataset manifest, optimizer class. Có thể cho phép thay đổi số
+worker, log interval hoặc kéo dài max epochs. Fine-tune là một run mới, không
+giả làm resume.
+
+\section{Tái lập và seed}
+
+Đặt seed là cần nhưng chưa đủ. Cần ghi:
+
+\begin{itemize}
+  \item seed dữ liệu mô phỏng khác seed khởi tạo mạng và seed crop;
+  \item deterministic algorithm flags và phiên bản CUDA/cuDNN;
+  \item thứ tự shard, số worker, \code{drop\_last} và prefetch;
+  \item hash source/config, không chỉ tên file cấu hình.
+\end{itemize}
+
+Chạy tối thiểu ba seed model cho cấu hình được chọn. Báo trung bình, độ lệch
+chuẩn và phân tán theo trajectory. Một seed tốt bất thường không phải bằng chứng
+kiến trúc tốt.
+
+\section{Theo dõi trong quá trình chạy}
+
+Mỗi epoch log train/validation NMSE, LR, gradient norm, AMP scale, thời gian đọc
+dữ liệu, thời gian GPU, peak memory và throughput. Theo từng vài epoch, log
+heatmap NMSE theo symbol/subcarrier và metric theo SNR--Doppler. Các cảnh báo:
+
+\begin{itemize}
+  \item gradient norm tăng nhanh hoặc AMP scale liên tục giảm;
+  \item train tốt nhưng validation xấu ở một Doppler/profile cụ thể;
+  \item gain chỉ xuất hiện ở SNR cao, còn vùng BLER waterfall giảm;
+  \item seam error tăng tại biên crop;
+  \item model output có năng lượng lệch lớn so với target.
+\end{itemize}
+
+\section{Mã giả vòng lặp}
+
+\begin{lstlisting}[language=Python,caption={Khung vòng lặp huấn luyện an toàn.}]
+for epoch in range(start_epoch, max_epochs):
+    model.train()
+    for x, y, sample_id in train_loader:
+        x, y = random_prb_crop(x, y, width=subband)
+        x, y = physics_augmentation(x, y)
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast("cuda", enabled=amp):
+            y_hat = model(x)
+            loss = sample_nmse(y_hat, y)
+        scaler.scale(loss).backward()
+        scaler.unscale_(optimizer)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        scaler.step(optimizer)
+        scaler.update()
+
+    val_nmse = validate_fullband(model, val_loader, overlap=48)
+    scheduler.step(val_nmse)
+    save_latest(all_states_and_rng)
+    if val_nmse < best_nmse:
+        save_best(all_states_and_rng)
+\end{lstlisting}
+

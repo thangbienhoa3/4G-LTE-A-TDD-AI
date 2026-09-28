@@ -1,0 +1,27 @@
+{
+  "spec_version": 1,
+  "contract": "lte_h5_v2",
+  "schema_version": 3,
+  "output_scale": "identity",
+  "features": [
+    {"name": "h_ls_real", "role": "signal", "source": "input", "transform": "identity", "required": true},
+    {"name": "h_ls_imag", "role": "signal", "source": "input", "transform": "identity", "required": true},
+    {"name": "h_srs_real", "role": "signal", "source": "input", "transform": "identity", "required": true},
+    {"name": "h_srs_imag", "role": "signal", "source": "input", "transform": "identity", "required": true},
+    {"name": "snr_norm", "role": "context", "source": "input", "transform": "identity", "required": true, "valid_min": 0.0, "valid_max": 1.0},
+    {"name": "doppler_norm", "role": "context", "source": "input", "transform": "identity", "required": true, "valid_min": 0.0, "valid_max": 1.0},
+    {"name": "srs_age_norm", "role": "context", "source": "input", "transform": "identity", "required": true, "valid_min": 0.0, "valid_max": 1.0},
+    {
+      "name": "cfo_norm",
+      "role": "context",
+      "source": "metadata",
+      "source_name": "cfo_hz",
+      "transform": "minmax_normalize",
+      "transform_offset": -500.0,
+      "transform_scale": 1000.0,
+      "required": true,
+      "valid_min": -500.0,
+      "valid_max": 500.0
+    }
+  ]
+}

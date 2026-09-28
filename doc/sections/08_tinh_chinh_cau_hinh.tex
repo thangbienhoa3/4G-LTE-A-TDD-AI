@@ -1,0 +1,144 @@
+\chapter{Phương pháp tinh chỉnh cấu hình}
+\label{chap:tuning}
+
+\section{Nguyên tắc tinh chỉnh}
+
+Tinh chỉnh theo thứ tự nguyên nhân, không quét mọi tham số cùng lúc:
+
+\begin{enumerate}
+  \item xác nhận dữ liệu/baseline/metric đúng;
+  \item tìm learning rate và batch ổn định;
+  \item chọn crop/overlap đủ ngữ cảnh;
+  \item chọn capacity (channels, blocks, dilation);
+  \item điều chỉnh regularization và augmentation;
+  \item tối ưu runtime/precision sau khi quality đã đạt.
+\end{enumerate}
+
+Mỗi thí nghiệm thay một nhóm giả thuyết, giữ dataset manifest và validation
+protocol cố định. Dùng tối thiểu ba seed cho shortlist. Hyperparameter search
+phải dùng validation; test set không tham gia chọn cấu hình.
+
+\section{Cách đọc đường học}
+
+\begin{longtable}{p{0.26\textwidth}p{0.32\textwidth}p{0.32\textwidth}}
+\caption{Chẩn đoán từ đường train/validation.}\label{tab:diagnosis}\\
+\toprule
+Hiện tượng & Khả năng nguyên nhân & Hành động ưu tiên \\
+\midrule
+\endfirsthead
+\toprule
+Hiện tượng & Khả năng nguyên nhân & Hành động ưu tiên \\
+\midrule
+\endhead
+Loss NaN sớm & Scale sai, LR cao, target gần 0, AMP overflow & Kiểm sample/denominator; tắt AMP; LR $/3$; clip gradient. \\
+Train và val cùng cao & Underfit, thiếu feature/ngữ cảnh, baseline lỗi & Tăng blocks/channels sau khi kiểm baseline; tăng crop. \\
+Train giảm, val tăng & Overfit hoặc leakage distribution & Tăng dữ liệu/augmentation/decay; giảm capacity; audit split. \\
+Val rung mạnh & Validation nhỏ, random crop, LR cao & Fullband deterministic; tăng mẫu; giảm LR. \\
+Tốt ở SNR cao, xấu ở thấp & Sampling/loss ưu tiên sai hoặc denoising yếu & Oversample SNR thấp; weighted slice audit; tăng context. \\
+Tốt Doppler thấp, xấu cao & Receptive field thời gian/metadata yếu & Tăng dữ liệu Doppler cao; metadata noise training; xem pilot spacing. \\
+Seam tại biên crop & Overlap/cửa sổ/padding không đủ & Tăng overlap; positive taper; thêm crop mép băng. \\
+Offline tốt, BLER không tốt & Metric lệch mục tiêu hoặc phase error & Xem EVM/LLR, symbol-wise error; link-aware selection. \\
+\bottomrule
+\end{longtable}
+
+\section{Learning rate, batch và weight decay}
+
+Chạy LR range test ngắn từ $10^{-5}$ đến $3\times10^{-3}$; chọn LR thấp hơn
+điểm loss bắt đầu mất ổn định khoảng 3--10 lần. Grid gọn:
+\begin{equation}
+ \eta\in\{3\times10^{-4},10^{-3},2\times10^{-3}\},\quad
+ \lambda_{wd}\in\{10^{-5},10^{-4},10^{-3}\}.
+\end{equation}
+Nếu tăng batch $K$ lần, có thể thử tăng LR theo $\sqrt K$ thay vì mặc định tuyến
+tính; AdamW không bảo đảm linear scaling. Đánh giá theo số optimizer steps và số
+mẫu, tránh so epoch khi batch khác nhau.
+
+Weight decay quá lớn làm phần residual co về 0 và mô hình gần baseline. Theo dõi
+norm của $\Delta H$ so với $H_{\rm base}$. Nếu train loss không vượt baseline,
+giảm decay hoặc tăng LR trước khi tăng capacity.
+
+\section{Kích thước subband và overlap}
+
+Các ứng viên căn theo 12 subcarrier/PRB:
+
+\begin{table}[htbp]
+\centering
+\caption{Trade-off subband.}
+\begin{tabularx}{\textwidth}{p{0.16\textwidth}p{0.2\textwidth}X X}
+\toprule
+Width & Overlap gợi ý & Ưu điểm & Rủi ro \\
+\midrule
+144 & 24--48 & Batch lớn, rẻ & Thiếu context delay spread dài. \\
+300 & 48--72 & Điểm mặc định cân bằng & Vẫn cần kiểm seam. \\
+600 & 72--120 & Context rộng & VRAM/latency tăng. \\
+1200 & 0 & Không reconstruction & Batch nhỏ, chi phí cao. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Overlap tối thiểu nên không nhỏ hơn nửa receptive field hiệu dụng theo tần số và
+được làm tròn theo PRB. Đo riêng NMSE trên vùng overlap và non-overlap; nếu
+overlap tăng mà metric không đổi, giữ giá trị nhỏ để giảm latency.
+
+\section{Capacity và FiLM}
+
+Thử tuần tự:
+
+\begin{itemize}
+  \item $C\in\{16,32,48,64\}$ với 4 block;
+  \item block $\in\{3,4,6\}$ với $C$ đã chọn;
+  \item dilation $[1,2,4,8]$ so với $[1,2,3,4]$;
+  \item FiLM on/off, SRS on/off và metadata jitter.
+\end{itemize}
+
+Chọn điểm Pareto theo NMSE/BLER, latency và memory. Không chọn model 64 kênh chỉ
+vì hơn 0.05~dB nếu latency tăng gấp đôi và CI bao phủ mức chênh. FiLM có ích khi
+gain ổn định qua SNR/Doppler; nếu chỉ tốt trong mô phỏng metadata sạch, giảm phụ
+thuộc bằng jitter/dropout.
+
+\section{Sampling và loss reweighting}
+
+Dataset uniform theo scenario không đồng nghĩa uniform theo khó khăn. Có ba cách:
+
+\begin{enumerate}
+  \item balanced sampler theo ô SNR--Doppler--profile;
+  \item hard-example mining có giới hạn, không tập trung vĩnh viễn vào outlier;
+  \item weighted NMSE theo operating-point importance.
+\end{enumerate}
+
+Giữ một validation report không reweight để thấy tác động thật. Nếu weighted loss
+cải thiện vùng quan trọng nhưng phá mạnh vùng khác, quyết định phải dựa trên yêu
+cầu khai thác và gate đã khóa.
+
+\section{Ba cấu hình tham chiếu}
+
+\begin{longtable}{p{0.22\textwidth}p{0.22\textwidth}p{0.22\textwidth}p{0.22\textwidth}}
+\caption{Cấu hình khởi đầu theo mục tiêu.}\label{tab:profiles}\\
+\toprule
+Tham số & Debug & Balanced & Quality \\
+\midrule
+\endfirsthead
+\toprule
+Tham số & Debug & Balanced & Quality \\
+\midrule
+\endhead
+Samples & 128--512 & Full train & Full train + enriched hard slices \\
+Epochs & 2--5 & 50 & 80--120 \\
+Channels/blocks & 16/2 & 32/4 & 48--64/6 \\
+Chunk/overlap & 144/24 & 300/48 & 600/96 \\
+Batch & 4--8 & 16--32 & Theo VRAM \\
+LR & $10^{-3}$ & $10^{-3}$ & $3\times10^{-4}$--$10^{-3}$ \\
+AMP & tùy & bật & bật + parity FP32 \\
+Phase augmentation & tắt để debug & bật & bật + metadata jitter \\
+Mục tiêu & Đúng plumbing & Baseline sản phẩm & Đánh giá Pareto cuối \\
+\bottomrule
+\end{longtable}
+
+\section{Quy trình quyết định cấu hình}
+
+Với mỗi candidate, lưu bảng: config hash, seed, best epoch, NMSE tổng và theo
+slice, BLER tại ba điểm quanh waterfall, latency p95, peak memory. Loại candidate
+vi phạm hard constraint trước, rồi chọn Pareto. Sau lựa chọn, retrain ít nhất ba
+seed và chạy lại full test suite; không dùng checkpoint thắng do ``may mắn'' từ
+hàng chục trial mà không hiệu chỉnh selection bias.
+

@@ -1,0 +1,154 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.7cm,right=2.2cm]{geometry}
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.86]
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\definecolor{LteBlue}{HTML}{174A7E}
+\definecolor{LteCyan}{HTML}{138D9B}
+\definecolor{LteGreen}{HTML}{2E7D32}
+\definecolor{LteOrange}{HTML}{D97706}
+\definecolor{LteRed}{HTML}{B42318}
+\definecolor{CodeBg}{HTML}{F5F7FA}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=LteBlue,
+  citecolor=LteGreen,
+  urlcolor=LteCyan,
+  pdftitle={Kiến trúc huấn luyện Deep Learning cho ước lượng kênh 4G LTE},
+  pdfauthor={Báo cáo kỹ thuật}
+}
+\setstretch{1.12}
+\setlist{nosep,leftmargin=*}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\renewcommand{\arraystretch}{1.18}
+
+\lstdefinestyle{ltecode}{
+  backgroundcolor=\color{CodeBg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!35},
+  keywordstyle=\color{LteBlue}\bfseries,
+  commentstyle=\color{LteGreen},
+  stringstyle=\color{LteOrange},
+  showstringspaces=false,
+  columns=fullflexible
+}
+\lstset{style=ltecode}
+
+\tikzset{
+  ltebox/.style={draw=LteBlue,very thick,rounded corners=2pt,align=center,
+    fill=LteBlue!6,minimum height=9mm,text width=29mm,font=\small},
+  data/.style={draw=LteCyan,very thick,rounded corners=2pt,align=center,
+    fill=LteCyan!7,minimum height=9mm,text width=28mm,font=\small},
+  check/.style={draw=LteGreen,very thick,rounded corners=2pt,align=center,
+    fill=LteGreen!7,minimum height=9mm,text width=28mm,font=\small},
+  warn/.style={draw=LteOrange,very thick,rounded corners=2pt,align=center,
+    fill=LteOrange!8,minimum height=9mm,text width=28mm,font=\small},
+  flow/.style={-{Latex[length=2.5mm]},very thick,draw=gray!75},
+  flowlabel/.style={font=\scriptsize,fill=white,inner sep=1pt}
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\fancyhead[L]{Kiến trúc huấn luyện ước lượng kênh 4G LTE}
+\fancyhead[R]{\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tensor}[1]{\bm{#1}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\todo}[1]{\textcolor{LteRed}{#1}}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.8cm}
+  {\sffamily\bfseries\color{LteBlue}\LARGE BÁO CÁO KIẾN TRÚC HUẤN LUYỆN\par}
+  \vspace{0.35cm}
+  {\sffamily\bfseries\Huge ƯỚC LƯỢNG KÊNH DEEP LEARNING\par}
+  \vspace{0.25cm}
+  {\sffamily\bfseries\Huge CHO 4G LTE\par}
+  \vspace{1.1cm}
+  {\Large Từ thu thập dữ liệu, mô hình, huấn luyện đến kiểm thử liên kết\par}
+  \vspace{1.6cm}
+  \begin{tikzpicture}
+    \node[data] (a) {Sinh dữ liệu\\LTE chuẩn};
+    \node[ltebox,right=8mm of a] (b) {HDF5 +\\data contract};
+    \node[ltebox,right=8mm of b] (c) {Residual CNN\\ước lượng kênh};
+    \node[check,right=8mm of c] (d) {Kiểm thử\\NMSE--BLER};
+    \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
+  \end{tikzpicture}
+  \vfill
+  {\large Phạm vi: LTE/E-UTRA SISO uplink, ước lượng đáp ứng kênh trên lưới tài nguyên\par}
+  \vspace{0.5cm}
+  {\large Phiên bản tài liệu: \today\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Tóm tắt điều hành}
+\addcontentsline{toc}{chapter}{Tóm tắt điều hành}
+Báo cáo trình bày một kiến trúc đầu cuối để xây dựng bộ ước lượng kênh dựa trên
+deep learning cho đường lên 4G LTE. Chuỗi công việc bắt đầu từ việc định nghĩa
+bài toán và hợp đồng tensor, sinh dữ liệu có khả năng truy vết bằng LTE Toolbox,
+đến kiến trúc mạng học phần hiệu chỉnh trên nền ước lượng bình phương tối thiểu
+(LS), quy trình huấn luyện có thể tái lập, kiểm thử nhiều tầng và đánh giá
+link-level bằng BER/BLER/EVM. Trọng tâm không chỉ là ``mạng chạy được'' mà là
+chứng minh đúng dữ liệu, đúng phép đo và đúng phạm vi tổng quát hóa.
+
+Tài liệu chỉ bàn về 4G LTE/E-UTRA. 5G NR, Massive MIMO và neural receiver đầu
+cuối nằm ngoài phạm vi. Các giá trị cấu hình đưa ra là điểm khởi đầu có lý do;
+quyết định cuối phải dựa trên tập validation tách theo quỹ đạo và tập test độc lập.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01_gioi_thieu}
+\input{sections/02_bai_toan_va_hop_dong}
+\input{sections/03_thu_thap_va_sinh_du_lieu}
+\input{sections/04_quan_tri_va_tien_xu_ly}
+\input{sections/05_kien_truc_deep_learning}
+\input{sections/06_quy_trinh_huan_luyen}
+\input{sections/07_kiem_thu_va_danh_gia}
+\input{sections/08_tinh_chinh_cau_hinh}
+\input{sections/09_van_hanh_va_mo_rong}
+\input{sections/10_ket_luan}
+
+\appendix
+\input{sections/A_lenh_thuc_thi}
+\input{sections/B_thuat_ngu}
+
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references/references}
+
+\end{document}
