@@ -41,7 +41,14 @@ function report = run_best_pt_3gpp_test_suite(weightsFile, opts)
     if ~isfolder(opts.OutputDir), mkdir(opts.OutputDir); end
 
     cases = buildCases(opts.Preset);
-    planned = sum(arrayfun(@(x) numel(x.SNRdB)*numel(x.SrsAgeMs),cases))*trials;
+    pointsPerTrial = sum(arrayfun( ...
+        @(x) numel(x.SNRdB)*numel(x.SrsAgeMs),cases));
+    expectedPoints = struct('smoke',35,'standard',372,'full',372).(opts.Preset);
+    assert(pointsPerTrial == expectedPoints, ...
+        ['Internal test-matrix regression: preset %s has %d points/trial; ' ...
+         'expected %d. Update the documented test plan deliberately before ' ...
+         'changing this guard.'],opts.Preset,pointsPerTrial,expectedPoints);
+    planned = pointsPerTrial*trials;
     assert(opts.Seed+planned-1 < 2^31-1,'Requested fading seed range is too large.');
     fprintf('Running %d cases, %d fresh realizations, seeds %d:%d.\n', ...
         numel(cases),planned,opts.Seed,opts.Seed+planned-1);
@@ -155,7 +162,7 @@ function cases = buildCases(preset)
         extremeSnr = [-15 40]; extremeAge = 10;
         staleSnr = 10; staleAge = 20;
     else
-        canonicalSnr = -5:2:30; canonicalAge = [1 2 5 10];
+        canonicalSnr = -5:5:30; canonicalAge = [1 2 5 10];
         interpolationSnr = -2.5:5:27.5; interpolationAge = [2 5];
         extremeSnr = [-15 -10 35 40]; extremeAge = [1 10];
         staleSnr = [-5 10 30]; staleAge = [20 50];

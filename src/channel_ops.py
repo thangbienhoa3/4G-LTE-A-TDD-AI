@@ -23,18 +23,33 @@ from subband import predict_subbands
 
 def build_model_from_checkpoint(
     checkpoint: Mapping[str, Any], device: torch.device | str = "cpu"
-) -> tuple[SISOChannelEstimator, FeatureSpec]:
+) -> tuple[nn.Module, FeatureSpec]:
     """Construct an evaluation model from its serialized semantic contract."""
 
     feature_spec = feature_spec_from_checkpoint(checkpoint)
     config = checkpoint["config"]
-    model = SISOChannelEstimator(
-        channels=int(config.get("channels", DEFAULT_MODEL_CHANNELS)),
-        blocks=int(config.get("blocks", DEFAULT_RESIDUAL_BLOCKS)),
-        input_contract=feature_spec.contract,
-        use_film=bool(config.get("film", False)),
-        feature_spec=feature_spec,
-    )
+    if config.get("model_variant") == "compact_siso_v1":
+        # Imported lazily so historical checkpoints keep the same lightweight
+        # dependency path and state-dict behavior.
+        from compact_channel_model import CompactSISOChannelEstimator
+
+        model = CompactSISOChannelEstimator(
+            channels=int(config.get("channels", 16)),
+            blocks=int(config.get("blocks", 3)),
+            input_contract=feature_spec.contract,
+            use_film=bool(config.get("film", True)),
+            normalization=str(config.get("normalization", "batch")),
+            activation=str(config.get("activation", "relu")),
+            feature_spec=feature_spec,
+        )
+    else:
+        model = SISOChannelEstimator(
+            channels=int(config.get("channels", DEFAULT_MODEL_CHANNELS)),
+            blocks=int(config.get("blocks", DEFAULT_RESIDUAL_BLOCKS)),
+            input_contract=feature_spec.contract,
+            use_film=bool(config.get("film", False)),
+            feature_spec=feature_spec,
+        )
     model.load_state_dict(checkpoint["model"])
     return model.to(device), feature_spec
 
@@ -42,12 +57,13 @@ def build_model_from_checkpoint(
 @torch.inference_mode()
 def evaluate(
     model: nn.Module,
-    baseline_model: SISOChannelEstimator,
+    baseline_model: nn.Module,
     loader: DataLoader,
     device: torch.device,
     amp: bool,
     chunk_size: int = NUM_SUBCARRIERS,
     overlap: int = 0,
+    window_batch_size: int = 1,
 ) -> tuple[float, float]:
     """Return model and linear-LS NMSE averaged over individual examples."""
 
@@ -58,7 +74,7 @@ def evaluate(
         inputs = inputs.to(device, non_blocking=True)
         target = target.to(device, non_blocking=True)
         with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
-            prediction = predict_subbands(model, inputs, chunk_size, overlap)
+            prediction = predict_subbands(model, inputs, chunk_size, overlap, window_batch_size)
         totals[0] += sample_nmse(prediction, target).sum()
         totals[1] += sample_nmse(baseline_model.baseline(inputs), target).sum()
         sample_count += len(inputs)

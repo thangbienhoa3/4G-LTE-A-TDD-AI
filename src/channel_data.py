@@ -112,6 +112,15 @@ class SISOChannelDataset(Dataset[tuple[Tensor, Tensor]]):
             )
             self._validate_requested_contract()
             self._feature_sources = self._resolve_feature_sources(payload)
+            input_chunks = payload["X_input"].chunks
+            target_chunks = payload["Y_target"].chunks
+            self.storage_sample_chunk = (
+                int(input_chunks[0])
+                if input_chunks
+                and target_chunks
+                and input_chunks[0] == target_chunks[0]
+                else 1
+            )
 
         self.length = input_shape[0] if self.is_h5 else input_shape[-1]
 
@@ -232,6 +241,7 @@ class SISOChannelDataset(Dataset[tuple[Tensor, Tensor]]):
         if len(self.inputs) < 1 or len(self.inputs) != len(self.targets):
             raise ValueError("Input and target counts must match and be nonzero.")
         self.length = len(self.inputs)
+        self.storage_sample_chunk = 1
 
     def _validate_requested_contract(self) -> None:
         """Reject implicit conversion between incompatible semantic schemas."""
@@ -316,23 +326,26 @@ class SISOChannelDataset(Dataset[tuple[Tensor, Tensor]]):
             self._file_pid = os.getpid()
         return self._mat_file
 
-    def _read_raw_sample(self, index: int) -> tuple[Tensor, Tensor]:
-        """Read one sample and normalize only its storage axis order."""
+    def _read_raw_subband(
+        self, index: int, start: int, stop: int
+    ) -> tuple[Tensor, Tensor]:
+        """Read one frequency slice and normalize only its storage axis order."""
 
         if self.is_h5:
             self._hdf_file()
-            inputs = torch.from_numpy(self._x_dataset[index])
-            target = torch.from_numpy(self._y_dataset[index])
+            inputs = torch.from_numpy(self._x_dataset[index, :, start:stop, :])
+            target = torch.from_numpy(self._y_dataset[index, :, start:stop, :])
         elif self.is_mat:
             self._hdf_file()
             inputs = torch.from_numpy(
-                self._x_dataset[..., index].transpose(2, 1, 0).copy()
+                self._x_dataset[:, start:stop, :, index].transpose(2, 1, 0).copy()
             )
             target = torch.from_numpy(
-                self._y_dataset[..., index].transpose(2, 1, 0).copy()
+                self._y_dataset[:, start:stop, :, index].transpose(2, 1, 0).copy()
             )
         else:
-            inputs, target = self.inputs[index], self.targets[index]
+            inputs = self.inputs[index, :, start:stop, :]
+            target = self.targets[index, :, start:stop, :]
         return inputs, target
 
     def _assemble_features(self, raw_inputs: Tensor, index: int) -> Tensor:
@@ -367,7 +380,20 @@ class SISOChannelDataset(Dataset[tuple[Tensor, Tensor]]):
                 )
 
     def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:
-        raw_inputs, target = self._read_raw_sample(index)
+        return self.get_subband(index, 0, NUM_SUBCARRIERS)
+
+    def get_subband(
+        self, index: int, start: int, width: int
+    ) -> tuple[Tensor, Tensor]:
+        """Read only one contiguous frequency crop from the backing store."""
+
+        if not 0 <= index < self.length:
+            raise IndexError(index)
+        if start < 0 or width < 1 or start + width > NUM_SUBCARRIERS:
+            raise ValueError("Invalid sub-band bounds.")
+        raw_inputs, target = self._read_raw_subband(
+            index, start, start + width
+        )
         inputs = self._assemble_features(raw_inputs, index)
         self._validate_sample(inputs, target, index)
         return inputs, target

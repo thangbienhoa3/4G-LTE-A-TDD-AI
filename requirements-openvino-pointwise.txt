@@ -1,0 +1,5 @@
+# This exact pair is required by src/optimize_openvino_pointwise.py because
+# NNCF 2.11 contains the OpenVINO INT8-GPTQ backend used by the experiment.
+openvino==2024.3.0
+nncf==2.11.0
+numpy==1.26.4

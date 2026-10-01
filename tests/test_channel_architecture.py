@@ -34,6 +34,7 @@ from channel_contract import (  # noqa: E402
 from channel_data import SISOChannelDataset  # noqa: E402
 from channel_model import SISOChannelEstimator  # noqa: E402
 from dataset_manifest import verify_manifest, write_manifest  # noqa: E402
+from subband import ChunkShuffleSampler  # noqa: E402
 
 
 class FeatureContractTest(unittest.TestCase):
@@ -113,6 +114,17 @@ class DatasetAdapterTest(unittest.TestCase):
         torch.testing.assert_close(inputs[0], torch.full_like(inputs[0], 0.1))
         dataset.close()
 
+    def test_direct_hdf5_subband_matches_full_sample_slice(self) -> None:
+        dataset = SISOChannelDataset(self.path, NORMALIZED_FEATURE_SPEC)
+
+        full_inputs, full_target = dataset[0]
+        crop_inputs, crop_target = dataset.get_subband(0, 120, 300)
+
+        torch.testing.assert_close(crop_inputs, full_inputs[:, 120:420])
+        torch.testing.assert_close(crop_target, full_target[:, 120:420])
+        self.assertEqual(dataset.storage_sample_chunk, 1)
+        dataset.close()
+
     def test_custom_spec_sources_scalar_metadata(self) -> None:
         cfo_definition = FeatureDefinition(
             name="cfo_norm",
@@ -171,6 +183,24 @@ class ModelCompatibilityTest(unittest.TestCase):
         clone.load_state_dict(original.state_dict(), strict=True)
 
         self.assertEqual(tuple(original.state_dict()), tuple(clone.state_dict()))
+
+
+class ChunkShuffleSamplerTest(unittest.TestCase):
+    """Ensure I/O-local shuffle still visits every sample once."""
+
+    def test_blocks_are_randomized_but_remain_contiguous(self) -> None:
+        dataset = torch.utils.data.TensorDataset(torch.arange(10))
+        dataset.storage_sample_chunk = 4
+        sampler = ChunkShuffleSampler(
+            dataset, generator=torch.Generator().manual_seed(3)
+        )
+
+        indices = list(sampler)
+
+        self.assertEqual(sorted(indices), list(range(10)))
+        for block in ({0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9}):
+            positions = [indices.index(index) for index in block]
+            self.assertEqual(max(positions) - min(positions) + 1, len(block))
 
 
 if __name__ == "__main__":
