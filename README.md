@@ -22,6 +22,11 @@ the project root:
 - `artifacts/results/`: generated metrics, figures, and MATLAB results
   (ignored by Git).
 
+The isolated [DMRS/SRS history v3 experiment](docs/dmrs_srs_history_v3.md)
+replaces SNR with noise variance and channel power, preserves sparse SRS
+history, and compares a bounded CPU-trained candidate with the existing
+`best_student.onnx`. It uses a separate contract and does not replace deployment.
+
 Run commands from the repository root. For package imports or `python -m` execution, add `src` to `PYTHONPATH` (PowerShell: `$env:PYTHONPATH = "src"`). Direct script commands work without this setting. Common entry points:
 
 ```powershell

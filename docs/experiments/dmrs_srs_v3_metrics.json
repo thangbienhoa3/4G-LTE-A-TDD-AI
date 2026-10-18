@@ -1,0 +1,2666 @@
+{
+  "contract": {
+    "name": "lte_dmrs_srs_history_v3",
+    "dmrs_shape": "B,R,4,2,K",
+    "dmrs_features": [
+      "h_ls_real",
+      "h_ls_imag",
+      "noise_variance",
+      "channel_power_est"
+    ],
+    "srs_shape": "B,R,J,6,K",
+    "history_coverage": "min(number of valid events per RE / 4, 1); independent of padding length",
+    "srs_features": [
+      "h_srs_real",
+      "h_srs_imag",
+      "mask",
+      "age_ms",
+      "noise_variance",
+      "channel_power_est"
+    ],
+    "doppler_shape": "B,1",
+    "doppler_unit": "Hz; supplied estimate, not inferred by this model",
+    "output_shape": "B,R,2,K,14",
+    "pilot_symbols_zero_based": [
+      3,
+      10
+    ],
+    "normalization": "shared noisy-DMRS RMS per sample/Rx; powers divided by RMS squared",
+    "noise_convention": "total complex variance in channel-estimate domain",
+    "age_reference": "inference reference timestamp minus actual SRS symbol timestamp",
+    "scope": "one UE, one unprecoded transmit port; contiguous PUSCH allocation",
+    "power_estimator": "max(mean_K(abs(H_LS)**2)-mean_K(noise_variance),0), per pilot/Rx"
+  },
+  "contract_fingerprint": "cbcd46bdf5505f5d558d61a34b59872f6c4149fc7f498a7f554cc951ccc740af",
+  "command_config": {
+    "checkpoint": "artifacts\\models\\best_student.pt",
+    "legacy_onnx": "artifacts\\models\\best_student.onnx",
+    "output_dir": "artifacts\\results\\dmrs_srs_v3\\final_verified",
+    "legacy_test": "data\\siso_h5\\test_part0001.h5",
+    "raw_train": null,
+    "raw_val": null,
+    "raw_test": null,
+    "benchmark_root": "matlab\\data\\lte_benchmark",
+    "benchmark_samples": 64,
+    "train_samples": 1024,
+    "val_samples": 256,
+    "test_samples": 512,
+    "legacy_samples": 128,
+    "width": 300,
+    "epochs": 20,
+    "batch_size": 32,
+    "patience": 5,
+    "threads": 2,
+    "seed": 20261018,
+    "freeze_epochs": 2,
+    "learning_rate": 0.0003,
+    "max_train_seconds": 180
+  },
+  "environment": {
+    "python": "3.12.10",
+    "torch": "2.12.1+cpu",
+    "onnxruntime": "1.30.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "device": "cpu",
+    "training_threads": 2,
+    "inference_threads": 1
+  },
+  "source_checkpoint_sha256": "a10e9b6f40c931b114a37a0cd2fc94cd625d99cfb905afeec063f7f8111469b9",
+  "legacy_onnx_sha256": "b4bc04d25646f8d863dc253e5b15d152efd8388bb5ce833435d4814991c37127",
+  "new_onnx_sha256": "3f9c9d3644e3cfaf60c44e7d1d322c0015f5290af27cffeec679a2032be1048f",
+  "transfer": {
+    "copied": "blocks, head, LS/SRS/Doppler stem, Doppler/age FiLM",
+    "reset": "SNR weights discarded; new noise/power/mask/age stem weights zero",
+    "warning": "new SRS pooling and age semantics differ; no output equivalence promised"
+  },
+  "training": {
+    "initial_val_nmse": 0.07633886486291885,
+    "best_val_nmse": 0.04043783247470856,
+    "best_epoch_zero_based": 18,
+    "epochs_completed": 20,
+    "training_seconds": 39.83682919997955,
+    "history": [
+      {
+        "epoch": 1,
+        "frozen_blocks": true,
+        "train_nmse": 0.06653273175470531,
+        "val_nmse": 0.052790503948926926,
+        "seconds": 1.1088056000007782
+      },
+      {
+        "epoch": 2,
+        "frozen_blocks": true,
+        "train_nmse": 0.05746958631789312,
+        "val_nmse": 0.04989952594041824,
+        "seconds": 1.068042400002014
+      },
+      {
+        "epoch": 3,
+        "frozen_blocks": false,
+        "train_nmse": 0.07743409113027155,
+        "val_nmse": 0.053511522710323334,
+        "seconds": 2.168112999992445
+      },
+      {
+        "epoch": 4,
+        "frozen_blocks": false,
+        "train_nmse": 0.058301294688135386,
+        "val_nmse": 0.04969217628240585,
+        "seconds": 2.0573982000059914
+      },
+      {
+        "epoch": 5,
+        "frozen_blocks": false,
+        "train_nmse": 0.05525506421690807,
+        "val_nmse": 0.047796934843063354,
+        "seconds": 2.004206699988572
+      },
+      {
+        "epoch": 6,
+        "frozen_blocks": false,
+        "train_nmse": 0.05368799058487639,
+        "val_nmse": 0.04601764306426048,
+        "seconds": 2.003821499994956
+      },
+      {
+        "epoch": 7,
+        "frozen_blocks": false,
+        "train_nmse": 0.05255591351306066,
+        "val_nmse": 0.04492885619401932,
+        "seconds": 2.1441411999985576
+      },
+      {
+        "epoch": 8,
+        "frozen_blocks": false,
+        "train_nmse": 0.05099896708270535,
+        "val_nmse": 0.04571864753961563,
+        "seconds": 2.256491800013464
+      },
+      {
+        "epoch": 9,
+        "frozen_blocks": false,
+        "train_nmse": 0.050014428386930376,
+        "val_nmse": 0.04627383127808571,
+        "seconds": 2.212050800008001
+      },
+      {
+        "epoch": 10,
+        "frozen_blocks": false,
+        "train_nmse": 0.048557064204942435,
+        "val_nmse": 0.043277520686388016,
+        "seconds": 2.084925800008932
+      },
+      {
+        "epoch": 11,
+        "frozen_blocks": false,
+        "train_nmse": 0.04758880625013262,
+        "val_nmse": 0.04288654401898384,
+        "seconds": 2.0415674000105355
+      },
+      {
+        "epoch": 12,
+        "frozen_blocks": false,
+        "train_nmse": 0.046537411166355014,
+        "val_nmse": 0.04195187985897064,
+        "seconds": 2.058012499997858
+      },
+      {
+        "epoch": 13,
+        "frozen_blocks": false,
+        "train_nmse": 0.04658238257979974,
+        "val_nmse": 0.041947249323129654,
+        "seconds": 2.0445315999968443
+      },
+      {
+        "epoch": 14,
+        "frozen_blocks": false,
+        "train_nmse": 0.046271312690805644,
+        "val_nmse": 0.041260942816734314,
+        "seconds": 2.0947352000221144
+      },
+      {
+        "epoch": 15,
+        "frozen_blocks": false,
+        "train_nmse": 0.04672154487343505,
+        "val_nmse": 0.04129398241639137,
+        "seconds": 2.321025900018867
+      },
+      {
+        "epoch": 16,
+        "frozen_blocks": false,
+        "train_nmse": 0.04594103497220203,
+        "val_nmse": 0.04141673445701599,
+        "seconds": 2.0323289999796543
+      },
+      {
+        "epoch": 17,
+        "frozen_blocks": false,
+        "train_nmse": 0.04671616794075817,
+        "val_nmse": 0.04049644619226456,
+        "seconds": 2.0033884000149556
+      },
+      {
+        "epoch": 18,
+        "frozen_blocks": false,
+        "train_nmse": 0.04543838923564181,
+        "val_nmse": 0.04074558615684509,
+        "seconds": 2.0163898000027984
+      },
+      {
+        "epoch": 19,
+        "frozen_blocks": false,
+        "train_nmse": 0.04551010311115533,
+        "val_nmse": 0.04043783247470856,
+        "seconds": 2.0023490999883506
+      },
+      {
+        "epoch": 20,
+        "frozen_blocks": false,
+        "train_nmse": 0.04497981007443741,
+        "val_nmse": 0.04082448035478592,
+        "seconds": 2.0271826999960467
+      }
+    ],
+    "optimizer_steps": 640,
+    "budget_note": "time cap checked at epoch boundaries; no GPU/cloud usage"
+  },
+  "parameters": {
+    "legacy": 5180,
+    "v3": 5340
+  },
+  "primary_test": {
+    "provenance": {
+      "kind": "analytic_multipath_surrogate",
+      "seed_start": 3000000,
+      "count": 512,
+      "K": 300,
+      "doppler": "oracle supplied",
+      "noise": "20% lognormal error",
+      "not_validated_as": "3GPP waveform/BLER or deployment accuracy"
+    },
+    "metrics": {
+      "linear_ls": {
+        "mean_nmse": 0.48816242814064026,
+        "nmse_db_of_mean": -3.114356494971067,
+        "samples": 512
+      },
+      "best_student_onnx": {
+        "mean_nmse": 0.03600962087512016,
+        "nmse_db_of_mean": -14.435814510449887,
+        "samples": 512
+      },
+      "best_student_no_srs": {
+        "mean_nmse": 0.036663684993982315,
+        "nmse_db_of_mean": -14.35763887106357,
+        "samples": 512
+      },
+      "v3_initial": {
+        "mean_nmse": 0.07391205430030823,
+        "nmse_db_of_mean": -11.312847268394517,
+        "samples": 512
+      },
+      "v3_trained": {
+        "mean_nmse": 0.0373980775475502,
+        "nmse_db_of_mean": -14.271507221831998,
+        "samples": 512
+      },
+      "v3_no_srs": {
+        "mean_nmse": 0.03809221833944321,
+        "nmse_db_of_mean": -14.19163735017553,
+        "samples": 512
+      },
+      "v3_latest_only": {
+        "mean_nmse": 0.03748781234025955,
+        "nmse_db_of_mean": -14.26109902770633,
+        "samples": 512
+      }
+    },
+    "by_group": {
+      "EPA/fd0": {
+        "linear_ls": {
+          "mean_nmse": 0.48474928736686707,
+          "nmse_db_of_mean": -3.1448282070797746,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.026256242766976357,
+          "nmse_db_of_mean": -15.807674207565974,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.030029451474547386,
+          "nmse_db_of_mean": -15.22452600659925,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.04492626711726189,
+          "nmse_db_of_mean": -13.47499665042044,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.0255698561668396,
+          "nmse_db_of_mean": -15.922717149194433,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.027436204254627228,
+          "nmse_db_of_mean": -15.616759726043616,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.026564806699752808,
+          "nmse_db_of_mean": -15.756933399099427,
+          "samples": 24
+        }
+      },
+      "EPA/fd100": {
+        "linear_ls": {
+          "mean_nmse": 0.6210389733314514,
+          "nmse_db_of_mean": -2.068811447965491,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03911474719643593,
+          "nmse_db_of_mean": -14.076594723091151,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03762628138065338,
+          "nmse_db_of_mean": -14.245087010440539,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.075889453291893,
+          "nmse_db_of_mean": -11.198185758225229,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.0424569733440876,
+          "nmse_db_of_mean": -13.720509688796906,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.042742904275655746,
+          "nmse_db_of_mean": -13.691359719230313,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04258577153086662,
+          "nmse_db_of_mean": -13.707354801887394,
+          "samples": 24
+        }
+      },
+      "EPA/fd30": {
+        "linear_ls": {
+          "mean_nmse": 1.0966659784317017,
+          "nmse_db_of_mean": 0.40074370680091786,
+          "samples": 26
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.052732229232788086,
+          "nmse_db_of_mean": -12.77923868664088,
+          "samples": 26
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.053219035267829895,
+          "nmse_db_of_mean": -12.739330024200207,
+          "samples": 26
+        },
+        "v3_initial": {
+          "mean_nmse": 0.09147147834300995,
+          "nmse_db_of_mean": -10.38714301881139,
+          "samples": 26
+        },
+        "v3_trained": {
+          "mean_nmse": 0.052288200706243515,
+          "nmse_db_of_mean": -12.815963024578645,
+          "samples": 26
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.05222645029425621,
+          "nmse_db_of_mean": -12.821094911074011,
+          "samples": 26
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.05025419220328331,
+          "nmse_db_of_mean": -12.988277035629654,
+          "samples": 26
+        }
+      },
+      "EPA/fd300": {
+        "linear_ls": {
+          "mean_nmse": 0.5036719441413879,
+          "nmse_db_of_mean": -2.9785223981913718,
+          "samples": 31
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05235439911484718,
+          "nmse_db_of_mean": -12.810468205556235,
+          "samples": 31
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05306686833500862,
+          "nmse_db_of_mean": -12.751765408792874,
+          "samples": 31
+        },
+        "v3_initial": {
+          "mean_nmse": 0.0958389863371849,
+          "nmse_db_of_mean": -10.184577883447385,
+          "samples": 31
+        },
+        "v3_trained": {
+          "mean_nmse": 0.05816907808184624,
+          "nmse_db_of_mean": -12.353078192537168,
+          "samples": 31
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.05753551796078682,
+          "nmse_db_of_mean": -12.400639728369601,
+          "samples": 31
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.057735927402973175,
+          "nmse_db_of_mean": -12.385538537908563,
+          "samples": 31
+        }
+      },
+      "EPA/fd5": {
+        "linear_ls": {
+          "mean_nmse": 0.4627664387226105,
+          "nmse_db_of_mean": -3.3463814497977995,
+          "samples": 29
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.02348245680332184,
+          "nmse_db_of_mean": -16.292564678882748,
+          "samples": 29
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.026375925168395042,
+          "nmse_db_of_mean": -15.787922980077305,
+          "samples": 29
+        },
+        "v3_initial": {
+          "mean_nmse": 0.04187610372900963,
+          "nmse_db_of_mean": -13.780337330989475,
+          "samples": 29
+        },
+        "v3_trained": {
+          "mean_nmse": 0.023231977596879005,
+          "nmse_db_of_mean": -16.339138197797816,
+          "samples": 29
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.02526582032442093,
+          "nmse_db_of_mean": -15.974665966307457,
+          "samples": 29
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.02421882189810276,
+          "nmse_db_of_mean": -16.15846986527281,
+          "samples": 29
+        }
+      },
+      "EPA/fd70": {
+        "linear_ls": {
+          "mean_nmse": 0.9779068827629089,
+          "nmse_db_of_mean": -0.09702497183318723,
+          "samples": 33
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05024348199367523,
+          "nmse_db_of_mean": -12.989202705798162,
+          "samples": 33
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.048578307032585144,
+          "nmse_db_of_mean": -13.135576245497836,
+          "samples": 33
+        },
+        "v3_initial": {
+          "mean_nmse": 0.08743844926357269,
+          "nmse_db_of_mean": -10.582975532798237,
+          "samples": 33
+        },
+        "v3_trained": {
+          "mean_nmse": 0.05340948328375816,
+          "nmse_db_of_mean": -12.72381623642884,
+          "samples": 33
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.05414463207125664,
+          "nmse_db_of_mean": -12.664445930994175,
+          "samples": 33
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.05336572229862213,
+          "nmse_db_of_mean": -12.727376080744321,
+          "samples": 33
+        }
+      },
+      "ETU/fd0": {
+        "linear_ls": {
+          "mean_nmse": 0.6364027261734009,
+          "nmse_db_of_mean": -1.9626796862393372,
+          "samples": 25
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05224112421274185,
+          "nmse_db_of_mean": -12.81987485750271,
+          "samples": 25
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05048172175884247,
+          "nmse_db_of_mean": -12.96865841212165,
+          "samples": 25
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07792279124259949,
+          "nmse_db_of_mean": -11.083354991537337,
+          "samples": 25
+        },
+        "v3_trained": {
+          "mean_nmse": 0.0475800596177578,
+          "nmse_db_of_mean": -13.225750181279452,
+          "samples": 25
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.05028373748064041,
+          "nmse_db_of_mean": -12.985724496238362,
+          "samples": 25
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04903772473335266,
+          "nmse_db_of_mean": -13.09469688544155,
+          "samples": 25
+        }
+      },
+      "ETU/fd100": {
+        "linear_ls": {
+          "mean_nmse": 0.3790573477745056,
+          "nmse_db_of_mean": -4.2129508043320705,
+          "samples": 33
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.04153339937329292,
+          "nmse_db_of_mean": -13.81602521848344,
+          "samples": 33
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.04096895456314087,
+          "nmse_db_of_mean": -13.87545118137459,
+          "samples": 33
+        },
+        "v3_initial": {
+          "mean_nmse": 0.09465202689170837,
+          "nmse_db_of_mean": -10.238700815579847,
+          "samples": 33
+        },
+        "v3_trained": {
+          "mean_nmse": 0.04346891865134239,
+          "nmse_db_of_mean": -13.618211633425476,
+          "samples": 33
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.044365812093019485,
+          "nmse_db_of_mean": -13.529515645386104,
+          "samples": 33
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04356950521469116,
+          "nmse_db_of_mean": -13.608173719841332,
+          "samples": 33
+        }
+      },
+      "ETU/fd30": {
+        "linear_ls": {
+          "mean_nmse": 0.38613438606262207,
+          "nmse_db_of_mean": -4.132615218354328,
+          "samples": 37
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03547920286655426,
+          "nmse_db_of_mean": -14.500261462965074,
+          "samples": 37
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03575307875871658,
+          "nmse_db_of_mean": -14.46686554412534,
+          "samples": 37
+        },
+        "v3_initial": {
+          "mean_nmse": 0.08601658046245575,
+          "nmse_db_of_mean": -10.654178265552947,
+          "samples": 37
+        },
+        "v3_trained": {
+          "mean_nmse": 0.03657200559973717,
+          "nmse_db_of_mean": -14.368512224069644,
+          "samples": 37
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.03681410104036331,
+          "nmse_db_of_mean": -14.33985800048786,
+          "samples": 37
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03642759844660759,
+          "nmse_db_of_mean": -14.385694594406466,
+          "samples": 37
+        }
+      },
+      "ETU/fd300": {
+        "linear_ls": {
+          "mean_nmse": 0.40739622712135315,
+          "nmse_db_of_mean": -3.899829972994394,
+          "samples": 25
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05817420780658722,
+          "nmse_db_of_mean": -12.35269522051895,
+          "samples": 25
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05886765569448471,
+          "nmse_db_of_mean": -12.30123258891778,
+          "samples": 25
+        },
+        "v3_initial": {
+          "mean_nmse": 0.12446271628141403,
+          "nmse_db_of_mean": -9.049607251805957,
+          "samples": 25
+        },
+        "v3_trained": {
+          "mean_nmse": 0.06159956008195877,
+          "nmse_db_of_mean": -12.10422389372263,
+          "samples": 25
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.06152309104800224,
+          "nmse_db_of_mean": -12.1096185280079,
+          "samples": 25
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.06134045496582985,
+          "nmse_db_of_mean": -12.122530071533932,
+          "samples": 25
+        }
+      },
+      "ETU/fd5": {
+        "linear_ls": {
+          "mean_nmse": 0.2957455813884735,
+          "nmse_db_of_mean": -5.290817352644916,
+          "samples": 44
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.026552848517894745,
+          "nmse_db_of_mean": -15.758888821439141,
+          "samples": 44
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.02849992923438549,
+          "nmse_db_of_mean": -15.451562183477721,
+          "samples": 44
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07037019729614258,
+          "nmse_db_of_mean": -11.5261123134427,
+          "samples": 44
+        },
+        "v3_trained": {
+          "mean_nmse": 0.02820570580661297,
+          "nmse_db_of_mean": -15.496630282171884,
+          "samples": 44
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.03029646724462509,
+          "nmse_db_of_mean": -15.18608009966792,
+          "samples": 44
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.029020441696047783,
+          "nmse_db_of_mean": -15.372959818122592,
+          "samples": 44
+        }
+      },
+      "ETU/fd70": {
+        "linear_ls": {
+          "mean_nmse": 0.27299264073371887,
+          "nmse_db_of_mean": -5.638490604017935,
+          "samples": 30
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03267000988125801,
+          "nmse_db_of_mean": -14.858507341693382,
+          "samples": 30
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.030824488028883934,
+          "nmse_db_of_mean": -15.111041279707413,
+          "samples": 30
+        },
+        "v3_initial": {
+          "mean_nmse": 0.0916883572936058,
+          "nmse_db_of_mean": -10.376858081048928,
+          "samples": 30
+        },
+        "v3_trained": {
+          "mean_nmse": 0.03424084931612015,
+          "nmse_db_of_mean": -14.65455471543664,
+          "samples": 30
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.034220803529024124,
+          "nmse_db_of_mean": -14.657097971291037,
+          "samples": 30
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03396845608949661,
+          "nmse_db_of_mean": -14.68924191930377,
+          "samples": 30
+        }
+      },
+      "EVA/fd0": {
+        "linear_ls": {
+          "mean_nmse": 0.36841174960136414,
+          "nmse_db_of_mean": -4.33666527482611,
+          "samples": 29
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.018948914483189583,
+          "nmse_db_of_mean": -17.22415664190047,
+          "samples": 29
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.022327912971377373,
+          "nmse_db_of_mean": -16.5115186928744,
+          "samples": 29
+        },
+        "v3_initial": {
+          "mean_nmse": 0.033927347511053085,
+          "nmse_db_of_mean": -14.694500927964613,
+          "samples": 29
+        },
+        "v3_trained": {
+          "mean_nmse": 0.019682083278894424,
+          "nmse_db_of_mean": -17.059289349370054,
+          "samples": 29
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.020618710666894913,
+          "nmse_db_of_mean": -16.85738495587903,
+          "samples": 29
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.019798438996076584,
+          "nmse_db_of_mean": -17.03369050249343,
+          "samples": 29
+        }
+      },
+      "EVA/fd100": {
+        "linear_ls": {
+          "mean_nmse": 0.5063721537590027,
+          "nmse_db_of_mean": -2.9553018490484173,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03541034087538719,
+          "nmse_db_of_mean": -14.50869892513645,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.034821517765522,
+          "nmse_db_of_mean": -14.58152303212212,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07195589691400528,
+          "nmse_db_of_mean": -11.429336090620426,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.03719431906938553,
+          "nmse_db_of_mean": -14.29523387677884,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.037093572318553925,
+          "nmse_db_of_mean": -14.307013396687724,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.036880623549222946,
+          "nmse_db_of_mean": -14.332017448391936,
+          "samples": 24
+        }
+      },
+      "EVA/fd30": {
+        "linear_ls": {
+          "mean_nmse": 0.5711156129837036,
+          "nmse_db_of_mean": -2.4327596706341215,
+          "samples": 15
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03142714872956276,
+          "nmse_db_of_mean": -15.026950191474986,
+          "samples": 15
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.033950310200452805,
+          "nmse_db_of_mean": -14.691562532618454,
+          "samples": 15
+        },
+        "v3_initial": {
+          "mean_nmse": 0.058159586042165756,
+          "nmse_db_of_mean": -12.353786932811188,
+          "samples": 15
+        },
+        "v3_trained": {
+          "mean_nmse": 0.033995456993579865,
+          "nmse_db_of_mean": -14.68579116323787,
+          "samples": 15
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.033700425177812576,
+          "nmse_db_of_mean": -14.723646198641806,
+          "samples": 15
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.033759601414203644,
+          "nmse_db_of_mean": -14.716026895533078,
+          "samples": 15
+        }
+      },
+      "EVA/fd300": {
+        "linear_ls": {
+          "mean_nmse": 0.24285714328289032,
+          "nmse_db_of_mean": -6.1464911787463095,
+          "samples": 23
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.0278585534542799,
+          "nmse_db_of_mean": -15.550414379168654,
+          "samples": 23
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.027265137061476707,
+          "nmse_db_of_mean": -15.643923147791625,
+          "samples": 23
+        },
+        "v3_initial": {
+          "mean_nmse": 0.06643130630254745,
+          "nmse_db_of_mean": -11.776272075251804,
+          "samples": 23
+        },
+        "v3_trained": {
+          "mean_nmse": 0.0297126155346632,
+          "nmse_db_of_mean": -15.270591165479317,
+          "samples": 23
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.03034563921391964,
+          "nmse_db_of_mean": -15.179037099067745,
+          "samples": 23
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03001275844871998,
+          "nmse_db_of_mean": -15.226940870808667,
+          "samples": 23
+        }
+      },
+      "EVA/fd5": {
+        "linear_ls": {
+          "mean_nmse": 0.28762030601501465,
+          "nmse_db_of_mean": -5.411804559840112,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.01875034160912037,
+          "nmse_db_of_mean": -17.269908155306904,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.022301731631159782,
+          "nmse_db_of_mean": -16.516614145903855,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.04177539050579071,
+          "nmse_db_of_mean": -13.79079481740558,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.018533630296587944,
+          "nmse_db_of_mean": -17.320395044072328,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.01938566379249096,
+          "nmse_db_of_mean": -17.125193235461026,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.01886906661093235,
+          "nmse_db_of_mean": -17.24249582386601,
+          "samples": 24
+        }
+      },
+      "EVA/fd70": {
+        "linear_ls": {
+          "mean_nmse": 0.4332306981086731,
+          "nmse_db_of_mean": -3.632807774695092,
+          "samples": 36
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.02725834958255291,
+          "nmse_db_of_mean": -15.64500443031382,
+          "samples": 36
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.028033073991537094,
+          "nmse_db_of_mean": -15.523292766827021,
+          "samples": 36
+        },
+        "v3_initial": {
+          "mean_nmse": 0.06021628901362419,
+          "nmse_db_of_mean": -12.202860125324229,
+          "samples": 36
+        },
+        "v3_trained": {
+          "mean_nmse": 0.0285894013941288,
+          "nmse_db_of_mean": -15.43794937819637,
+          "samples": 36
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.028333744034171104,
+          "nmse_db_of_mean": -15.476960338119047,
+          "samples": 36
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.028456976637244225,
+          "nmse_db_of_mean": -15.458112426744137,
+          "samples": 36
+        }
+      }
+    },
+    "paired_delta_nmse_v3_minus_legacy": 0.0013884584186598659,
+    "paired_trajectory_bootstrap_95_ci": [
+      0.0004939116501191166,
+      0.0022210491239093243
+    ],
+    "independent_trajectory_count": 512,
+    "onnx_max_abs_drift": 9.5367431640625e-07,
+    "onnx_parity_tolerance": 1e-05,
+    "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\primary_errors.npz"
+  },
+  "train_provenance": {
+    "kind": "analytic_multipath_surrogate",
+    "seed_start": 1000000,
+    "count": 1024,
+    "K": 300,
+    "doppler": "oracle supplied",
+    "noise": "20% lognormal error",
+    "not_validated_as": "3GPP waveform/BLER or deployment accuracy"
+  },
+  "val_provenance": {
+    "kind": "analytic_multipath_surrogate",
+    "seed_start": 2000000,
+    "count": 256,
+    "K": 300,
+    "doppler": "oracle supplied",
+    "noise": "20% lognormal error",
+    "not_validated_as": "3GPP waveform/BLER or deployment accuracy"
+  },
+  "historical_test": {
+    "provenance": {
+      "kind": "historical_test_only",
+      "path": "data\\siso_h5\\test_part0001.h5",
+      "count": 128,
+      "v3_srs": "disabled; original raw mask/history unavailable",
+      "legacy_srs": "original interpolated input retained",
+      "training_lineage": "pretrained model seed provenance unverified",
+      "paired_scale": "v3 output restored to original v2 units before scoring"
+    },
+    "metrics": {
+      "linear_ls": {
+        "mean_nmse": 0.6727019548416138,
+        "nmse_db_of_mean": -1.7217731027513996,
+        "samples": 128
+      },
+      "best_student_onnx": {
+        "mean_nmse": 0.0398043729364872,
+        "nmse_db_of_mean": -14.00069213407173,
+        "samples": 128
+      },
+      "best_student_no_srs": {
+        "mean_nmse": 0.04495500773191452,
+        "nmse_db_of_mean": -13.472219233033671,
+        "samples": 128
+      },
+      "v3_initial": {
+        "mean_nmse": 0.07714255899190903,
+        "nmse_db_of_mean": -11.127059587078298,
+        "samples": 128
+      },
+      "v3_trained": {
+        "mean_nmse": 0.04621608555316925,
+        "nmse_db_of_mean": -13.35206841519203,
+        "samples": 128
+      },
+      "v3_no_srs": {
+        "mean_nmse": 0.04621608555316925,
+        "nmse_db_of_mean": -13.35206841519203,
+        "samples": 128
+      },
+      "v3_latest_only": {
+        "mean_nmse": 0.04621608555316925,
+        "nmse_db_of_mean": -13.35206841519203,
+        "samples": 128
+      }
+    },
+    "by_group": {
+      "legacy_v2/no_raw_SRS": {
+        "linear_ls": {
+          "mean_nmse": 0.6727019548416138,
+          "nmse_db_of_mean": -1.7217731027513996,
+          "samples": 128
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.0398043729364872,
+          "nmse_db_of_mean": -14.00069213407173,
+          "samples": 128
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.04495500773191452,
+          "nmse_db_of_mean": -13.472219233033671,
+          "samples": 128
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07714255899190903,
+          "nmse_db_of_mean": -11.127059587078298,
+          "samples": 128
+        },
+        "v3_trained": {
+          "mean_nmse": 0.04621608555316925,
+          "nmse_db_of_mean": -13.35206841519203,
+          "samples": 128
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.04621608555316925,
+          "nmse_db_of_mean": -13.35206841519203,
+          "samples": 128
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04621608555316925,
+          "nmse_db_of_mean": -13.35206841519203,
+          "samples": 128
+        }
+      }
+    },
+    "paired_delta_nmse_v3_minus_legacy": 0.006411710754036903,
+    "paired_trajectory_bootstrap_95_ci": [
+      0.004903036675441353,
+      0.008178952660954985
+    ],
+    "independent_trajectory_count": 86,
+    "onnx_max_abs_drift": 1.1920928955078125e-06,
+    "onnx_parity_tolerance": 1e-05,
+    "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\historical_errors.npz",
+    "dataset_sha256": "3093bac5a7de6b9abae2c108091c6d8954877e3f34a9fcc3b7a6f33c081c793f"
+  },
+  "external_scenarios": {
+    "EPA_doppler_0Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.622505247592926,
+          "nmse_db_of_mean": -2.0585698320243444,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.02514110878109932,
+          "nmse_db_of_mean": -15.996155728356436,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03456614539027214,
+          "nmse_db_of_mean": -14.613490476797644,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.061014361679553986,
+          "nmse_db_of_mean": -12.145679278734686,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.031208021566271782,
+          "nmse_db_of_mean": -15.057337625773982,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.03120802342891693,
+          "nmse_db_of_mean": -15.05733736656611,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03120802342891693,
+          "nmse_db_of_mean": -15.05733736656611,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.622505247592926,
+            "nmse_db_of_mean": -2.0585698320243444,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.02514110878109932,
+            "nmse_db_of_mean": -15.996155728356436,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.03456614539027214,
+            "nmse_db_of_mean": -14.613490476797644,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.061014361679553986,
+            "nmse_db_of_mean": -12.145679278734686,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.031208021566271782,
+            "nmse_db_of_mean": -15.057337625773982,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.03120802342891693,
+            "nmse_db_of_mean": -15.05733736656611,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.03120802342891693,
+            "nmse_db_of_mean": -15.05733736656611,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.0060669127851724625,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.003594713895083757,
+        0.009379652918225588
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.1920928955078125e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EPA_doppler_0Hz_errors.npz",
+      "dataset_sha256": "61cde5a7bd46f7c193907da8d47b51eddc3d9174e0739343285d06aec1e6f2df"
+    },
+    "EPA_doppler_100Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.6884136199951172,
+          "nmse_db_of_mean": -1.6215054591244846,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.035116393119096756,
+          "nmse_db_of_mean": -14.54490097803437,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.04057291895151138,
+          "nmse_db_of_mean": -13.917637465738963,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07077601552009583,
+          "nmse_db_of_mean": -11.501138905024595,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.044062163680791855,
+          "nmse_db_of_mean": -13.559341805498295,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.044062163680791855,
+          "nmse_db_of_mean": -13.559341805498295,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.044062163680791855,
+          "nmse_db_of_mean": -13.559341805498295,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.6884136199951172,
+            "nmse_db_of_mean": -1.6215054591244846,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.035116393119096756,
+            "nmse_db_of_mean": -14.54490097803437,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.04057291895151138,
+            "nmse_db_of_mean": -13.917637465738963,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.07077601552009583,
+            "nmse_db_of_mean": -11.501138905024595,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.044062163680791855,
+            "nmse_db_of_mean": -13.559341805498295,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.044062163680791855,
+            "nmse_db_of_mean": -13.559341805498295,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.044062163680791855,
+            "nmse_db_of_mean": -13.559341805498295,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.008945773355662823,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.005460434663491171,
+        0.011989220923019779
+      ],
+      "independent_trajectory_count": 14,
+      "onnx_max_abs_drift": 1.1920928955078125e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EPA_doppler_100Hz_errors.npz",
+      "dataset_sha256": "67e03d3cabd977c8ad0e323502fe23d5c377c3124a5fc257ed2ce7d98ca2ae17"
+    },
+    "EPA_doppler_300Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.6245791912078857,
+          "nmse_db_of_mean": -2.0441248903654645,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05267888307571411,
+          "nmse_db_of_mean": -12.783634417435952,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05529555305838585,
+          "nmse_db_of_mean": -12.573097938284016,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.08827704191207886,
+          "nmse_db_of_mean": -10.541522281019681,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.06325416266918182,
+          "nmse_db_of_mean": -11.989108888909723,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.06325416266918182,
+          "nmse_db_of_mean": -11.989108888909723,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.06325416266918182,
+          "nmse_db_of_mean": -11.989108888909723,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.6245791912078857,
+            "nmse_db_of_mean": -2.0441248903654645,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.05267888307571411,
+            "nmse_db_of_mean": -12.783634417435952,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.05529555305838585,
+            "nmse_db_of_mean": -12.573097938284016,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.08827704191207886,
+            "nmse_db_of_mean": -10.541522281019681,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.06325416266918182,
+            "nmse_db_of_mean": -11.989108888909723,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.06325416266918182,
+            "nmse_db_of_mean": -11.989108888909723,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.06325416266918182,
+            "nmse_db_of_mean": -11.989108888909723,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.010575278662145138,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.007165342007134011,
+        0.014976016158608075
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.1920928955078125e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EPA_doppler_300Hz_errors.npz",
+      "dataset_sha256": "35d377e7cc4263d225353156ca9607ad649a9acc05efd6c980ccbeadef2811c7"
+    },
+    "EPA_doppler_30Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.698918342590332,
+          "nmse_db_of_mean": -1.5557356164202598,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.030951568856835365,
+          "nmse_db_of_mean": -15.093173327957743,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03814321011304855,
+          "nmse_db_of_mean": -14.185827597505059,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.06494780629873276,
+          "nmse_db_of_mean": -11.874355132352136,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.036294493824243546,
+          "nmse_db_of_mean": -14.401592560418049,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.036294497549533844,
+          "nmse_db_of_mean": -14.401592114655408,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.036294497549533844,
+          "nmse_db_of_mean": -14.401592114655408,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.698918342590332,
+            "nmse_db_of_mean": -1.5557356164202598,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.030951568856835365,
+            "nmse_db_of_mean": -15.093173327957743,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.03814321011304855,
+            "nmse_db_of_mean": -14.185827597505059,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.06494780629873276,
+            "nmse_db_of_mean": -11.874355132352136,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.036294493824243546,
+            "nmse_db_of_mean": -14.401592560418049,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.036294497549533844,
+            "nmse_db_of_mean": -14.401592114655408,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.036294497549533844,
+            "nmse_db_of_mean": -14.401592114655408,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.005342927295714617,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.003583463561067003,
+        0.006997565812551716
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 9.5367431640625e-07,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EPA_doppler_30Hz_errors.npz",
+      "dataset_sha256": "f4792a87e06e3afcf7dd73a3322c1d2c476db422954868745f82134c13bd0e77"
+    },
+    "EPA_doppler_5Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.5252417922019958,
+          "nmse_db_of_mean": -2.796407254602928,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.023131350055336952,
+          "nmse_db_of_mean": -16.357990190031586,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.0319344699382782,
+          "nmse_db_of_mean": -14.957402880480766,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.05818692967295647,
+          "nmse_db_of_mean": -12.351745584496932,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.028364183381199837,
+          "nmse_db_of_mean": -15.472297154711809,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.028364185243844986,
+          "nmse_db_of_mean": -15.472296869515345,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.028364185243844986,
+          "nmse_db_of_mean": -15.472296869515345,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.5252417922019958,
+            "nmse_db_of_mean": -2.796407254602928,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.023131350055336952,
+            "nmse_db_of_mean": -16.357990190031586,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.0319344699382782,
+            "nmse_db_of_mean": -14.957402880480766,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.05818692967295647,
+            "nmse_db_of_mean": -12.351745584496932,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.028364183381199837,
+            "nmse_db_of_mean": -15.472297154711809,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.028364185243844986,
+            "nmse_db_of_mean": -15.472296869515345,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.028364185243844986,
+            "nmse_db_of_mean": -15.472296869515345,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.005232835654169321,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.003196304439788773,
+        0.007502157281315517
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.0728836059570312e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EPA_doppler_5Hz_errors.npz",
+      "dataset_sha256": "2aeb30a8204ac4aa2927ab77b713b3b1b5db274b528b5fa049d48a3bc81a7f50"
+    },
+    "ETU_doppler_0Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.5874720215797424,
+          "nmse_db_of_mean": -2.3101281188664142,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03863650932908058,
+          "nmse_db_of_mean": -14.13002117442829,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.04936996102333069,
+          "nmse_db_of_mean": -13.065372156477789,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.0973922610282898,
+          "nmse_db_of_mean": -10.114755516043537,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.04657962918281555,
+          "nmse_db_of_mean": -13.318039731757054,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.04657962918281555,
+          "nmse_db_of_mean": -13.318039731757054,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04657962918281555,
+          "nmse_db_of_mean": -13.318039731757054,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.5874720215797424,
+            "nmse_db_of_mean": -2.3101281188664142,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.03863650932908058,
+            "nmse_db_of_mean": -14.13002117442829,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.04936996102333069,
+            "nmse_db_of_mean": -13.065372156477789,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.0973922610282898,
+            "nmse_db_of_mean": -10.114755516043537,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.04657962918281555,
+            "nmse_db_of_mean": -13.318039731757054,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.04657962918281555,
+            "nmse_db_of_mean": -13.318039731757054,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.04657962918281555,
+            "nmse_db_of_mean": -13.318039731757054,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.00794311985373497,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.006108746598885559,
+        0.010005639918295327
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.1920928955078125e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_ETU_doppler_0Hz_errors.npz",
+      "dataset_sha256": "cffe4ed44a5140ec03413f016770bf6740c85d92d0fcbd732e5a62c18022faca"
+    },
+    "ETU_doppler_100Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.3102805018424988,
+          "nmse_db_of_mean": -5.082455148066465,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.030579794198274612,
+          "nmse_db_of_mean": -15.145654417116143,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03505644202232361,
+          "nmse_db_of_mean": -14.552321637836618,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.0916791558265686,
+          "nmse_db_of_mean": -10.377293943028514,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.03803860396146774,
+          "nmse_db_of_mean": -14.197754302981508,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.03803860396146774,
+          "nmse_db_of_mean": -14.197754302981508,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03803860396146774,
+          "nmse_db_of_mean": -14.197754302981508,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.3102805018424988,
+            "nmse_db_of_mean": -5.082455148066465,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.030579794198274612,
+            "nmse_db_of_mean": -15.145654417116143,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.03505644202232361,
+            "nmse_db_of_mean": -14.552321637836618,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.0916791558265686,
+            "nmse_db_of_mean": -10.377293943028514,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.03803860396146774,
+            "nmse_db_of_mean": -14.197754302981508,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.03803860396146774,
+            "nmse_db_of_mean": -14.197754302981508,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.03803860396146774,
+            "nmse_db_of_mean": -14.197754302981508,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.0074588097631931305,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.004025255672210491,
+        0.011681315840995115
+      ],
+      "independent_trajectory_count": 14,
+      "onnx_max_abs_drift": 9.5367431640625e-07,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_ETU_doppler_100Hz_errors.npz",
+      "dataset_sha256": "b2321ce7b5fc8aefdd39f09011521fe8403fcdc4e85485758e69fea9f89cb57c"
+    },
+    "ETU_doppler_300Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.46971526741981506,
+          "nmse_db_of_mean": -3.281653234692547,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05998045206069946,
+          "nmse_db_of_mean": -12.219902653733003,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.06276673078536987,
+          "nmse_db_of_mean": -12.022704910537449,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.12546595931053162,
+          "nmse_db_of_mean": -9.01474088437335,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.07094357907772064,
+          "nmse_db_of_mean": -11.490869053129774,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.07094358652830124,
+          "nmse_db_of_mean": -11.490868597028474,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.07094358652830124,
+          "nmse_db_of_mean": -11.490868597028474,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.46971526741981506,
+            "nmse_db_of_mean": -3.281653234692547,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.05998045206069946,
+            "nmse_db_of_mean": -12.219902653733003,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.06276673078536987,
+            "nmse_db_of_mean": -12.022704910537449,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.12546595931053162,
+            "nmse_db_of_mean": -9.01474088437335,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.07094357907772064,
+            "nmse_db_of_mean": -11.490869053129774,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.07094358652830124,
+            "nmse_db_of_mean": -11.490868597028474,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.07094358652830124,
+            "nmse_db_of_mean": -11.490868597028474,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.010963126085698605,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.008019441470503806,
+        0.014450289018821647
+      ],
+      "independent_trajectory_count": 14,
+      "onnx_max_abs_drift": 1.0728836059570312e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_ETU_doppler_300Hz_errors.npz",
+      "dataset_sha256": "a7e88668f65373c9c0ee28685225511e291b419da01f347c9db6c214451a55a1"
+    },
+    "ETU_doppler_30Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.6928816437721252,
+          "nmse_db_of_mean": -1.5934094409893793,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.048297032713890076,
+          "nmse_db_of_mean": -13.160795507302678,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05954838916659355,
+          "nmse_db_of_mean": -12.251299820489056,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.10427413880825043,
+          "nmse_db_of_mean": -9.81823388270615,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.055959682911634445,
+          "nmse_db_of_mean": -12.521247550472147,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.055959686636924744,
+          "nmse_db_of_mean": -12.521247261358114,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.055959686636924744,
+          "nmse_db_of_mean": -12.521247261358114,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.6928816437721252,
+            "nmse_db_of_mean": -1.5934094409893793,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.048297032713890076,
+            "nmse_db_of_mean": -13.160795507302678,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.05954838916659355,
+            "nmse_db_of_mean": -12.251299820489056,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.10427413880825043,
+            "nmse_db_of_mean": -9.81823388270615,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.055959682911634445,
+            "nmse_db_of_mean": -12.521247550472147,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.055959686636924744,
+            "nmse_db_of_mean": -12.521247261358114,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.055959686636924744,
+            "nmse_db_of_mean": -12.521247261358114,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.007662651129066944,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.005850179030559957,
+        0.009514246803564837
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.430511474609375e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_ETU_doppler_30Hz_errors.npz",
+      "dataset_sha256": "4b5e72926f7dcae07d9a591f546df3226ea3b3ba9b65e410501a30a25cec334d"
+    },
+    "ETU_doppler_5Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.3199414014816284,
+          "nmse_db_of_mean": -4.949295571287732,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.023390965536236763,
+          "nmse_db_of_mean": -16.30951850939669,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.0315067432820797,
+          "nmse_db_of_mean": -15.015964856777405,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07661150395870209,
+          "nmse_db_of_mean": -11.157060119514853,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.029082436114549637,
+          "nmse_db_of_mean": -15.363692172492723,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.029082439839839935,
+          "nmse_db_of_mean": -15.363691616186877,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.029082439839839935,
+          "nmse_db_of_mean": -15.363691616186877,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.3199414014816284,
+            "nmse_db_of_mean": -4.949295571287732,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.023390965536236763,
+            "nmse_db_of_mean": -16.30951850939669,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.0315067432820797,
+            "nmse_db_of_mean": -15.015964856777405,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.07661150395870209,
+            "nmse_db_of_mean": -11.157060119514853,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.029082436114549637,
+            "nmse_db_of_mean": -15.363692172492723,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.029082439839839935,
+            "nmse_db_of_mean": -15.363691616186877,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.029082439839839935,
+            "nmse_db_of_mean": -15.363691616186877,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.005691472440958023,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.003717168899519103,
+        0.008269428975662694
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.1920928955078125e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_ETU_doppler_5Hz_errors.npz",
+      "dataset_sha256": "d09cf17f36e04443fb9f7a96af3facd2705aefff760f498e992b410bb1881cad"
+    },
+    "EVA_doppler_0Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.45013606548309326,
+          "nmse_db_of_mean": -3.4665618943253573,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.020181460306048393,
+          "nmse_db_of_mean": -16.950474119388964,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.029288120567798615,
+          "nmse_db_of_mean": -15.33308496301414,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.05635079741477966,
+          "nmse_db_of_mean": -12.490999339144448,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.02517731487751007,
+          "nmse_db_of_mean": -15.989905886070922,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.02517731674015522,
+          "nmse_db_of_mean": -15.989905564775151,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.02517731674015522,
+          "nmse_db_of_mean": -15.989905564775151,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.45013606548309326,
+            "nmse_db_of_mean": -3.4665618943253573,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.020181460306048393,
+            "nmse_db_of_mean": -16.950474119388964,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.029288120567798615,
+            "nmse_db_of_mean": -15.33308496301414,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.05635079741477966,
+            "nmse_db_of_mean": -12.490999339144448,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.02517731487751007,
+            "nmse_db_of_mean": -15.989905886070922,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.02517731674015522,
+            "nmse_db_of_mean": -15.989905564775151,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.02517731674015522,
+            "nmse_db_of_mean": -15.989905564775151,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.0049958545714616776,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.003276660116136654,
+        0.0070016555917872415
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.0728836059570312e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EVA_doppler_0Hz_errors.npz",
+      "dataset_sha256": "714af35c8717ddc1dc8a0bf1bf23aca7b6240e2c78749f8e823b2b900b243013"
+    },
+    "EVA_doppler_100Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.2969980537891388,
+          "nmse_db_of_mean": -5.272463965797809,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.019156083464622498,
+          "nmse_db_of_mean": -17.176932793687275,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.02263552136719227,
+          "nmse_db_of_mean": -16.452094978867777,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.05779895558953285,
+          "nmse_db_of_mean": -12.380800090846742,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.023337703198194504,
+          "nmse_db_of_mean": -16.319418876836615,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.023337703198194504,
+          "nmse_db_of_mean": -16.319418876836615,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.023337703198194504,
+          "nmse_db_of_mean": -16.319418876836615,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.2969980537891388,
+            "nmse_db_of_mean": -5.272463965797809,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.019156083464622498,
+            "nmse_db_of_mean": -17.176932793687275,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.02263552136719227,
+            "nmse_db_of_mean": -16.452094978867777,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.05779895558953285,
+            "nmse_db_of_mean": -12.380800090846742,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.023337703198194504,
+            "nmse_db_of_mean": -16.319418876836615,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.023337703198194504,
+            "nmse_db_of_mean": -16.319418876836615,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.023337703198194504,
+            "nmse_db_of_mean": -16.319418876836615,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.004181618336588144,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.003031462105963047,
+        0.005602565125396506
+      ],
+      "independent_trajectory_count": 14,
+      "onnx_max_abs_drift": 9.5367431640625e-07,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EVA_doppler_100Hz_errors.npz",
+      "dataset_sha256": "1d66181196ff7dbe0416f1b47bb85763dca4bd3aa3e3b20dd87d000f842fe87c"
+    },
+    "EVA_doppler_300Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.37848961353302,
+          "nmse_db_of_mean": -4.219460338579309,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03622198849916458,
+          "nmse_db_of_mean": -14.410277116556047,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03753858432173729,
+          "nmse_db_of_mean": -14.255221097874152,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.06575135886669159,
+          "nmse_db_of_mean": -11.820952672913219,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.04317471757531166,
+          "nmse_db_of_mean": -13.647704946611377,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.04317471757531166,
+          "nmse_db_of_mean": -13.647704946611377,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04317471757531166,
+          "nmse_db_of_mean": -13.647704946611377,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.37848961353302,
+            "nmse_db_of_mean": -4.219460338579309,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.03622198849916458,
+            "nmse_db_of_mean": -14.410277116556047,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.03753858432173729,
+            "nmse_db_of_mean": -14.255221097874152,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.06575135886669159,
+            "nmse_db_of_mean": -11.820952672913219,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.04317471757531166,
+            "nmse_db_of_mean": -13.647704946611377,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.04317471757531166,
+            "nmse_db_of_mean": -13.647704946611377,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.04317471757531166,
+            "nmse_db_of_mean": -13.647704946611377,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.006952730007469654,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.005110902495616199,
+        0.009485104231346823
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.0728836059570312e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EVA_doppler_300Hz_errors.npz",
+      "dataset_sha256": "91914010c8148632b8997427e9c3b7ed133c5be5ac2e8670ba2d27dcc06c7eea"
+    },
+    "EVA_doppler_30Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.5348303914070129,
+          "nmse_db_of_mean": -2.7178392219287204,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.02332144044339657,
+          "nmse_db_of_mean": -16.322446289859684,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03241322562098503,
+          "nmse_db_of_mean": -14.892777477493997,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.05860207602381706,
+          "nmse_db_of_mean": -12.320869984918442,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.029235122725367546,
+          "nmse_db_of_mean": -15.340950787092682,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.029235124588012695,
+          "nmse_db_of_mean": -15.340950510392462,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.029235124588012695,
+          "nmse_db_of_mean": -15.340950510392462,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.5348303914070129,
+            "nmse_db_of_mean": -2.7178392219287204,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.02332144044339657,
+            "nmse_db_of_mean": -16.322446289859684,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.03241322562098503,
+            "nmse_db_of_mean": -14.892777477493997,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.05860207602381706,
+            "nmse_db_of_mean": -12.320869984918442,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.029235122725367546,
+            "nmse_db_of_mean": -15.340950787092682,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.029235124588012695,
+            "nmse_db_of_mean": -15.340950510392462,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.029235124588012695,
+            "nmse_db_of_mean": -15.340950510392462,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.005913681350648403,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.004398317242269976,
+        0.007579429557413926
+      ],
+      "independent_trajectory_count": 15,
+      "onnx_max_abs_drift": 1.0728836059570312e-06,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EVA_doppler_30Hz_errors.npz",
+      "dataset_sha256": "89d5cb388ab995ef63d677a59ecfb047f39ef7c4791985a018796f86ba5f20fb"
+    },
+    "EVA_doppler_5Hz": {
+      "provenance": {
+        "kind": "historical_test_only",
+        "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0001.h5",
+        "count": 64,
+        "v3_srs": "disabled; original raw mask/history unavailable",
+        "legacy_srs": "original interpolated input retained",
+        "training_lineage": "pretrained model seed provenance unverified",
+        "paired_scale": "v3 output restored to original v2 units before scoring"
+      },
+      "metrics": {
+        "linear_ls": {
+          "mean_nmse": 0.4436546862125397,
+          "nmse_db_of_mean": -3.5295492677774982,
+          "samples": 64
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.019929204136133194,
+          "nmse_db_of_mean": -17.005100443094012,
+          "samples": 64
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.0281541645526886,
+          "nmse_db_of_mean": -15.5045735539598,
+          "samples": 64
+        },
+        "v3_initial": {
+          "mean_nmse": 0.05608624219894409,
+          "nmse_db_of_mean": -12.511436569227978,
+          "samples": 64
+        },
+        "v3_trained": {
+          "mean_nmse": 0.024121737107634544,
+          "nmse_db_of_mean": -16.175914200354036,
+          "samples": 64
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.024121733382344246,
+          "nmse_db_of_mean": -16.175914871065743,
+          "samples": 64
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.024121733382344246,
+          "nmse_db_of_mean": -16.175914871065743,
+          "samples": 64
+        }
+      },
+      "by_group": {
+        "legacy_v2/no_raw_SRS": {
+          "linear_ls": {
+            "mean_nmse": 0.4436546862125397,
+            "nmse_db_of_mean": -3.5295492677774982,
+            "samples": 64
+          },
+          "best_student_onnx": {
+            "mean_nmse": 0.019929204136133194,
+            "nmse_db_of_mean": -17.005100443094012,
+            "samples": 64
+          },
+          "best_student_no_srs": {
+            "mean_nmse": 0.0281541645526886,
+            "nmse_db_of_mean": -15.5045735539598,
+            "samples": 64
+          },
+          "v3_initial": {
+            "mean_nmse": 0.05608624219894409,
+            "nmse_db_of_mean": -12.511436569227978,
+            "samples": 64
+          },
+          "v3_trained": {
+            "mean_nmse": 0.024121737107634544,
+            "nmse_db_of_mean": -16.175914200354036,
+            "samples": 64
+          },
+          "v3_no_srs": {
+            "mean_nmse": 0.024121733382344246,
+            "nmse_db_of_mean": -16.175914871065743,
+            "samples": 64
+          },
+          "v3_latest_only": {
+            "mean_nmse": 0.024121733382344246,
+            "nmse_db_of_mean": -16.175914871065743,
+            "samples": 64
+          }
+        }
+      },
+      "paired_delta_nmse_v3_minus_legacy": 0.004192532505840063,
+      "paired_trajectory_bootstrap_95_ci": [
+        0.002951693101786077,
+        0.0055784688658283175
+      ],
+      "independent_trajectory_count": 14,
+      "onnx_max_abs_drift": 9.5367431640625e-07,
+      "onnx_parity_tolerance": 1e-05,
+      "per_sample_errors": "artifacts\\results\\dmrs_srs_v3\\final_verified\\external_EVA_doppler_5Hz_errors.npz",
+      "dataset_sha256": "539ed1119b0c35c0424dde7da45ea9575971c4806a3596265214a6ae35dbeaa4"
+    }
+  },
+  "latency": {
+    "72": {
+      "legacy": {
+        "p50_us": 164.55,
+        "p95_us": 208.89499999999998,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 291.79999999999995,
+        "p95_us": 308.17499999999995,
+        "runs": 60
+      }
+    },
+    "144": {
+      "legacy": {
+        "p50_us": 204.4,
+        "p95_us": 239.54499999999996,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 395.4,
+        "p95_us": 410.5,
+        "runs": 60
+      }
+    },
+    "300": {
+      "legacy": {
+        "p50_us": 337.9,
+        "p95_us": 362.56,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 626.9000000000001,
+        "p95_us": 1252.9550000000002,
+        "runs": 60
+      }
+    },
+    "600": {
+      "legacy": {
+        "p50_us": 521.45,
+        "p95_us": 646.0849999999998,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 963.55,
+        "p95_us": 1531.3899999999999,
+        "runs": 60
+      }
+    },
+    "1200": {
+      "legacy": {
+        "p50_us": 940.8499999999999,
+        "p95_us": 1105.1049999999998,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 1717.2,
+        "p95_us": 2847.865,
+        "runs": 60
+      }
+    }
+  },
+  "export_parity_by_width": {
+    "72": 2.980232238769531e-07,
+    "144": 4.76837158203125e-07,
+    "300": 4.76837158203125e-07,
+    "600": 4.76837158203125e-07,
+    "1200": 5.364418029785156e-07
+  },
+  "input_dataset_bytes": 159136768,
+  "wall_seconds": 62.35271639999701,
+  "limitations": [
+    "No full LTE waveform/BLER evaluation of v3",
+    "Synthetic training; no raw SRS history dataset available",
+    "Historical v3 SRS disabled; legacy retains interpolated SRS: not an equal-information ablation",
+    "Pretrained training lineage unverified",
+    "One training seed and bounded CPU run; no promotion decision",
+    "No true GPU training cost or energy measurement; CPU extrapolation only"
+  ],
+  "source_sha256": {
+    "C:\\Users\\thangvq\\Desktop\\code\\Python\\src\\estimation\\experiment_srs_history.py": "70c73b3ba2bed7d7d49dd88c86a649fdfb2ffcd59c352b9bc10f220d7e2f9977",
+    "src\\estimation\\srs_history.py": "6500aa70eba9641a90a83513830ff3f759aa3b3a6cdd7840453aa19a2dc8676d",
+    "src\\estimation\\history_channel_model.py": "cf3b0119e54817709ca201099ddecd5040a3561fdc963fccbb44709caa924792",
+    "src\\data\\srs_history_data.py": "e1296cab8a1a18f5c304ef8ffcfff21aacdd89db3448a39842f8779b6ecd00c0"
+  },
+  "external_aggregate": {
+    "samples": 960,
+    "note": "Weighted mean of linear per-sample NMSE; historical v3 SRS unavailable; descriptive aggregate only",
+    "metrics": {
+      "linear_ls": {
+        "mean_nmse": 0.5096038560072581,
+        "nmse_db_of_mean": -2.9276729449464742,
+        "samples": 960
+      },
+      "best_student_onnx": {
+        "mean_nmse": 0.03244761563837528,
+        "nmse_db_of_mean": -14.888172111330153,
+        "samples": 960
+      },
+      "best_student_no_srs": {
+        "mean_nmse": 0.03925267867743969,
+        "nmse_db_of_mean": -14.061307008260952,
+        "samples": 960
+      },
+      "v3_initial": {
+        "mean_nmse": 0.07554764027396838,
+        "nmse_db_of_mean": -11.217790962753094,
+        "samples": 960
+      },
+      "v3_trained": {
+        "mean_nmse": 0.039255570123593014,
+        "nmse_db_of_mean": -14.060987108344992,
+        "samples": 960
+      },
+      "v3_no_srs": {
+        "mean_nmse": 0.039255571613709135,
+        "nmse_db_of_mean": -14.060986943489613,
+        "samples": 960
+      },
+      "v3_latest_only": {
+        "mean_nmse": 0.039255571613709135,
+        "nmse_db_of_mean": -14.060986943489613,
+        "samples": 960
+      }
+    }
+  },
+  "verification": {
+    "unit_test_command": ".venv/Scripts/python.exe -m unittest discover -s tests -v (PYTHONPATH=src)",
+    "tests_passed": 23,
+    "compileall_exit_code": 0,
+    "git_diff_check_exit_code": 0,
+    "final_model_onnx_padding_invariance": "passed at J=1 vs J=4 on actual trained weights",
+    "source_hashes": "verified",
+    "preexisting_checkpoint_commit": "3f6b64b",
+    "additional_dependencies_installed": false
+  },
+  "selection_rule": "minimum validation NMSE over warm initialization and epochs; tests evaluated after selection; no test-driven hyperparameter changes",
+  "training_cost_all_runs_seconds": 116.6262080000015
+}
