@@ -182,3 +182,57 @@ Local: 31 tests, 30 pass, skip CUDA vì PyTorch CPU. `compileall` và
 HDF5 historical cũ; các test HDF5 adapter mới dùng fixture tự tạo và đều chạy.
 Không thêm dependency. Các lesson đã xác minh trong `SKILL.md` được giữ nguyên;
 padding history vẫn dùng mẫu số cố định 4.
+
+## So sánh bổ sung với teacher `best.onnx`
+
+Đã chạy `src/estimation/compare_history_teacher.py` trên đúng 1.200 mẫu test
+25 PRB, 150 seed ở trên. Teacher được lấy từ
+`artifacts/models/openvino_comparison/best.onnx`; đối chiếu số tham số và
+forward với `artifacts/models/best.pt`. Cả teacher và student dùng contract
+`lte_h5_v2` và nhận nguyên input v2. V3 dùng adapter/history đã mô tả.
+Không train thêm hoặc chọn lại checkpoint trong phép so sánh này.
+
+| Mô hình | Tham số học | Test NMSE dB | Conv/Linear MMAC, K=300 | ONNX CPU p50 / p95, ms |
+|---|---:|---:|---:|---:|
+| Teacher `best.onnx` | **21.404** | **−15,2750** | 11,194368 | 0,8605 / 0,9272 |
+| `best_student.onnx` | 5.180 | −13,7260 | 2,438688 | 0,3154 / 0,3708 |
+| V3 fine-tuned, full history | 5.340 | −13,9398 | 2,477184 | 0,5287 / 0,5636 |
+
+Teacher tốt hơn V3 **1,3352 dB**, giảm mean linear NMSE **26,47%** so với V3.
+CI 95% của `NMSE_V3 - NMSE_teacher`, bootstrap theo seed, là
+`[0,00937116; 0,01217650]`, không cắt 0. Teacher cũng tốt hơn student gốc
+1,5490 dB. Kết luận trước đó rằng V3 tốt hơn baseline chỉ áp dụng cho
+`best_student.onnx`; **V3 hiện tại chưa đạt chất lượng của teacher**.
+
+Đổi lại, teacher có **4,008 lần tham số**, khoảng **4,519 lần Conv/Linear MAC**
+và latency CPU p50 **1,628 lần** V3 trong phép đo này. V3 có ít hơn teacher
+khoảng 75,05% tham số. Không suy latency bằng tỷ lệ tham số: V3 có số tham số
+gần student nhưng mất thêm thời gian cho xử lý/pooling nhiều tensor history.
+Phép đo hiện tại chưa tách riêng chi phí từng operator.
+
+MAC được đếm từ forward hooks trên Conv2d/Linear, batch=Rx=1. Đối chiếu công
+thức teacher `37312*K+768`, student `8128*K+288`, V3 `8256*K+384` tại K=300.
+Một MAC quy ước bằng hai FLOPs; bảng không đếm GroupNorm/BatchNorm, activation,
+pooling, phép toán elementwise, packing hay memory traffic. Teacher C=32,
+4 blocks, GroupNorm/SiLU; student/V3 C=16, 3 blocks, BatchNorm/ReLU. Vì khác
+cả kiến trúc và lịch sử train, không quy toàn bộ lợi thế teacher cho số tham số.
+
+Latency dùng ONNX Runtime CPUExecutionProvider tại máy local Windows, FP32,
+một intra-op và inter-op thread, batch 1, K=300. Warmup 20 lần mỗi model,
+200 lần đo mỗi model và luân phiên thứ tự chạy. Chỉ đo `session.run`; không
+bao gồm tạo feature, kiểm tra input, đọc HDF5 hoặc chuyển device. Đây không
+phải latency GPU T4. Không so sánh chi phí huấn luyện teacher vì không có
+phép đo train teacher tương ứng.
+
+Teacher tốt hơn V3 trong cả sáu nhóm Doppler được chấm, kể cả 0 Hz và 300 Hz.
+Kết quả theo nhóm và hash model/dataset nằm trong
+[`experiments/dmrs_srs_v3_teacher_comparison.json`](experiments/dmrs_srs_v3_teacher_comparison.json).
+Lỗi theo mẫu được lưu tại
+`artifacts/results/dmrs_srs_v3/teacher_comparison_20261018/errors.npz`.
+
+Kiểm chứng: ONNX/checkpoint max absolute drift ở batch đầu lần lượt
+`1,07288e-6` (teacher), `9,53674e-7` (student), `8,94070e-7` (V3), đều dưới
+`1e-5`. Toàn bộ 1.200 lỗi student/V3/latest-only khớp lỗi đã lưu từ lượt T4
+trong tolerance, giúp phát hiện sai scale hoặc thứ tự history. Script mới
+đã chạy `compileall` và đánh giá tích hợp thành công. Đây là so sánh các
+checkpoint hiện có, chưa cân bằng ngân sách fine-tune giữa teacher và V3.
