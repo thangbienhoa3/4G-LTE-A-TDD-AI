@@ -257,7 +257,122 @@ sharding/streaming theo pattern HDF5 hiện có trước khi chạy full trainin
 Checkpoint lưu optimizer/RNG/provenance nhưng CLI chưa hỗ trợ resume;
 không tuyên bố resume chính xác chỉ từ file này.
 
-## Chi phí và quyết định sau smoke test
+## Độ phức tạp mô hình
+
+Đối chiếu trực tiếp `best_student.pt` và checkpoint V3 đã train T4, ở
+`eval()`/`inference_mode()`. Ký hiệu B là batch, R là số Rx xử lý độc lập,
+K là số subcarrier PUSCH, J là số slot SRS history, C=16 hidden channels,
+D=3 residual blocks, L=14 symbol đầu ra. Tham số dùng chung giữa các Rx;
+tăng B/R không làm tăng số trọng số.
+
+### Số tham số và dung lượng trọng số
+
+| Thành phần | Student cũ | V3 | Giải thích |
+|---|---:|---:|---|
+| Stem 1×1 | 128 | 192 | Input tăng từ 7 lên 11 feature, output C=16 |
+| Ba residual blocks | 3.744 | 3.744 | Mỗi block 1.248, gồm depthwise, BatchNorm, expand/project |
+| FiLM Linear | 384 | 480 | Context tăng từ 3 lên 4, output 2DC=96 |
+| Head 1×1 | 924 | 924 | 2C=32 → 2L=28, có bias |
+| **Tổng tham số** | **5.180** | **5.340** | **Tăng 160, tương đương 3,09%** |
+
+Các số trên tính cả bias và affine parameters của BatchNorm, không tính
+running statistics/buffer. Trọng số FP32 chiếm 20.720 byte ở student cũ và
+21.360 byte ở V3 (20,86 KiB). Mỗi model còn 464 byte buffer trong PyTorch.
+Đây là dung lượng tensor, khác kích thước ONNX/checkpoint có graph, metadata,
+optimizer và serialization overhead. V3 T4 xuất ONNX 48.576 byte.
+
+### MACs và FLOPs cho một lần forward
+
+Quy ước 1 MAC là một phép nhân–cộng; quy đổi **1 MAC ≈ 2 FLOPs**. Chỉ đếm
+Conv2d và Linear, theo dense kernel có padding, kể cả phép nhân với padding
+zero. Không trừ phép toán do mask SRS=0. Dilation 1/2/4 giữ kích thước output
+và số phần tử kernel, nên không đổi nominal MACs của cùng một block.
+
+Với một sample, một Rx, chi phí Conv/Linear của V3 là:
+
+```text
+Stem, F=11:         2K × F × C                          = 352K MAC
+D residual blocks: D × 2K × (9C + 2C² + 2C²)            = 7008K MAC
+Head:              K × (2C) × (2L)                     = 896K MAC
+FiLM:              4 × (2DC)                           = 384 MAC
+
+V3:                MAC = 8256K + 384
+Student cũ:        MAC = 8128K + 288
+Batch/Rx:          nhân các công thức trên với B × R
+```
+
+| K | Student cũ, MMAC | V3, MMAC | V3, MFLOPs ≈ 2×MMAC |
+|---:|---:|---:|---:|
+| 72 | 0,585504 | 0,594816 | 1,189632 |
+| 144 | 1,170720 | 1,189248 | 2,378496 |
+| 300 | 2,438688 | 2,477184 | 4,954368 |
+| 600 | 4,877088 | 4,953984 | 9,907968 |
+| 1200 | 9,753888 | 9,907584 | 19,815168 |
+
+Tại K=300, nominal MACs tăng **1,58%**. Bảng này **không phải tổng FLOPs
+toàn forward**: chưa tính bias additions, BatchNorm/ReLU, residual/FiLM
+elementwise, LS interpolation, log1p/exp, reductions/divisions của SRS pooling,
+input validation, dựng feature, copy hoặc truyền CPU/GPU. Runtime có thể
+fuse/thay đổi graph nên nominal MACs cũng không phải phép đếm instruction.
+
+SRS pooling xử lý dense `[BR,J,6,K]`, có độ phức tạp O(BRJK), dù nhiều RE
+có mask=0. Nó không có tham số học được; tăng J không tăng số tham số hoặc
+MACs backbone sau pooling, nhưng tăng chi phí pooling và bộ nhớ đầu vào.
+Tổng chi phí tính toán theo cấu trúc hiện tại có dạng:
+
+```text
+O(BR × [KFC + DK(C² + 9C) + KCL + DC + JK])
+```
+
+Khi C/D/L/F cố định như checkpoint hiện tại, chi phí tăng tuyến tính theo
+K và theo J ở riêng nhánh pooling, không có attention bậc hai theo J.
+MACs gần nhau không đảm bảo latency gần nhau: run CPU trước tại K=300 đo
+p50 337,90 µs (v2) và 626,90 µs (V3). Chưa có profiling theo operator để
+kết luận phần nào chi phối chênh lệch thời gian đó.
+
+### Bộ nhớ tensor và chi phí huấn luyện
+
+Input FP32 của V3 chiếm `4 × [BRK(8 + 6J) + B]` byte; số hạng B là Doppler.
+Output chiếm `4 × BR × 2KL = 112BRK` byte. Bảng dưới dùng B=R=1, J=4,
+1 KiB = 1.024 byte; chưa tính scale để hoàn nguyên biên độ:
+
+| K | Input student cũ, KiB | Input V3, KiB | Output mỗi model, KiB |
+|---:|---:|---:|---:|
+| 72 | 3,94 | 9,00 | 7,88 |
+| 144 | 7,88 | 18,00 | 15,75 |
+| 300 | 16,41 | 37,50 | 32,81 |
+| 600 | 32,81 | 75,00 | 65,63 |
+| 1200 | 65,63 | 150,00 | 131,25 |
+
+Với J=4, input tăng khoảng **2,29 lần**. Đây là tensor tại ranh giới model,
+không phải peak RAM/VRAM. Các bản view/expand không luôn cấp phát thêm,
+nhưng concatenation, pooling và conv có intermediate/workspace riêng.
+Bộ nhớ suy luận có dạng O(P + BRK[J+C+L]); khi train, autograd giữ thêm
+activation qua các block, có dạng O(P + BRK[J+DC+L]), với P là số tham số.
+
+Ở FP32 AdamW, riêng weights + gradients + hai moment tensors cần xấp xỉ
+16P = 85.440 byte cho V3, chưa gồm buffer, bản best-state, optimizer counters,
+activation, targets hoặc CUDA workspace. Không dùng con số này để dự đoán
+peak VRAM. Run T4 thực tế đo peak allocated CUDA memory **125,58 MiB**.
+
+Với batch=64, R=1, K=300, một training forward dùng **158,54 MMAC** cho
+Conv/Linear. Run 4.096 mẫu × 40 epoch có 2.560 optimizer steps, tương ứng
+**405,86 GMAC chỉ cho các training forward**. Validation, backward, optimizer
+và các phép toán ngoài Conv/Linear chưa nằm trong số này. Không quy chi phí
+backward thành một hệ số chính xác vì có hai epoch freeze backbone và còn
+gradient qua input của block. Thời gian train T4 đo được là 33,33 giây;
+đây là số đo của cấu hình cụ thể, không phải cam kết cho batch/K/J khác.
+
+### Cách kiểm chứng số liệu
+
+Đã đếm `parameters()`/`buffers()` của checkpoint, gắn forward hooks cho
+mọi Conv2d/Linear và thực thi ở K=72/144/300/600/1200. Kết quả khớp hai
+công thức MACs ở trên tại cả năm kích thước. Kiểm tra chéo độc lập bằng
+`torch.profiler` CPU với `with_flops=True`, chỉ lấy Conv/Linear ở K=300:
+Conv2d = 4.953.600 FLOPs, Linear = 768 FLOPs, tổng **4.954.368 FLOPs**,
+đúng bằng 2 × 2.477.184 MACs. Không chạy lại huấn luyện để lập phần này.
+
+## Chi phí CPU và quyết định sau smoke test
 
 Student cũ có 5.180 parameters; v3 có 5.340 (+3,09%). Với J=4, input FP32
 trên một Rx tăng từ 14K lên 32K số thực, chưa tính scale/Doppler. Ít parameters
