@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 
@@ -180,6 +181,18 @@ class HistoryModelTests(unittest.TestCase):
         optimizer.step()
         self.assertFalse(torch.equal(before, model.head.weight))
 
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA GPU required")
+    def test_cuda_training_and_cpu_export_roundtrip(self):
+        model = HistoryChannelEstimator().cuda()
+        validation = synthetic_split(2, 72, 9300000)
+        args = SimpleNamespace(learning_rate=.001, seed=7, batch_size=2, epochs=1,
+                               freeze_epochs=0, patience=2, max_train_seconds=60)
+        result, _ = train(model, self.data, validation, args)
+        self.assertEqual(result["device"], "cuda:0")
+        self.assertGreater(result["peak_cuda_allocated_bytes"], 0)
+        model.cpu().eval()
+        self.assertTrue(torch.isfinite(model(*self.data.inputs.model_args())).all())
+
     def test_warm_start_keeps_legacy_weights_unchanged(self):
         checkpoint = torch.load("artifacts/models/best_student.pt", map_location="cpu", weights_only=True)
         legacy, _ = build_model_from_checkpoint(checkpoint)
@@ -228,6 +241,7 @@ class HistoryModelTests(unittest.TestCase):
                 actual = session.run(None, {session.get_inputs()[0].name: value.numpy()})[0]
                 np.testing.assert_allclose(legacy(value).numpy(), actual, atol=1e-5, rtol=1e-5)
 
+    @unittest.skipUnless(Path("data/siso_h5/test_part0001.h5").is_file(), "Historical HDF5 fixture not installed")
     def test_legacy_import_is_test_only_and_does_not_invent_srs_history(self):
         data = load_legacy_holdout(Path("data/siso_h5/test_part0001.h5"), 2)
         self.assertEqual(float(data.inputs.srs.abs().sum()), 0)

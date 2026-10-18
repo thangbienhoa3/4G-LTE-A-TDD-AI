@@ -289,6 +289,66 @@ latency. Để kết luận riêng tác dụng noise/power, cần retrain các a
 với cùng kiến trúc, dữ liệu, seed và ngân sách; inference dropout hiện tại
 không đủ để kết luận nhân quả.
 
+## Chạy thực tế trên Colab T4 — 18/10/2026
+
+Notebook đã tạo và chạy:
+[DMRS_SRS_V3_T4.ipynb](https://colab.research.google.com/drive/16Z1v3aQBUW2ui81yNYxCSYFd9U8jeEYQ).
+Đầu ra xác nhận `CUDA available: True`, `GPU: Tesla T4`. Script có thêm
+`--device cpu|cuda` (mặc định CPU), từ chối fallback nếu yêu cầu CUDA nhưng
+không có GPU. Batch/target được chuyển đúng device; export và đánh giá ONNX
+quay về CPU. Không đổi kiến trúc, feature contract hay precision FP32.
+
+Chạy 4.096 train / 512 validation / 512 test, K=300, batch=64, 40 epoch,
+patience=8, giới hạn train 600 giây. Best checkpoint chọn bằng validation
+ở epoch 39. Thời gian train 33,33 giây, toàn script 46,22 giây; PyTorch
+peak allocated CUDA memory 125,58 MiB, chưa tính toàn bộ CUDA context/runtime.
+
+| Model / ablation | NMSE dB trên cùng 512 test trajectories |
+|---|---:|
+| best_student.onnx | -14.4358 |
+| V3 warm start | -11.3128 |
+| V3 train T4 | **-14.6226** |
+| V3 train T4, tắt SRS lúc inference | -14.5782 |
+| V3 train T4, chỉ giữ SRS gần nhất | -14.6235 |
+
+V3 cải thiện point estimate 0,1868 dB so với baseline. Đã tăng dữ liệu train
+và số epoch so với run CPU; không quy cải thiện chất lượng cho GPU. Lợi ích
+bốn event chưa được chứng minh: latest-only vẫn nhỉnh hơn rất nhỏ trong run
+này. CI 95% cho chênh lệch linear NMSE V3−v2 là [-0,00239869; -0,00077508],
+chỉ theo test trajectories, chưa xét bất định do seed huấn luyện.
+
+Trên Colab: 24 test methods, 23 qua (bao gồm optimizer step CUDA thực), một
+test bỏ qua vì không upload HDF5 cũ. PyTorch/ONNX drift 1,07e-6 < 1e-5.
+Trên máy local: 23 qua, test CUDA bỏ qua vì CPU-only; CLI CPU smoke mới qua.
+
+Gói nguồn/checkpoint upload chỉ 176.773 byte, có SHA-256 từng file. ZIP kết
+quả 128.521 byte gồm checkpoint, ONNX, full report, per-sample errors và log;
+đã nhúng vào đầu ra Cell 5 dưới dạng liên kết data URI để lưu cùng notebook.
+Tải qua browser không trả file local; sau đó đã dùng Google Drive connector
+lấy notebook đầy đủ, giải mã ZIP, kiểm tra SHA-256 và khôi phục artifact vào
+`artifacts/results/dmrs_srs_v3/t4_20261018/`. Checkpoint nạp lại trên CPU, ONNX
+qua checker, source hashes khớp; tám mẫu test đầu được replay và khớp lỗi đã
+lưu ở Colab. Max absolute PyTorch/ONNX drift khi replay local là 7,15e-7.
+Thống kê được lưu tại
+[`experiments/dmrs_srs_v3_t4_summary.json`](experiments/dmrs_srs_v3_t4_summary.json).
+Full report nằm tại
+[`experiments/dmrs_srs_v3_t4_metrics.json`](experiments/dmrs_srs_v3_t4_metrics.json),
+notebook chạy lại (chỉ code, không nhúng trọng số vào Git) ở
+`notebooks/dmrs_srs_v3_t4_colab.ipynb`. Bản notebook đầy đủ đầu ra được giữ ở
+`artifacts/results/dmrs_srs_v3/t4_20261018/DMRS_SRS_V3_T4_executed.ipynb`;
+ảnh xác nhận từ giao diện Colab là `colab_t4_proof.jpg` trong cùng thư mục.
+Notebook hiển thị all changes saved sau khi hoàn thành.
+
+Lệnh tương đương từ root project trên Colab:
+
+```bash
+python src/estimation/experiment_srs_history.py --device cuda --train-samples 4096 --val-samples 512 --test-samples 512 --epochs 40 --patience 8 --batch-size 64 --max-train-seconds 600 --output-dir artifacts/results/dmrs_srs_v3/t4_20261018
+```
+
+Nếu tạo lại bundle, cập nhật hash trong bootstrap; không dùng ZIP chứa script
+CPU cũ rồi chỉ chọn GPU ở giao diện. Kết quả T4 vẫn là kiểm thử surrogate,
+không thay quyết định cần raw SRS history/waveform/BLER trước triển khai.
+
 ## Tài liệu áp dụng
 
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices):

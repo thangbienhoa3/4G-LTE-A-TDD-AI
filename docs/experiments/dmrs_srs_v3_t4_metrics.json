@@ -1,0 +1,1203 @@
+{
+  "contract": {
+    "name": "lte_dmrs_srs_history_v3",
+    "dmrs_shape": "B,R,4,2,K",
+    "dmrs_features": [
+      "h_ls_real",
+      "h_ls_imag",
+      "noise_variance",
+      "channel_power_est"
+    ],
+    "srs_shape": "B,R,J,6,K",
+    "history_coverage": "min(number of valid events per RE / 4, 1); independent of padding length",
+    "srs_features": [
+      "h_srs_real",
+      "h_srs_imag",
+      "mask",
+      "age_ms",
+      "noise_variance",
+      "channel_power_est"
+    ],
+    "doppler_shape": "B,1",
+    "doppler_unit": "Hz; supplied estimate, not inferred by this model",
+    "output_shape": "B,R,2,K,14",
+    "pilot_symbols_zero_based": [
+      3,
+      10
+    ],
+    "normalization": "shared noisy-DMRS RMS per sample/Rx; powers divided by RMS squared",
+    "noise_convention": "total complex variance in channel-estimate domain",
+    "age_reference": "inference reference timestamp minus actual SRS symbol timestamp",
+    "scope": "one UE, one unprecoded transmit port; contiguous PUSCH allocation",
+    "power_estimator": "max(mean_K(abs(H_LS)**2)-mean_K(noise_variance),0), per pilot/Rx"
+  },
+  "contract_fingerprint": "cbcd46bdf5505f5d558d61a34b59872f6c4149fc7f498a7f554cc951ccc740af",
+  "command_config": {
+    "checkpoint": "artifacts/models/best_student.pt",
+    "legacy_onnx": "artifacts/models/best_student.onnx",
+    "output_dir": "artifacts/results/dmrs_srs_v3/t4_20261018",
+    "legacy_test": "data/siso_h5/test_part0001.h5",
+    "device": "cuda",
+    "raw_train": null,
+    "raw_val": null,
+    "raw_test": null,
+    "benchmark_root": null,
+    "benchmark_samples": 64,
+    "train_samples": 4096,
+    "val_samples": 512,
+    "test_samples": 512,
+    "legacy_samples": 128,
+    "width": 300,
+    "epochs": 40,
+    "batch_size": 64,
+    "patience": 8,
+    "threads": 2,
+    "seed": 20261018,
+    "freeze_epochs": 2,
+    "learning_rate": 0.0003,
+    "max_train_seconds": 600.0
+  },
+  "environment": {
+    "python": "3.13.15",
+    "torch": "2.11.0+cu130",
+    "onnxruntime": "1.31.0",
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+    "device": "cuda",
+    "training_threads": 2,
+    "inference_threads": 1,
+    "gpu_name": "Tesla T4"
+  },
+  "source_checkpoint_sha256": "a10e9b6f40c931b114a37a0cd2fc94cd625d99cfb905afeec063f7f8111469b9",
+  "legacy_onnx_sha256": "b4bc04d25646f8d863dc253e5b15d152efd8388bb5ce833435d4814991c37127",
+  "new_onnx_sha256": "a367e90da3e236b5947ffd5e7480c75e51d135bbc8afdb7263ea23a120a7ac11",
+  "transfer": {
+    "copied": "blocks, head, LS/SRS/Doppler stem, Doppler/age FiLM",
+    "reset": "SNR weights discarded; new noise/power/mask/age stem weights zero",
+    "warning": "new SRS pooling and age semantics differ; no output equivalence promised"
+  },
+  "training": {
+    "initial_val_nmse": 0.07816072553396225,
+    "best_val_nmse": 0.036623455584049225,
+    "best_epoch_zero_based": 38,
+    "epochs_completed": 40,
+    "training_seconds": 33.33485643999995,
+    "history": [
+      {
+        "epoch": 1,
+        "frozen_blocks": true,
+        "train_nmse": 0.05902215884998441,
+        "val_nmse": 0.05070486664772034,
+        "seconds": 0.9684992310000098
+      },
+      {
+        "epoch": 2,
+        "frozen_blocks": true,
+        "train_nmse": 0.05107155814766884,
+        "val_nmse": 0.047000691294670105,
+        "seconds": 0.6915710230000514
+      },
+      {
+        "epoch": 3,
+        "frozen_blocks": false,
+        "train_nmse": 0.05931439687265083,
+        "val_nmse": 0.046936169266700745,
+        "seconds": 0.8013129759999629
+      },
+      {
+        "epoch": 4,
+        "frozen_blocks": false,
+        "train_nmse": 0.048813769477419555,
+        "val_nmse": 0.04439973086118698,
+        "seconds": 0.8695238629999267
+      },
+      {
+        "epoch": 5,
+        "frozen_blocks": false,
+        "train_nmse": 0.046319729066453874,
+        "val_nmse": 0.042162321507930756,
+        "seconds": 0.8778036490000432
+      },
+      {
+        "epoch": 6,
+        "frozen_blocks": false,
+        "train_nmse": 0.04536556944367476,
+        "val_nmse": 0.041434429585933685,
+        "seconds": 0.7902526379999699
+      },
+      {
+        "epoch": 7,
+        "frozen_blocks": false,
+        "train_nmse": 0.04387539203162305,
+        "val_nmse": 0.040851421654224396,
+        "seconds": 0.7885400540000091
+      },
+      {
+        "epoch": 8,
+        "frozen_blocks": false,
+        "train_nmse": 0.04354126885300502,
+        "val_nmse": 0.04028289392590523,
+        "seconds": 0.7750515239999913
+      },
+      {
+        "epoch": 9,
+        "frozen_blocks": false,
+        "train_nmse": 0.04342232953058556,
+        "val_nmse": 0.04000023752450943,
+        "seconds": 0.7921098030000167
+      },
+      {
+        "epoch": 10,
+        "frozen_blocks": false,
+        "train_nmse": 0.04265685359132476,
+        "val_nmse": 0.03921999782323837,
+        "seconds": 0.8586887790000901
+      },
+      {
+        "epoch": 11,
+        "frozen_blocks": false,
+        "train_nmse": 0.04219332372304052,
+        "val_nmse": 0.03980322554707527,
+        "seconds": 0.8461928599999737
+      },
+      {
+        "epoch": 12,
+        "frozen_blocks": false,
+        "train_nmse": 0.04203965188935399,
+        "val_nmse": 0.03979386016726494,
+        "seconds": 0.8002412549999462
+      },
+      {
+        "epoch": 13,
+        "frozen_blocks": false,
+        "train_nmse": 0.04196471560862847,
+        "val_nmse": 0.03900240361690521,
+        "seconds": 0.796162924999976
+      },
+      {
+        "epoch": 14,
+        "frozen_blocks": false,
+        "train_nmse": 0.04146979298093356,
+        "val_nmse": 0.038495589047670364,
+        "seconds": 0.8435094949999211
+      },
+      {
+        "epoch": 15,
+        "frozen_blocks": false,
+        "train_nmse": 0.041509226604830474,
+        "val_nmse": 0.03860624134540558,
+        "seconds": 0.8470615429999953
+      },
+      {
+        "epoch": 16,
+        "frozen_blocks": false,
+        "train_nmse": 0.041399031557375565,
+        "val_nmse": 0.03809882700443268,
+        "seconds": 0.9228990220000242
+      },
+      {
+        "epoch": 17,
+        "frozen_blocks": false,
+        "train_nmse": 0.04076486031408422,
+        "val_nmse": 0.03944864124059677,
+        "seconds": 0.9547893900000872
+      },
+      {
+        "epoch": 18,
+        "frozen_blocks": false,
+        "train_nmse": 0.04079006178653799,
+        "val_nmse": 0.03829946368932724,
+        "seconds": 0.8841559220001045
+      },
+      {
+        "epoch": 19,
+        "frozen_blocks": false,
+        "train_nmse": 0.0407416605448816,
+        "val_nmse": 0.03830898180603981,
+        "seconds": 0.847330966999948
+      },
+      {
+        "epoch": 20,
+        "frozen_blocks": false,
+        "train_nmse": 0.040870610071578994,
+        "val_nmse": 0.03862680494785309,
+        "seconds": 0.8544763319999902
+      },
+      {
+        "epoch": 21,
+        "frozen_blocks": false,
+        "train_nmse": 0.04059646438690834,
+        "val_nmse": 0.038092173635959625,
+        "seconds": 0.8410265950000166
+      },
+      {
+        "epoch": 22,
+        "frozen_blocks": false,
+        "train_nmse": 0.040548339748056605,
+        "val_nmse": 0.038297638297080994,
+        "seconds": 0.8339222250000375
+      },
+      {
+        "epoch": 23,
+        "frozen_blocks": false,
+        "train_nmse": 0.04047602345235646,
+        "val_nmse": 0.03774767741560936,
+        "seconds": 0.8701087549999329
+      },
+      {
+        "epoch": 24,
+        "frozen_blocks": false,
+        "train_nmse": 0.04014627411379479,
+        "val_nmse": 0.03755630552768707,
+        "seconds": 0.8406139239999675
+      },
+      {
+        "epoch": 25,
+        "frozen_blocks": false,
+        "train_nmse": 0.04008472879650071,
+        "val_nmse": 0.03719876706600189,
+        "seconds": 0.8377298660000179
+      },
+      {
+        "epoch": 26,
+        "frozen_blocks": false,
+        "train_nmse": 0.04013702902011573,
+        "val_nmse": 0.0376744270324707,
+        "seconds": 0.834244023999986
+      },
+      {
+        "epoch": 27,
+        "frozen_blocks": false,
+        "train_nmse": 0.040632379037560895,
+        "val_nmse": 0.03728146851062775,
+        "seconds": 0.8134259969999675
+      },
+      {
+        "epoch": 28,
+        "frozen_blocks": false,
+        "train_nmse": 0.04022771283052862,
+        "val_nmse": 0.037501219660043716,
+        "seconds": 0.7965298309999298
+      },
+      {
+        "epoch": 29,
+        "frozen_blocks": false,
+        "train_nmse": 0.040029607829637825,
+        "val_nmse": 0.038097985088825226,
+        "seconds": 0.850117210999997
+      },
+      {
+        "epoch": 30,
+        "frozen_blocks": false,
+        "train_nmse": 0.039985953946597874,
+        "val_nmse": 0.03716045618057251,
+        "seconds": 0.7920128000000659
+      },
+      {
+        "epoch": 31,
+        "frozen_blocks": false,
+        "train_nmse": 0.040022434637648985,
+        "val_nmse": 0.037043213844299316,
+        "seconds": 0.799303633999898
+      },
+      {
+        "epoch": 32,
+        "frozen_blocks": false,
+        "train_nmse": 0.03992566742817871,
+        "val_nmse": 0.03785156458616257,
+        "seconds": 0.7872581420000415
+      },
+      {
+        "epoch": 33,
+        "frozen_blocks": false,
+        "train_nmse": 0.039932079875143245,
+        "val_nmse": 0.037071049213409424,
+        "seconds": 0.7739990029999717
+      },
+      {
+        "epoch": 34,
+        "frozen_blocks": false,
+        "train_nmse": 0.03993410395924002,
+        "val_nmse": 0.036903608590364456,
+        "seconds": 0.7911557209999955
+      },
+      {
+        "epoch": 35,
+        "frozen_blocks": false,
+        "train_nmse": 0.03992322465637699,
+        "val_nmse": 0.03717349097132683,
+        "seconds": 0.8182981420000033
+      },
+      {
+        "epoch": 36,
+        "frozen_blocks": false,
+        "train_nmse": 0.039581011049449444,
+        "val_nmse": 0.03732457011938095,
+        "seconds": 0.7979707869999402
+      },
+      {
+        "epoch": 37,
+        "frozen_blocks": false,
+        "train_nmse": 0.039669915509875864,
+        "val_nmse": 0.03734520077705383,
+        "seconds": 0.781363350000106
+      },
+      {
+        "epoch": 38,
+        "frozen_blocks": false,
+        "train_nmse": 0.03961141628678888,
+        "val_nmse": 0.037263184785842896,
+        "seconds": 0.7888575780000338
+      },
+      {
+        "epoch": 39,
+        "frozen_blocks": false,
+        "train_nmse": 0.03934412531089038,
+        "val_nmse": 0.036623455584049225,
+        "seconds": 0.7977160660000209
+      },
+      {
+        "epoch": 40,
+        "frozen_blocks": false,
+        "train_nmse": 0.039527547458419576,
+        "val_nmse": 0.03712277114391327,
+        "seconds": 0.8431624400000146
+      }
+    ],
+    "optimizer_steps": 2560,
+    "device": "cuda:0",
+    "peak_cuda_allocated_bytes": 131678720,
+    "budget_note": "time cap checked at epoch boundaries; FP32 training; CPU ONNX evaluation"
+  },
+  "parameters": {
+    "legacy": 5180,
+    "v3": 5340
+  },
+  "primary_test": {
+    "provenance": {
+      "kind": "analytic_multipath_surrogate",
+      "seed_start": 3000000,
+      "count": 512,
+      "K": 300,
+      "doppler": "oracle supplied",
+      "noise": "20% lognormal error",
+      "not_validated_as": "3GPP waveform/BLER or deployment accuracy"
+    },
+    "metrics": {
+      "linear_ls": {
+        "mean_nmse": 0.48816242814064026,
+        "nmse_db_of_mean": -3.114356494971067,
+        "samples": 512
+      },
+      "best_student_onnx": {
+        "mean_nmse": 0.03600962087512016,
+        "nmse_db_of_mean": -14.435814510449887,
+        "samples": 512
+      },
+      "best_student_no_srs": {
+        "mean_nmse": 0.036663684993982315,
+        "nmse_db_of_mean": -14.35763887106357,
+        "samples": 512
+      },
+      "v3_initial": {
+        "mean_nmse": 0.07391205430030823,
+        "nmse_db_of_mean": -11.312847268394517,
+        "samples": 512
+      },
+      "v3_trained": {
+        "mean_nmse": 0.03449398651719093,
+        "nmse_db_of_mean": -14.622566107248524,
+        "samples": 512
+      },
+      "v3_no_srs": {
+        "mean_nmse": 0.03484813868999481,
+        "nmse_db_of_mean": -14.578204134985963,
+        "samples": 512
+      },
+      "v3_latest_only": {
+        "mean_nmse": 0.034486912190914154,
+        "nmse_db_of_mean": -14.623456887430722,
+        "samples": 512
+      }
+    },
+    "by_group": {
+      "EPA/fd0": {
+        "linear_ls": {
+          "mean_nmse": 0.48474928736686707,
+          "nmse_db_of_mean": -3.1448282070797746,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.026256242766976357,
+          "nmse_db_of_mean": -15.807674207565974,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.030029451474547386,
+          "nmse_db_of_mean": -15.22452600659925,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.044926270842552185,
+          "nmse_db_of_mean": -13.474996290303062,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.023755041882395744,
+          "nmse_db_of_mean": -16.24244199541668,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.02504846639931202,
+          "nmse_db_of_mean": -16.01218858806911,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.02453729696571827,
+          "nmse_db_of_mean": -16.101732809541584,
+          "samples": 24
+        }
+      },
+      "EPA/fd100": {
+        "linear_ls": {
+          "mean_nmse": 0.6210389733314514,
+          "nmse_db_of_mean": -2.068811447965491,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03911474719643593,
+          "nmse_db_of_mean": -14.076594723091151,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03762628138065338,
+          "nmse_db_of_mean": -14.245087010440539,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07588944584131241,
+          "nmse_db_of_mean": -11.1981861846015,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.037007030099630356,
+          "nmse_db_of_mean": -14.317157666502581,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.03769737109541893,
+          "nmse_db_of_mean": -14.236889351672083,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03761938214302063,
+          "nmse_db_of_mean": -14.245883415363114,
+          "samples": 24
+        }
+      },
+      "EPA/fd30": {
+        "linear_ls": {
+          "mean_nmse": 1.0966659784317017,
+          "nmse_db_of_mean": 0.40074370680091786,
+          "samples": 26
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.052732229232788086,
+          "nmse_db_of_mean": -12.77923868664088,
+          "samples": 26
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.053219035267829895,
+          "nmse_db_of_mean": -12.739330024200207,
+          "samples": 26
+        },
+        "v3_initial": {
+          "mean_nmse": 0.09147148579359055,
+          "nmse_db_of_mean": -10.38714266506769,
+          "samples": 26
+        },
+        "v3_trained": {
+          "mean_nmse": 0.051336321979761124,
+          "nmse_db_of_mean": -12.895752498272948,
+          "samples": 26
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.049968454986810684,
+          "nmse_db_of_mean": -13.013040786357786,
+          "samples": 26
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04855268821120262,
+          "nmse_db_of_mean": -13.137867195567765,
+          "samples": 26
+        }
+      },
+      "EPA/fd300": {
+        "linear_ls": {
+          "mean_nmse": 0.5036719441413879,
+          "nmse_db_of_mean": -2.9785223981913718,
+          "samples": 31
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05235439911484718,
+          "nmse_db_of_mean": -12.810468205556235,
+          "samples": 31
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05306686833500862,
+          "nmse_db_of_mean": -12.751765408792874,
+          "samples": 31
+        },
+        "v3_initial": {
+          "mean_nmse": 0.0958389937877655,
+          "nmse_db_of_mean": -10.184577545824249,
+          "samples": 31
+        },
+        "v3_trained": {
+          "mean_nmse": 0.055253949016332626,
+          "nmse_db_of_mean": -12.576366773765407,
+          "samples": 31
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.054621972143650055,
+          "nmse_db_of_mean": -12.626326235730227,
+          "samples": 31
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.05489588528871536,
+          "nmse_db_of_mean": -12.604602067953701,
+          "samples": 31
+        }
+      },
+      "EPA/fd5": {
+        "linear_ls": {
+          "mean_nmse": 0.4627664387226105,
+          "nmse_db_of_mean": -3.3463814497977995,
+          "samples": 29
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.02348245680332184,
+          "nmse_db_of_mean": -16.292564678882748,
+          "samples": 29
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.026375925168395042,
+          "nmse_db_of_mean": -15.787922980077305,
+          "samples": 29
+        },
+        "v3_initial": {
+          "mean_nmse": 0.04187610372900963,
+          "nmse_db_of_mean": -13.780337330989475,
+          "samples": 29
+        },
+        "v3_trained": {
+          "mean_nmse": 0.02188611775636673,
+          "nmse_db_of_mean": -16.598312684236788,
+          "samples": 29
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.022945843636989594,
+          "nmse_db_of_mean": -16.392959702136515,
+          "samples": 29
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.02234491892158985,
+          "nmse_db_of_mean": -16.508212168358,
+          "samples": 29
+        }
+      },
+      "EPA/fd70": {
+        "linear_ls": {
+          "mean_nmse": 0.9779068827629089,
+          "nmse_db_of_mean": -0.09702497183318723,
+          "samples": 33
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05024348199367523,
+          "nmse_db_of_mean": -12.989202705798162,
+          "samples": 33
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.048578307032585144,
+          "nmse_db_of_mean": -13.135576245497836,
+          "samples": 33
+        },
+        "v3_initial": {
+          "mean_nmse": 0.0874384418129921,
+          "nmse_db_of_mean": -10.582975902858113,
+          "samples": 33
+        },
+        "v3_trained": {
+          "mean_nmse": 0.04849833995103836,
+          "nmse_db_of_mean": -13.142731266027319,
+          "samples": 33
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.049061935395002365,
+          "nmse_db_of_mean": -13.092553237449822,
+          "samples": 33
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04833231866359711,
+          "nmse_db_of_mean": -13.157623697969553,
+          "samples": 33
+        }
+      },
+      "ETU/fd0": {
+        "linear_ls": {
+          "mean_nmse": 0.6364027261734009,
+          "nmse_db_of_mean": -1.9626796862393372,
+          "samples": 25
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05224112421274185,
+          "nmse_db_of_mean": -12.81987485750271,
+          "samples": 25
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05048172175884247,
+          "nmse_db_of_mean": -12.96865841212165,
+          "samples": 25
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07792278379201889,
+          "nmse_db_of_mean": -11.083355406787632,
+          "samples": 25
+        },
+        "v3_trained": {
+          "mean_nmse": 0.04414257034659386,
+          "nmse_db_of_mean": -13.55142382211022,
+          "samples": 25
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.04665770009160042,
+          "nmse_db_of_mean": -13.310766727892524,
+          "samples": 25
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04582489654421806,
+          "nmse_db_of_mean": -13.388985068420345,
+          "samples": 25
+        }
+      },
+      "ETU/fd100": {
+        "linear_ls": {
+          "mean_nmse": 0.3790573477745056,
+          "nmse_db_of_mean": -4.2129508043320705,
+          "samples": 33
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.04153339937329292,
+          "nmse_db_of_mean": -13.81602521848344,
+          "samples": 33
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.04096895456314087,
+          "nmse_db_of_mean": -13.87545118137459,
+          "samples": 33
+        },
+        "v3_initial": {
+          "mean_nmse": 0.09465201944112778,
+          "nmse_db_of_mean": -10.238701157436887,
+          "samples": 33
+        },
+        "v3_trained": {
+          "mean_nmse": 0.04022819921374321,
+          "nmse_db_of_mean": -13.954694078721538,
+          "samples": 33
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.04059880971908569,
+          "nmse_db_of_mean": -13.91486698935384,
+          "samples": 33
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.04040442034602165,
+          "nmse_db_of_mean": -13.93571119372818,
+          "samples": 33
+        }
+      },
+      "ETU/fd30": {
+        "linear_ls": {
+          "mean_nmse": 0.38613438606262207,
+          "nmse_db_of_mean": -4.132615218354328,
+          "samples": 37
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03547920286655426,
+          "nmse_db_of_mean": -14.500261462965074,
+          "samples": 37
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.03575307875871658,
+          "nmse_db_of_mean": -14.46686554412534,
+          "samples": 37
+        },
+        "v3_initial": {
+          "mean_nmse": 0.08601658046245575,
+          "nmse_db_of_mean": -10.654178265552947,
+          "samples": 37
+        },
+        "v3_trained": {
+          "mean_nmse": 0.03381995111703873,
+          "nmse_db_of_mean": -14.708270244619815,
+          "samples": 37
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.033850088715553284,
+          "nmse_db_of_mean": -14.704401887624481,
+          "samples": 37
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03365471586585045,
+          "nmse_db_of_mean": -14.729540716772595,
+          "samples": 37
+        }
+      },
+      "ETU/fd300": {
+        "linear_ls": {
+          "mean_nmse": 0.40739622712135315,
+          "nmse_db_of_mean": -3.899829972994394,
+          "samples": 25
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.05817420780658722,
+          "nmse_db_of_mean": -12.35269522051895,
+          "samples": 25
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.05886765569448471,
+          "nmse_db_of_mean": -12.30123258891778,
+          "samples": 25
+        },
+        "v3_initial": {
+          "mean_nmse": 0.12446271628141403,
+          "nmse_db_of_mean": -9.049607251805957,
+          "samples": 25
+        },
+        "v3_trained": {
+          "mean_nmse": 0.05900661647319794,
+          "nmse_db_of_mean": -12.290992877360022,
+          "samples": 25
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.05784396827220917,
+          "nmse_db_of_mean": -12.377419207687367,
+          "samples": 25
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.058160848915576935,
+          "nmse_db_of_mean": -12.353692631417966,
+          "samples": 25
+        }
+      },
+      "ETU/fd5": {
+        "linear_ls": {
+          "mean_nmse": 0.2957455813884735,
+          "nmse_db_of_mean": -5.290817352644916,
+          "samples": 44
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.026552848517894745,
+          "nmse_db_of_mean": -15.758888821439141,
+          "samples": 44
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.02849992923438549,
+          "nmse_db_of_mean": -15.451562183477721,
+          "samples": 44
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07037019729614258,
+          "nmse_db_of_mean": -11.5261123134427,
+          "samples": 44
+        },
+        "v3_trained": {
+          "mean_nmse": 0.02357434667646885,
+          "nmse_db_of_mean": -16.275603341679854,
+          "samples": 44
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.024934083223342896,
+          "nmse_db_of_mean": -16.032065952965443,
+          "samples": 44
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.024133918806910515,
+          "nmse_db_of_mean": -16.173721526857893,
+          "samples": 44
+        }
+      },
+      "ETU/fd70": {
+        "linear_ls": {
+          "mean_nmse": 0.27299264073371887,
+          "nmse_db_of_mean": -5.638490604017935,
+          "samples": 30
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03267000988125801,
+          "nmse_db_of_mean": -14.858507341693382,
+          "samples": 30
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.030824488028883934,
+          "nmse_db_of_mean": -15.111041279707413,
+          "samples": 30
+        },
+        "v3_initial": {
+          "mean_nmse": 0.0916883647441864,
+          "nmse_db_of_mean": -10.376857728141973,
+          "samples": 30
+        },
+        "v3_trained": {
+          "mean_nmse": 0.030183160677552223,
+          "nmse_db_of_mean": -15.202352843434937,
+          "samples": 30
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.030142314732074738,
+          "nmse_db_of_mean": -15.208233997729836,
+          "samples": 30
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.02999287098646164,
+          "nmse_db_of_mean": -15.229819605859161,
+          "samples": 30
+        }
+      },
+      "EVA/fd0": {
+        "linear_ls": {
+          "mean_nmse": 0.36841174960136414,
+          "nmse_db_of_mean": -4.33666527482611,
+          "samples": 29
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.018948914483189583,
+          "nmse_db_of_mean": -17.22415664190047,
+          "samples": 29
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.022327912971377373,
+          "nmse_db_of_mean": -16.5115186928744,
+          "samples": 29
+        },
+        "v3_initial": {
+          "mean_nmse": 0.03392734378576279,
+          "nmse_db_of_mean": -14.694501404828626,
+          "samples": 29
+        },
+        "v3_trained": {
+          "mean_nmse": 0.018109247088432312,
+          "nmse_db_of_mean": -17.420996055742076,
+          "samples": 29
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.01901794970035553,
+          "nmse_db_of_mean": -17.20836305580432,
+          "samples": 29
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.018378671258687973,
+          "nmse_db_of_mean": -17.35685890440632,
+          "samples": 29
+        }
+      },
+      "EVA/fd100": {
+        "linear_ls": {
+          "mean_nmse": 0.5063721537590027,
+          "nmse_db_of_mean": -2.9553018490484173,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03541034087538719,
+          "nmse_db_of_mean": -14.50869892513645,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.034821517765522,
+          "nmse_db_of_mean": -14.58152303212212,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.07195589691400528,
+          "nmse_db_of_mean": -11.429336090620426,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.034825388342142105,
+          "nmse_db_of_mean": -14.581040320063948,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.03474540635943413,
+          "nmse_db_of_mean": -14.591026047320362,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03452971205115318,
+          "nmse_db_of_mean": -14.618070432872868,
+          "samples": 24
+        }
+      },
+      "EVA/fd30": {
+        "linear_ls": {
+          "mean_nmse": 0.5711156129837036,
+          "nmse_db_of_mean": -2.4327596706341215,
+          "samples": 15
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.03142714872956276,
+          "nmse_db_of_mean": -15.026950191474986,
+          "samples": 15
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.033950310200452805,
+          "nmse_db_of_mean": -14.691562532618454,
+          "samples": 15
+        },
+        "v3_initial": {
+          "mean_nmse": 0.058159586042165756,
+          "nmse_db_of_mean": -12.353786932811188,
+          "samples": 15
+        },
+        "v3_trained": {
+          "mean_nmse": 0.03239567205309868,
+          "nmse_db_of_mean": -14.895130061207274,
+          "samples": 15
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.032297972589731216,
+          "nmse_db_of_mean": -14.90824738372516,
+          "samples": 15
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.03191129118204117,
+          "nmse_db_of_mean": -14.960556231994392,
+          "samples": 15
+        }
+      },
+      "EVA/fd300": {
+        "linear_ls": {
+          "mean_nmse": 0.24285714328289032,
+          "nmse_db_of_mean": -6.1464911787463095,
+          "samples": 23
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.0278585534542799,
+          "nmse_db_of_mean": -15.550414379168654,
+          "samples": 23
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.027265137061476707,
+          "nmse_db_of_mean": -15.643923147791625,
+          "samples": 23
+        },
+        "v3_initial": {
+          "mean_nmse": 0.06643130630254745,
+          "nmse_db_of_mean": -11.776272075251804,
+          "samples": 23
+        },
+        "v3_trained": {
+          "mean_nmse": 0.02597484551370144,
+          "nmse_db_of_mean": -15.85447026744664,
+          "samples": 23
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.026072680950164795,
+          "nmse_db_of_mean": -15.83814309759961,
+          "samples": 23
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.026034962385892868,
+          "nmse_db_of_mean": -15.844430454363767,
+          "samples": 23
+        }
+      },
+      "EVA/fd5": {
+        "linear_ls": {
+          "mean_nmse": 0.28762030601501465,
+          "nmse_db_of_mean": -5.411804559840112,
+          "samples": 24
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.01875034160912037,
+          "nmse_db_of_mean": -17.269908155306904,
+          "samples": 24
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.022301731631159782,
+          "nmse_db_of_mean": -16.516614145903855,
+          "samples": 24
+        },
+        "v3_initial": {
+          "mean_nmse": 0.04177539050579071,
+          "nmse_db_of_mean": -13.79079481740558,
+          "samples": 24
+        },
+        "v3_trained": {
+          "mean_nmse": 0.01721372827887535,
+          "nmse_db_of_mean": -17.64125056715799,
+          "samples": 24
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.01792602427303791,
+          "nmse_db_of_mean": -17.465160198487613,
+          "samples": 24
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.01760031096637249,
+          "nmse_db_of_mean": -17.544796589025225,
+          "samples": 24
+        }
+      },
+      "EVA/fd70": {
+        "linear_ls": {
+          "mean_nmse": 0.4332306981086731,
+          "nmse_db_of_mean": -3.632807774695092,
+          "samples": 36
+        },
+        "best_student_onnx": {
+          "mean_nmse": 0.02725834958255291,
+          "nmse_db_of_mean": -15.64500443031382,
+          "samples": 36
+        },
+        "best_student_no_srs": {
+          "mean_nmse": 0.028033073991537094,
+          "nmse_db_of_mean": -15.523292766827021,
+          "samples": 36
+        },
+        "v3_initial": {
+          "mean_nmse": 0.060216281563043594,
+          "nmse_db_of_mean": -12.202860662678209,
+          "samples": 36
+        },
+        "v3_trained": {
+          "mean_nmse": 0.026723405346274376,
+          "nmse_db_of_mean": -15.731082008049192,
+          "samples": 36
+        },
+        "v3_no_srs": {
+          "mean_nmse": 0.026486435905098915,
+          "nmse_db_of_mean": -15.769764777498308,
+          "samples": 36
+        },
+        "v3_latest_only": {
+          "mean_nmse": 0.026582209393382072,
+          "nmse_db_of_mean": -15.754089252940659,
+          "samples": 36
+        }
+      }
+    },
+    "paired_delta_nmse_v3_minus_legacy": -0.0015156358713284135,
+    "paired_trajectory_bootstrap_95_ci": [
+      -0.0023986938525922597,
+      -0.0007750810545985587
+    ],
+    "independent_trajectory_count": 512,
+    "onnx_max_abs_drift": 1.0728836059570312e-06,
+    "onnx_parity_tolerance": 1e-05,
+    "per_sample_errors": "artifacts/results/dmrs_srs_v3/t4_20261018/primary_errors.npz"
+  },
+  "train_provenance": {
+    "kind": "analytic_multipath_surrogate",
+    "seed_start": 1000000,
+    "count": 4096,
+    "K": 300,
+    "doppler": "oracle supplied",
+    "noise": "20% lognormal error",
+    "not_validated_as": "3GPP waveform/BLER or deployment accuracy"
+  },
+  "val_provenance": {
+    "kind": "analytic_multipath_surrogate",
+    "seed_start": 2000000,
+    "count": 512,
+    "K": 300,
+    "doppler": "oracle supplied",
+    "noise": "20% lognormal error",
+    "not_validated_as": "3GPP waveform/BLER or deployment accuracy"
+  },
+  "latency": {
+    "72": {
+      "legacy": {
+        "p50_us": 202.3055,
+        "p95_us": 232.55319999999998,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 302.9895,
+        "p95_us": 404.46394999999995,
+        "runs": 60
+      }
+    },
+    "144": {
+      "legacy": {
+        "p50_us": 262.711,
+        "p95_us": 315.38665000000003,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 433.5615,
+        "p95_us": 535.8045,
+        "runs": 60
+      }
+    },
+    "300": {
+      "legacy": {
+        "p50_us": 365.77549999999997,
+        "p95_us": 642.2306999999998,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 676.2294999999999,
+        "p95_us": 794.4993,
+        "runs": 60
+      }
+    },
+    "600": {
+      "legacy": {
+        "p50_us": 905.0945,
+        "p95_us": 1168.5940999999998,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 1305.751,
+        "p95_us": 1925.2323000000001,
+        "runs": 60
+      }
+    },
+    "1200": {
+      "legacy": {
+        "p50_us": 1594.8615,
+        "p95_us": 1713.60045,
+        "runs": 60
+      },
+      "v3": {
+        "p50_us": 1996.8695,
+        "p95_us": 2443.9289499999995,
+        "runs": 60
+      }
+    }
+  },
+  "export_parity_by_width": {
+    "72": 3.5762786865234375e-07,
+    "144": 4.76837158203125e-07,
+    "300": 4.76837158203125e-07,
+    "600": 4.76837158203125e-07,
+    "1200": 7.152557373046875e-07
+  },
+  "input_dataset_bytes": 454676480,
+  "wall_seconds": 46.22232413200004,
+  "limitations": [
+    "No full LTE waveform/BLER evaluation of v3",
+    "Synthetic training; no raw SRS history dataset available",
+    "Historical v3 SRS disabled; legacy retains interpolated SRS: not an equal-information ablation",
+    "Pretrained training lineage unverified",
+    "One training seed and bounded run; no promotion decision",
+    "No energy or cloud billing measurement; timing applies only to the recorded device"
+  ],
+  "source_sha256": {
+    "/content/dmrs_srs_v3/src/estimation/experiment_srs_history.py": "3fd5f6920618df8b8baae69134f7f5956da729b48795c8f2a443f5493bfd1388",
+    "src/estimation/srs_history.py": "6500aa70eba9641a90a83513830ff3f759aa3b3a6cdd7840453aa19a2dc8676d",
+    "src/estimation/history_channel_model.py": "cf3b0119e54817709ca201099ddecd5040a3561fdc963fccbb44709caa924792",
+    "src/data/srs_history_data.py": "e1296cab8a1a18f5c304ef8ffcfff21aacdd89db3448a39842f8779b6ecd00c0"
+  }
+}

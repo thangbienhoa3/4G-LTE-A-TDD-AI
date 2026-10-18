@@ -15,6 +15,7 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import platform
 import time
 from pathlib import Path
@@ -88,10 +89,11 @@ def nmse(prediction: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
 def validation_score(model: HistoryChannelEstimator, data: ExperimentData, batch_size: int) -> float:
     """Compute validation NMSE without modifying BatchNorm statistics."""
     model.eval()
+    device = next(model.parameters()).device
     errors = []
     for start in range(0, len(data.target), batch_size):
-        args = tuple(v[start:start + batch_size] for v in data.inputs.model_args())
-        errors.append(nmse(model(*args), data.target[start:start + batch_size]))
+        args = tuple(v[start:start + batch_size].to(device) for v in data.inputs.model_args())
+        errors.append(nmse(model(*args), data.target[start:start + batch_size].to(device)))
     return float(torch.cat(errors).mean())
 
 
@@ -100,6 +102,9 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
     """Warm the new input interface, then fine-tune with early stopping/time cap."""
     if set(train_data.trajectory_ids) & set(val_data.trajectory_ids):
         raise ValueError("Training and validation trajectory seeds overlap.")
+    device = next(model.parameters()).device
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
     generator = torch.Generator().manual_seed(args.seed)
     best = validation_score(model, val_data, args.batch_size)
@@ -116,12 +121,12 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
             model.blocks.eval()  # Frozen parameters also require frozen BN statistics.
         epoch_timer, losses = time.perf_counter(), []
         for ids in torch.randperm(len(train_data.target), generator=generator).split(args.batch_size):
-            dmrs, srs, fd = (v[ids].clone() for v in train_data.inputs.model_args())
+            dmrs, srs, fd = (v[ids].clone().to(device) for v in train_data.inputs.model_args())
             # Whole-history dropout teaches a real missing-SRS fallback.
             drop = torch.rand(len(ids), generator=generator) < .2
-            srs[drop] = 0
+            srs[drop.to(device)] = 0
             optimizer.zero_grad(set_to_none=True)
-            loss = nmse(model(dmrs, srs, fd), train_data.target[ids]).mean()
+            loss = nmse(model(dmrs, srs, fd), train_data.target[ids].to(device)).mean()
             if not torch.isfinite(loss):
                 raise ValueError("Non-finite training loss.")
             loss.backward()
@@ -146,7 +151,9 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
     return {"initial_val_nmse": initial, "best_val_nmse": best, "best_epoch_zero_based": best_epoch,
             "epochs_completed": len(rows), "training_seconds": time.perf_counter() - timer,
             "history": rows, "optimizer_steps": len(rows) * ((len(train_data.target) + args.batch_size - 1) // args.batch_size),
-            "budget_note": "time cap checked at epoch boundaries; no GPU/cloud usage"}, best_optimizer
+            "device": str(device),
+            "peak_cuda_allocated_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
+            "budget_note": "time cap checked at epoch boundaries; FP32 training; CPU ONNX evaluation"}, best_optimizer
 
 
 def _summary(errors: torch.Tensor) -> dict:
@@ -253,6 +260,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--legacy-onnx", type=Path, default=Path("artifacts/models/best_student.onnx"))
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/results/dmrs_srs_v3/run1"))
     parser.add_argument("--legacy-test", type=Path, default=Path("data/siso_h5/test_part0001.h5"))
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--raw-train", type=Path)
     parser.add_argument("--raw-val", type=Path)
     parser.add_argument("--raw-test", type=Path)
@@ -283,6 +291,9 @@ def main() -> None:
     args = parse_args()
     wall = time.perf_counter()
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    if args.device == "cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA was requested but no CUDA GPU is available; refusing CPU fallback.")
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     torch.use_deterministic_algorithms(True)
@@ -302,7 +313,9 @@ def main() -> None:
     else:
         test_ids = list(range(3000000, 3000000 + args.test_samples))
     validate_seed_splits(train_data.trajectory_ids, val_data.trajectory_ids, test_ids)
+    model.to(args.device)
     training, optimizer_state = train(model, train_data, val_data, args)
+    model.cpu()
     model_path = args.output_dir / "history_student.onnx"
     export_history(model, tuple(v[:1] for v in val_data.inputs.model_args()), model_path)
     save_checkpoint(args.output_dir / "history_student.pt", {
@@ -325,7 +338,8 @@ def main() -> None:
               "command_config": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
               "environment": {"python": platform.python_version(), "torch": torch.__version__,
                               "onnxruntime": ort.__version__, "platform": platform.platform(),
-                              "device": "cpu", "training_threads": args.threads, "inference_threads": 1},
+                              "device": args.device, "training_threads": args.threads, "inference_threads": 1,
+                              "gpu_name": torch.cuda.get_device_name(0) if args.device == "cuda" else None},
               "source_checkpoint_sha256": sha256(args.checkpoint), "legacy_onnx_sha256": sha256(args.legacy_onnx),
               "new_onnx_sha256": sha256(model_path), "transfer": transfer, "training": training,
               "parameters": {"legacy": sum(p.numel() for p in student.parameters()),
@@ -374,8 +388,8 @@ def main() -> None:
     report["wall_seconds"] = time.perf_counter() - wall
     report["limitations"] = ["No full LTE waveform/BLER evaluation of v3", "Synthetic training; no raw SRS history dataset available",
                              "Historical v3 SRS disabled; legacy retains interpolated SRS: not an equal-information ablation",
-                             "Pretrained training lineage unverified", "One training seed and bounded CPU run; no promotion decision",
-                             "No true GPU training cost or energy measurement; CPU extrapolation only"]
+                             "Pretrained training lineage unverified", "One training seed and bounded run; no promotion decision",
+                             "No energy or cloud billing measurement; timing applies only to the recorded device"]
     if args.raw_train:
         report["limitations"][1] = "Raw archive lineage is supplied by caller; independent waveform validation still required"
         report["raw_archive_sha256"] = {name: sha256(getattr(args, name)) for name in ("raw_train", "raw_val", "raw_test")}

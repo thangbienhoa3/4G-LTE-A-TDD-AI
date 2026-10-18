@@ -1,0 +1,55 @@
+{
+  "status": "COMPLETED",
+  "notebook_url": "https://colab.research.google.com/drive/16Z1v3aQBUW2ui81yNYxCSYFd9U8jeEYQ",
+  "date": "2026-10-18",
+  "gpu": "Tesla T4",
+  "device": "cuda",
+  "precision": "float32",
+  "train_samples": 4096,
+  "val_samples": 512,
+  "test_samples": 512,
+  "width": 300,
+  "history_length": 4,
+  "batch_size": 64,
+  "epochs": 40,
+  "best_epoch": 39,
+  "max_train_seconds": 600,
+  "training_seconds": 33.33485643999995,
+  "wall_seconds": 46.22232413200004,
+  "peak_torch_cuda_allocated_MiB": 125.57861328125,
+  "test_nmse_db": {
+    "linear_ls": -3.114356494971067,
+    "best_student_onnx": -14.435814510449887,
+    "best_student_no_srs": -14.35763887106357,
+    "v3_initial": -11.312847268394517,
+    "v3_trained": -14.622566107248524,
+    "v3_no_srs": -14.578204134985963,
+    "v3_latest_only": -14.623456887430722
+  },
+  "paired_delta_linear_nmse_v3_minus_legacy_ci95": [
+    -0.0023986938525922597,
+    -0.0007750810545985587
+  ],
+  "onnx_max_abs_drift": 1.0728836059570312e-06,
+  "new_onnx_sha256": "a367e90da3e236b5947ffd5e7480c75e51d135bbc8afdb7263ea23a120a7ac11",
+  "source_bundle_sha256": "24687ed641fefe74ab70b1c779358a85c75327967ec0a2e6c4139d9b409511c7",
+  "result_archive_sha256": "f53bd9cb81286af259de636c51db78ad3ad76b920e5e48680accd3517aea2224",
+  "result_archive_bytes": 128521,
+  "tests_passed": 23,
+  "tests_skipped": [
+    "Historical HDF5 fixture not installed on Colab"
+  ],
+  "cuda_optimizer_smoke_test": "passed on actual Tesla T4",
+  "remote_output_directory": "/content/dmrs_srs_v3/artifacts/results/dmrs_srs_v3/t4_20261018",
+  "persistence": "Notebook downloaded via authenticated Google Drive file reference; embedded ZIP recovered locally and SHA256 verified.",
+  "evidence": "Downloaded notebook outputs and full report; checkpoint reloaded on CPU; ONNX checked; first eight test samples replayed locally.",
+  "limitations": [
+    "Analytic multipath surrogate; no raw SRS waveform or BLER evaluation",
+    "Training data and epoch budget exceed the earlier CPU run, so accuracy improvement is not attributable to the GPU itself",
+    "One training seed; bootstrap interval covers fixed test trajectories only",
+    "Latest-only SRS ablation is marginally better than four-event pooling on this test set",
+    "Peak allocated CUDA memory is a PyTorch statistic, not total GPU memory or measured cloud cost"
+  ],
+  "local_output_directory": "artifacts/results/dmrs_srs_v3/t4_20261018",
+  "local_onnx_max_abs_drift": 7.152557373046875e-07
+}
