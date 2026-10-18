@@ -2,6 +2,10 @@
 
 Ngày thực thi: 18/10/2026. Branch: `codex/dmrs-srs-v3`.
 
+Lượt tiếp theo đã tái sử dụng dữ liệu waveform PUSCH có sẵn trên Drive và
+fine-tune V3 trên Colab T4. Xem [adapter, causal history, kiểm thử và kết quả](dmrs_srs_v3_waveform_transfer.md).
+Các số liệu synthetic bên dưới được giữ lại như hồ sơ của lượt trước.
+
 ## Trạng thái và phạm vi
 
 Đây là mô hình thử nghiệm có contract riêng, không thay thế `best_student.onnx`

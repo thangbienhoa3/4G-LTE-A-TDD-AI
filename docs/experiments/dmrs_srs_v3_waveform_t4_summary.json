@@ -1,0 +1,43 @@
+{
+  "status": "COMPLETED",
+  "gpu": "Tesla T4",
+  "train_samples": 5600,
+  "val_samples": 1200,
+  "test_samples": 1200,
+  "independent_test_seeds": 150,
+  "epochs": 40,
+  "best_epoch": 38,
+  "training_seconds": 45.31403431799936,
+  "wall_seconds": 58.86878944,
+  "peak_cuda_MiB": 125.57861328125,
+  "test_nmse_db": {
+    "linear_ls": -1.9920729834978386,
+    "best_student_onnx": -13.72600922357538,
+    "best_student_no_srs": -12.972354236664902,
+    "v3_initial": -13.538584520084513,
+    "v3_trained": -13.939825453339994,
+    "v3_no_srs": -13.412264275549571,
+    "v3_latest_only": -13.95424447161866
+  },
+  "paired_ci95": [
+    -0.0028625130951404573,
+    -0.0013113712618748347
+  ],
+  "onnx_drift": 1.1920928955078125e-06,
+  "new_onnx_sha256": "5161d98bdddeb2d382f0462ee8f41144a2fb4b5cd35dc7980dccb687958e3708",
+  "history": {
+    "events_per_row_histogram": {
+      "1": 700,
+      "2": 700,
+      "3": 700,
+      "4": 3500
+    },
+    "max_age_ms": 61.03544998168945
+  },
+  "tests": "30 passed including CUDA; 1 historical fixture skipped",
+  "local_replay": {
+    "samples": 8,
+    "pytorch_onnx_max_abs_drift": 8.344650268554688e-07,
+    "saved_nmse_max_abs_drift": 7.450580596923828e-09
+  }
+}

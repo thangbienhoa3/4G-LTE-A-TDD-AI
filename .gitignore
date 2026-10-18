@@ -27,6 +27,7 @@ dist/
 /data/
 artifacts/checkpoints/
 artifacts/results/
+artifacts/data/
 artifacts/benchmark/
 artifacts/models/*.mat
 artifacts/models/*.pt

@@ -26,9 +26,10 @@ import onnxruntime as ort
 import torch
 
 from data.srs_history_data import ExperimentData, load_legacy_holdout, load_raw_archive, synthetic_split
+from data.legacy_history_adapter import load_waveform_split, split_seed_ids
 from estimation.channel_model import sample_nmse
 from estimation.channel_ops import build_model_from_checkpoint, save_checkpoint
-from estimation.history_channel_model import HistoryChannelEstimator
+from estimation.history_channel_model import HistoryChannelEstimator, load_history_checkpoint
 from estimation.srs_history import CONTRACT, CONTRACT_FINGERPRINT, validate_inputs
 
 
@@ -203,7 +204,7 @@ def compare(data: ExperimentData, initial: HistoryChannelEstimator, trained: His
         no_srs_legacy[:, 2:4] = 0
         legacy_no_srs_output = torch.from_numpy(legacy_session.run(None, {
             legacy_session.get_inputs()[0].name: no_srs_legacy})[0])[:, None]
-        if data.provenance["kind"] == "historical_test_only":
+        if data.provenance["kind"] in ("historical_test_only", "audited_waveform_v2"):
             legacy_output = legacy_output / data.inputs.scale[start:stop, :, None]
             legacy_no_srs_output = legacy_no_srs_output / data.inputs.scale[start:stop, :, None]
         prediction = trained(*args)
@@ -264,6 +265,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--raw-train", type=Path)
     parser.add_argument("--raw-val", type=Path)
     parser.add_argument("--raw-test", type=Path)
+    parser.add_argument("--h5-train", type=Path, nargs="+")
+    parser.add_argument("--h5-val", type=Path, nargs="+")
+    parser.add_argument("--h5-test", type=Path, nargs="+")
+    parser.add_argument("--history-checkpoint", type=Path, help="Continue v3 weights with a fresh optimizer.")
     parser.add_argument("--benchmark-root", type=Path, help="Evaluate first shard of every scenario, test-only.")
     parser.add_argument("--benchmark-samples", type=int, default=64)
     for name, default in (("train-samples", 1024), ("val-samples", 256), ("test-samples", 512),
@@ -281,6 +286,9 @@ def parse_args() -> argparse.Namespace:
         parser.error("Each synthetic split must fit its 100000-seed namespace.")
     if any((args.raw_train, args.raw_val, args.raw_test)) and not all((args.raw_train, args.raw_val, args.raw_test)):
         parser.error("Supply all three --raw-train/--raw-val/--raw-test files together.")
+    if any((args.h5_train, args.h5_val, args.h5_test)):
+        if not all((args.h5_train, args.h5_val, args.h5_test)) or args.raw_train:
+            parser.error("Supply all three --h5-train/--h5-val/--h5-test lists, without raw archives.")
     if (args.output_dir / "report.json").exists():
         parser.error("Output report exists; choose a new --output-dir to preserve evidence.")
     return args
@@ -302,12 +310,20 @@ def main() -> None:
     student.eval()
     model = HistoryChannelEstimator(student.channels, student.num_blocks)
     transfer = model.initialize_from_student(student)
+    if args.history_checkpoint:
+        model = load_history_checkpoint(args.history_checkpoint)
+        transfer = {"continued_history_checkpoint_sha256": sha256(args.history_checkpoint),
+                    "optimizer": "fresh AdamW; model weights and BN buffers continued"}
     initial = copy.deepcopy(model).eval()
-    train_data = load_raw_archive(args.raw_train, "train") if args.raw_train else synthetic_split(args.train_samples, args.width, 1000000)
-    val_data = load_raw_archive(args.raw_val, "val") if args.raw_val else synthetic_split(args.val_samples, args.width, 2000000)
+    train_data = (load_waveform_split(args.h5_train, "train") if args.h5_train else
+                  load_raw_archive(args.raw_train, "train") if args.raw_train else synthetic_split(args.train_samples, args.width, 1000000))
+    val_data = (load_waveform_split(args.h5_val, "val") if args.h5_val else
+                load_raw_archive(args.raw_val, "val") if args.raw_val else synthetic_split(args.val_samples, args.width, 2000000))
     if train_data.inputs.dmrs.shape[-1] != val_data.inputs.dmrs.shape[-1]:
         raise ValueError("This in-memory experiment requires one bandwidth across train/validation.")
-    if args.raw_test:
+    if args.h5_test:
+        test_ids = split_seed_ids(args.h5_test, "test")
+    elif args.raw_test:
         with np.load(args.raw_test, allow_pickle=False) as archive:
             test_ids = archive["trajectory_id"].astype(int).tolist()
     else:
@@ -330,12 +346,16 @@ def main() -> None:
     })
     legacy_session, new_session = cpu_session(args.legacy_onnx), cpu_session(model_path)
     # Test trajectories are created only after training and model selection finish.
-    test_data = load_raw_archive(args.raw_test, "test") if args.raw_test else synthetic_split(args.test_samples, args.width, 3000000)
+    test_data = (load_waveform_split(args.h5_test, "test") if args.h5_test else
+                 load_raw_archive(args.raw_test, "test") if args.raw_test else synthetic_split(args.test_samples, args.width, 3000000))
+    if test_data.inputs.dmrs.shape[-1] != train_data.inputs.dmrs.shape[-1]:
+        raise ValueError("Test allocation width differs from training.")
     for ids in (train_data.trajectory_ids, val_data.trajectory_ids):
         if set(ids) & set(test_data.trajectory_ids):
             raise ValueError("Test trajectory leakage.")
     report = {"contract": CONTRACT, "contract_fingerprint": CONTRACT_FINGERPRINT,
-              "command_config": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
+              "command_config": {key: [str(v) for v in value] if isinstance(value, list) else
+                                 str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
               "environment": {"python": platform.python_version(), "torch": torch.__version__,
                               "onnxruntime": ort.__version__, "platform": platform.platform(),
                               "device": args.device, "training_threads": args.threads, "inference_threads": 1,
@@ -393,8 +413,17 @@ def main() -> None:
     if args.raw_train:
         report["limitations"][1] = "Raw archive lineage is supplied by caller; independent waveform validation still required"
         report["raw_archive_sha256"] = {name: sha256(getattr(args, name)) for name in ("raw_train", "raw_val", "raw_test")}
+    if args.h5_train:
+        report["limitations"] = ["Recovered history is spaced 20 ms; dense periodic/hopping SRS remains unvalidated",
+                                 "Noise variance and Doppler are simulation metadata, not receiver estimates",
+                                 "One allocation width, one training seed; no BLER evaluation or promotion decision",
+                                 "Pretrained model data lineage unverified; declared new splits are seed-disjoint",
+                                 "No energy or billing measurement; time cap checked at epoch boundaries"]
+        report["waveform_shards_sha256"] = {str(p): sha256(p) for paths in
+                                            (args.h5_train, args.h5_val, args.h5_test) for p in paths}
     for source in (Path(__file__), Path("src/estimation/srs_history.py"),
-                   Path("src/estimation/history_channel_model.py"), Path("src/data/srs_history_data.py")):
+                   Path("src/estimation/history_channel_model.py"), Path("src/data/srs_history_data.py"),
+                   Path("src/data/legacy_history_adapter.py")):
         report.setdefault("source_sha256", {})[str(source)] = sha256(source)
     (args.output_dir / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     print(json.dumps({"report": str(args.output_dir / "report.json"), "training_seconds": training["training_seconds"],
