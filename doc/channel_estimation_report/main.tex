@@ -1,0 +1,51 @@
+% !TEX program = xelatex
+% Biên dịch: xelatex main; bibtex main; xelatex main; xelatex main.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,
+ urlcolor=blue!60!black,pdftitle={Báo cáo AI cho Channel Estimation},pdfsubject={Báo cáo khoa học về ước lượng kênh LTE bằng AI}}
+\graphicspath{{figures/}}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\thispagestyle{empty}
+\null\vfill
+\begin{center}
+{\LARGE\bfseries Báo cáo AI cho Channel Estimation\par}
+\end{center}
+\vfill\null
+\clearpage
+\begingroup
+\small
+\phantomsection\addcontentsline{toc}{section}{Mục lục}\tableofcontents
+\phantomsection\addcontentsline{toc}{section}{Danh mục hình}\listoffigures
+\phantomsection\addcontentsline{toc}{section}{Danh mục bảng}\listoftables
+\endgroup
+\clearpage
+\input{sections/00_theory}
+\input{sections/01_implementation}
+\input{sections/02_results}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

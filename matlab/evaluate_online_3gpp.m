@@ -12,11 +12,6 @@ function report = evaluate_online_3gpp(weightsFile, opts)
 % The default sweep contains 648 fresh realizations:
 %   evaluate_online_3gpp("artifacts/models/best_pt_matlab.mat")
 %
-% A quick smoke test:
-%   evaluate_online_3gpp("artifacts/models/best_pt_matlab.mat", Profiles="EPA", ...
-%       SNRdB=10, DopplerHz=0, SrsAgeMs=1, TrialsPerPoint=1, ...
-%       SavePlots=false, OutputFile="online_smoke.mat")
-%
 % A denser publication-style sweep at one mobility/age operating point:
 %   evaluate_online_3gpp("artifacts/models/best_pt_matlab.mat", SNRdB=-5:1:30, ...
 %       DopplerHz=30, SrsAgeMs=5, TrialsPerPoint=100)

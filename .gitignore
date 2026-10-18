@@ -24,11 +24,13 @@ dist/
 *.egg-info/
 
 # Local datasets and generated experiment artifacts
-data/
+/data/
 artifacts/checkpoints/
 artifacts/results/
+artifacts/benchmark/
 artifacts/models/*.mat
 artifacts/models/*.pt
+.ov_cache/
 
 # LaTeX build outputs
 doc/*.aux
@@ -40,3 +42,14 @@ doc/*.lot
 doc/*.out
 doc/*.pdf
 doc/*.toc
+
+# Nested LaTeX build intermediates
+doc/**/*.aux
+doc/**/*.bbl
+doc/**/*.blg
+doc/**/*.lof
+doc/**/*.log
+doc/**/*.lot
+doc/**/*.out
+doc/**/*.toc
+doc/**/*.synctex.gz

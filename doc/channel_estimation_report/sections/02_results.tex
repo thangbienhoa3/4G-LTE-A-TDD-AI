@@ -1,0 +1,73 @@
+\section{Kết quả mô phỏng và thực nghiệm}
+\label{sec:results}
+\subsection{Nguồn số liệu và định nghĩa chỉ số}
+Toàn bộ số liệu trong mục này lấy từ các báo cáo hiện có của repository, được kiểm tra ngày 3 tháng 10 năm 2026. Đây là phép đo đã lưu từ những lần chạy trước, không phải thí nghiệm mới thực hiện khi viết báo cáo. Các báo cáo chưa có đầy đủ mã băm checkpoint/dữ liệu và thông tin mẫu CPU. Các phép đo theo cửa sổ và trên toàn lưới sử dụng quy trình đánh giá riêng. Các bảng được chia theo quy trình đo ban đầu; chỉ số chưa đo được ghi là chưa có thay vì thay bằng số liệu tổng hợp.
+
+Với $N$ lưới kiểm thử, báo cáo sử dụng
+\begin{equation}
+ e_i=\frac{\|\widehat H_i-H_i\|_F^2}{\max(\|H_i\|_F^2,\epsilon)},\quad
+ \mathrm{NMSE}_{\mathrm{dB}}=10\log_{10}\!\left(\frac{1}{N}\sum_i e_i\right).
+\label{eq:nmse}
+\end{equation}
+\subsection{Teacher trên PyTorch và ONNX Runtime: suy luận theo cửa sổ}
+Bảng~\ref{tab:torchonnx} sử dụng 1.500 mẫu kiểm thử, CPU FP32, cửa sổ 300 sóng mang con và chồng lấn 48 sóng mang con. Tệp kết quả ghi Python~3.12.10, PyTorch~2.12.1+cpu, ONNX Runtime~1.30.0, CPUExecutionProvider, Windows~10 và một luồng PyTorch. Đây là thông tin môi trường do tệp kết quả ghi nhận. Khi chạy lại cần lưu đầy đủ định danh CPU và cấu hình luồng ONNX. Phép đo thời gian không bao gồm nạp dữ liệu.
+\begin{table}[htbp]
+\centering\small
+\caption[So sánh teacher PyTorch--ONNX theo cửa sổ]{Thí nghiệm theo cửa sổ đã lưu: độ chính xác và thời gian chạy teacher. Dung lượng là kích thước tệp đã lưu, tính bằng KiB ($1$ KiB = $1024$ byte).}
+\label{tab:torchonnx}
+\begin{tabular}{lrrrrr}
+\toprule
+Phương pháp & NMSE & p50 & p95 & Thông lượng & Dung lượng\\
+ & (dB) & (ms) & (ms) & (mẫu/s, $B=64$) & (KiB)\\\midrule
+LS nội suy tuyến tính & $-2.6294$ & --- & --- & --- & k.a.\\
+Teacher PyTorch & $-16.5310$ & 13.0376 & 13.3536 & 163.18 & 306.48\\
+Teacher ONNX & $-16.5310$ & 4.5934 & 4.7757 & 223.51 & 115.00\\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Dấu ---: chưa có phép đo; k.a.: không áp dụng.
+\end{table}
+Chênh lệch NMSE giữa ONNX và PyTorch là $-9.70\times10^{-8}$~dB; sai khác tuyệt đối lớn nhất của đầu ra là $1.43\times10^{-6}$. Hệ số tăng tốc theo độ trễ trung vị xấp xỉ $2.84\times$, còn thông lượng batch 64 tăng khoảng $1.37\times$. Hai hệ số khác nhau do chế độ gom batch khác nhau. Mức cải thiện $13.90$~dB so với LS nội suy tuyến tính là so sánh chuỗi đặc trưng teacher đầy đủ, bao gồm SRS quá khứ và siêu dữ liệu, với phương pháp tham chiếu đơn giản hơn; không phải so sánh thuật toán với cùng lượng thông tin đầu vào.
+
+\subsection{Teacher và student: benchmark bằng ONNX Runtime}
+\label{sec:onnxbenchmark}
+Bảng~\ref{tab:onnxmodels} trình bày phép đo CPU FP32 trên toàn lưới 1.200 sóng mang con, với ONNX Runtime~1.30.0 và CPUExecutionProvider. Cấu hình sử dụng bốn luồng intra-op, một luồng inter-op và chế độ thực thi tuần tự. Đầu vào đo độ trễ có kích thước $[1,7,1200,2]$; sau 30 lượt khởi động, thời gian được ghi nhận qua 300 lần gọi suy luận. Bộ đánh giá độ chính xác gồm 1.500 mẫu, với batch bằng 32. Môi trường được ghi nhận là Python~3.12.10 trên Windows~10, CPU Intel Family~6 Model~158, sáu lõi vật lý và 12 luồng logic. Độ trễ chỉ đo lời gọi suy luận, với dữ liệu đầu vào đã chuẩn bị và phiên thực thi đã khởi tạo.
+
+Các số liệu dưới đây sử dụng mức tối ưu đồ thị \code{all}. Riêng benchmark này tổng hợp NMSE theo tỷ số tổng năng lượng sai số và tổng năng lượng nhãn trên tập kiểm thử:
+\begin{equation}
+ \mathrm{NMSE}_{\mathrm{global},\mathrm{dB}}
+ =10\log_{10}\!\left(
+ \frac{\sum_{i=1}^{N}\|\widehat H_i-H_i\|_F^2}
+ {\max(\sum_{i=1}^{N}\|H_i\|_F^2,10^{-12})}\right).
+ \label{eq:onnx-nmse}
+\end{equation}
+Cách tổng hợp này áp dụng cho Bảng~\ref{tab:onnxmodels} và Hình~\ref{fig:tradeoff}; các phép đo theo cửa sổ ở Bảng~\ref{tab:torchonnx} sử dụng quy trình đánh giá riêng.
+\begin{table}[htbp]
+\centering\small
+\caption[Teacher--student trên ONNX Runtime]{Benchmark teacher--student trên ONNX Runtime CPU, mức tối ưu đồ thị \code{all}. Độ trễ đo với batch bằng 1; NMSE đánh giá trên 1.500 mẫu.}
+\label{tab:onnxmodels}
+\begin{tabular}{lrrrr}
+\toprule
+Mô hình nguồn & NMSE (dB) & Trung bình (ms) & p50 (ms) & p95 (ms)\\\midrule
+\code{best.pt} & $-19.2780$ & 1.9883 & 1.8396 & 2.7437\\
+\code{best_student.pt} & $-17.6337$ & 0.8536 & 0.8369 & 1.1889\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering\small
+\caption[Dung lượng mô hình ONNX]{Dung lượng mô hình ONNX trước và sau tối ưu đồ thị mức \code{all}, tính bằng KiB ($1$ KiB = $1024$ byte).}
+\label{tab:sizes}
+\begin{tabular}{lrr}
+\toprule
+Mô hình & ONNX nguồn & ONNX sau tối ưu\\\midrule
+Teacher & 115.01 & 109.05\\
+Student & 37.65 & 34.81\\
+\bottomrule
+\end{tabular}
+\end{table}
+Student giảm độ trễ trung vị khoảng $2.20$ lần so với teacher, với mức suy giảm NMSE $1.6443$~dB. Mức suy giảm này vượt mục tiêu $0.1$~dB ở Mục~\ref{sec:distillation}. Mặc dù độ trễ trung vị student nhỏ hơn 1~ms, p95 đạt 1.1889~ms; kết quả chỉ của mô hình chưa đủ để kết luận bộ thu đáp ứng thời gian thực. Hình~\ref{fig:tradeoff} biểu diễn đánh đổi chất lượng ước lượng và độ trễ trên cùng cấu hình ONNX Runtime.
+\begin{figure}[htbp]
+\centering\input{figures/runtime_tradeoff}
+\caption[Đánh đổi độ chính xác--độ trễ trên ONNX Runtime]{Đánh đổi NMSE--độ trễ giữa teacher và student trên ONNX Runtime CPU, mức tối ưu đồ thị \code{all}, batch đo độ trễ bằng 1. Giá trị thấp hơn trên cả hai trục là tốt hơn.}
+\label{fig:tradeoff}
+\end{figure}

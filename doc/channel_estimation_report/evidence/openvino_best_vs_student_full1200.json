@@ -1,0 +1,72 @@
+{
+  "metrics": {
+    "best": {
+      "nmse": 0.011808588086152573,
+      "nmse_db": -19.27802026438114,
+      "inference_time_batch1_ms": {
+        "mean": 12.078408999999999,
+        "p50": 12.1104,
+        "p95": 12.794564999999999
+      },
+      "throughput_batch_size": 32,
+      "batches_per_second": 2.5874590706055245,
+      "samples_per_second": 82.79869025937678,
+      "throughput_mean_batch_time_ms": 386.47731666666664,
+      "checkpoint": "C:\\Users\\thangvq\\Desktop\\code\\Python\\artifacts\\models\\best.pt",
+      "checkpoint_bytes": 323223,
+      "onnx": "C:\\Users\\thangvq\\Desktop\\code\\Python\\artifacts\\models\\openvino_comparison\\best.onnx",
+      "onnx_bytes": 117770,
+      "openvino_ir": "C:\\Users\\thangvq\\Desktop\\code\\Python\\artifacts\\models\\openvino_comparison\\best.xml",
+      "openvino_ir_bytes": 369041
+    },
+    "best_student": {
+      "nmse": 0.01724362538246336,
+      "nmse_db": -17.633714207576205,
+      "inference_time_batch1_ms": {
+        "mean": 2.251849,
+        "p50": 2.37735,
+        "p95": 2.5836099999999997
+      },
+      "throughput_batch_size": 32,
+      "batches_per_second": 13.599561985307586,
+      "samples_per_second": 435.18598352984276,
+      "throughput_mean_batch_time_ms": 73.52942,
+      "checkpoint": "C:\\Users\\thangvq\\Desktop\\code\\Python\\artifacts\\models\\best_student.pt",
+      "checkpoint_bytes": 112269,
+      "onnx": "C:\\Users\\thangvq\\Desktop\\code\\Python\\artifacts\\models\\openvino_comparison\\best_student.onnx",
+      "onnx_bytes": 38550,
+      "openvino_ir": "C:\\Users\\thangvq\\Desktop\\code\\Python\\artifacts\\models\\openvino_comparison\\best_student.xml",
+      "openvino_ir_bytes": 175263
+    }
+  },
+  "baseline": "best",
+  "comparisons": {
+    "best_student_vs_best": {
+      "nmse_db_change": 1.6443060568049361,
+      "latency_speedup": 5.0940753359833435,
+      "throughput_speedup": 5.255952505608128
+    }
+  },
+  "protocol": {
+    "samples": 1500,
+    "test_files": [
+      "C:\\Users\\thangvq\\Desktop\\code\\Python\\data\\siso_h5\\test_part0001.h5"
+    ],
+    "accuracy_batch_size": 32,
+    "throughput_batch_size": 32,
+    "warmup": 20,
+    "latency_runs": 100,
+    "throughput_runs": 30,
+    "scope": "Single-call dynamic full-1200 OpenVINO CPU inference; dataset I/O excluded from timing",
+    "precision": "FP32 ONNX converted to OpenVINO IR before compilation",
+    "streams": 1,
+    "threads": 1,
+    "subcarriers": 1200
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "openvino": "2024.3.0-16041-1e3b88e4e3f-releases/2024/3",
+    "torch": "2.12.1+cpu"
+  }
+}

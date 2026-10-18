@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "model_sha256": "b4bc04d25646f8d863dc253e5b15d152efd8388bb5ce833435d4814991c37127",
+  "checkpoint_sha256": "a10e9b6f40c931b114a37a0cd2fc94cd625d99cfb905afeec063f7f8111469b9",
+  "input_contract": "lte_h5_v2",
+  "feature_names": [
+    "h_ls_real",
+    "h_ls_imag",
+    "h_srs_real",
+    "h_srs_imag",
+    "snr_norm",
+    "doppler_norm",
+    "srs_age_norm"
+  ],
+  "feature_spec_fingerprint": "2366de1154759890117d8c374fe476224917ccce2464af2f8e2841c0d81642df",
+  "pilot_symbols_zero_based": [
+    3,
+    10
+  ],
+  "symbols": 14,
+  "snr_bounds_db": [
+    -5,
+    30
+  ],
+  "doppler_bounds_hz": [
+    0,
+    300
+  ],
+  "srs_age_bounds_ms": [
+    1,
+    10
+  ],
+  "output_denormalization": "multiply_by_ls_rms",
+  "training_seed_provenance": "declared_unverified",
+  "training_distribution": "pilot-only waveform, 1200 carriers, training crops 300 with overlap 48",
+  "model_path": "artifacts/models/best_student.onnx",
+  "backend_status": "unbound",
+  "inference_mode": "full_allocation",
+  "model_path_base": "repository_root"
+}

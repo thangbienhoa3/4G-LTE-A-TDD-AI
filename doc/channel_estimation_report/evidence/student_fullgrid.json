@@ -1,0 +1,75 @@
+{
+  "samples": 1500,
+  "models": {
+    "windowed_300": {
+      "nmse": 0.017245342460919483,
+      "nmse_db": -17.633281769178808,
+      "relative_l2_vs_windowed": 0.0,
+      "max_abs_vs_windowed": 0.0,
+      "onnx_bytes": 38544,
+      "latency_batch1": {
+        "mean_ms": 4.0604987999999995,
+        "p50_ms": 4.1628,
+        "p95_ms": 4.51758,
+        "samples_per_second": 246.19687379167095
+      },
+      "throughput_batch32": {
+        "mean_ms": 103.581184,
+        "p50_ms": 104.34,
+        "p95_ms": 111.27639499999998,
+        "samples_per_second": 308.92929623865615
+      },
+      "p50_speedup_vs_windowed": 1.0,
+      "nmse_db_change_vs_windowed": 0.0
+    },
+    "direct_1200_static": {
+      "nmse": 0.01724362538246336,
+      "nmse_db": -17.633714207576205,
+      "relative_l2_vs_windowed": 0.001412498212202646,
+      "max_abs_vs_windowed": 0.034728288650512695,
+      "onnx_bytes": 38544,
+      "latency_batch1": {
+        "mean_ms": 2.4247395999999997,
+        "p50_ms": 2.52815,
+        "p95_ms": 2.732255,
+        "samples_per_second": 412.2441798180076
+      },
+      "throughput_batch32": {
+        "mean_ms": 78.030012,
+        "p50_ms": 78.25104999999999,
+        "p95_ms": 81.869585,
+        "samples_per_second": 410.08790618706564
+      },
+      "p50_speedup_vs_windowed": 1.6465795146648734,
+      "nmse_db_change_vs_windowed": -0.00043243839739659506
+    },
+    "direct_dynamic": {
+      "nmse": 0.01724362538246336,
+      "nmse_db": -17.633714207576205,
+      "relative_l2_vs_windowed": 0.001412498212202646,
+      "max_abs_vs_windowed": 0.034728288650512695,
+      "onnx_bytes": 38550,
+      "latency_batch1": {
+        "mean_ms": 2.4228584,
+        "p50_ms": 2.47185,
+        "p95_ms": 2.760325,
+        "samples_per_second": 412.57600991696495
+      },
+      "throughput_batch32": {
+        "mean_ms": 78.59057200000001,
+        "p50_ms": 77.17135,
+        "p95_ms": 90.59575,
+        "samples_per_second": 407.1623936654101
+      },
+      "p50_speedup_vs_windowed": 1.6840827720128648,
+      "nmse_db_change_vs_windowed": -0.00043243839739659506
+    }
+  },
+  "config": {
+    "threads": 1
+  },
+  "environment": {
+    "openvino": "2024.3.0-16041-1e3b88e4e3f-releases/2024/3",
+    "torch": "2.12.1+cpu"
+  }
+}

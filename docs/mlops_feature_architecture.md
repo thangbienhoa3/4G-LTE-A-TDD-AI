@@ -71,10 +71,10 @@ manifest. `dataset_id` được suy ra từ nội dung và
 semantics của toàn bộ shard:
 
 ```powershell
-python src/dataset_manifest.py build `
+python src/data/dataset_manifest.py build `
   --files "data/siso_h5/*_part*.h5" `
   --output data/siso_h5/manifest.json
-python src/dataset_manifest.py verify data/siso_h5/manifest.json
+python src/data/dataset_manifest.py verify data/siso_h5/manifest.json
 ```
 
 Checkpoint sản xuất nên ghi `dataset_id` của manifest đã review; không dùng
@@ -113,8 +113,7 @@ Các quyết định này dựa trên:
 
 ```powershell
 python -m unittest discover -s tests -v
-python src/train_siso_channel_estimator.py --smoke-test
-python src/evaluate_siso_checkpoint.py `
+python src/estimation/evaluate_siso_checkpoint.py `
   --checkpoint artifacts/models/best.pt `
   --test "data/siso_h5/test_part*.h5" --max-samples 2
 ```

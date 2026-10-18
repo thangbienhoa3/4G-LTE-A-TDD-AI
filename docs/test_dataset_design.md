@@ -32,7 +32,7 @@ Các giới hạn của bộ test hiện tại:
   `lteFadingChannel`, cùng front end và chỉ cho phép giá trị trong miền train.
 - Waveform sinh dữ liệu chỉ chứa pilot. Không có PUSCH data, UL-SCH, decoding
   hoặc HARQ, nên không thể dùng nó để kết luận BER/BLER/throughput của equalizer.
-- Nhánh `src/neural_receiver_core.py` dùng TR 38.901 CDL-C, 30 kHz SCS và LDPC;
+- Nhánh `src/receiver/neural_receiver_core.py` dùng TR 38.901 CDL-C, 30 kHz SCS và LDPC;
   đây là cấu hình gần 5G NR, không nên trộn vào kết luận LTE-Advanced TDD.
 
 ## 2. Nguồn chuẩn

@@ -1,9 +1,0 @@
-\begin{tikzpicture}[node distance=3mm]
-  \node[check,text width=45mm] (unit) {1. Unit/contract test\\shape, dtype, split, overlap-add};
-  \node[check,text width=55mm,above=of unit] (python) {2. Offline held-out test\\NMSE theo SNR/Doppler/profile};
-  \node[check,text width=65mm,above=of python] (parity) {3. Python--MATLAB parity\\tensor tham chiếu + sai số số học};
-  \node[check,text width=75mm,above=of parity] (external) {4. External channel test\\EPA/EVA/ETU và CE-A/B/C/D};
-  \node[check,text width=85mm,above=of external] (link) {5. Link-level conformance-style\\BER/BLER/EVM/throughput + CI};
-  \draw[flow] (unit)--(python); \draw[flow] (python)--(parity);
-  \draw[flow] (parity)--(external); \draw[flow] (external)--(link);
-\end{tikzpicture}

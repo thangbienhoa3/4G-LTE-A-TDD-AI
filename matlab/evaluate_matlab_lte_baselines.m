@@ -14,7 +14,7 @@ function results = evaluate_matlab_lte_baselines(h5Pattern, outputFile, opts)
 %
 % Quick reconstruction check:
 %   evaluate_matlab_lte_baselines("data/siso_h5/test_part*.h5", ...
-%       "artifacts/results/matlab/matlab_lte_smoke.mat", MaxSamples=10)
+%       "artifacts/results/matlab/matlab_lte_subset.mat", MaxSamples=10)
 
     arguments
         h5Pattern (1,1) string

@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=6cm,xlabel={Độ trễ trung vị với một mẫu (ms)},ylabel={NMSE (dB)},xmin=0,xmax=2.5,ymin=-20,ymax=-16,grid=major]
+\addplot[only marks,mark=*,blue,mark size=3pt] coordinates {(1.8396,-19.2780)};
+\addlegendentry{Teacher}
+\addplot[only marks,mark=square*,red,mark size=3pt] coordinates {(0.83685,-17.6337)};
+\addlegendentry{Student}
+\end{axis}
+\end{tikzpicture}
