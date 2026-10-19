@@ -1,4 +1,4 @@
-"""Train a bounded v3 smoke experiment and compare the actual legacy ONNX.
+"""Train V3 with optional associated SRS and optional frozen-teacher distillation.
 
 Run from the repository root. Test data is used only after checkpoint selection
 on validation. Synthetic results are feasibility evidence, not LTE conformance.
@@ -56,7 +56,7 @@ def export_history(model: HistoryChannelEstimator, args: tuple, path: Path) -> N
     torch.onnx.export(
         model, args, str(path), input_names=["dmrs", "srs", "doppler"], output_names=["channel"],
         dynamic_axes={"dmrs": {0: "batch", 1: "rx", 4: "subcarriers"},
-                      "srs": {0: "batch", 1: "rx", 2: "history", 4: "subcarriers"},
+                      "srs": {0: "batch", 1: "rx", 3: "subcarriers"},
                       "doppler": {0: "batch"}, "channel": {0: "batch", 1: "rx", 3: "subcarriers"}},
         opset_version=17, dynamo=False,
     )
@@ -88,25 +88,80 @@ def nmse(prediction: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
 
 @torch.inference_mode()
 def validation_score(model: HistoryChannelEstimator, data: ExperimentData, batch_size: int) -> float:
-    """Compute validation NMSE without modifying BatchNorm statistics."""
+    """Select by equal-weight present/missing-SRS truth NMSE; keep BN in eval."""
     model.eval()
     device = next(model.parameters()).device
     errors = []
     for start in range(0, len(data.target), batch_size):
         args = tuple(v[start:start + batch_size].to(device) for v in data.inputs.model_args())
-        errors.append(nmse(model(*args), data.target[start:start + batch_size].to(device)))
+        target = data.target[start:start + batch_size].to(device)
+        present = nmse(model(*args), target)
+        missing = nmse(model(args[0], torch.zeros_like(args[1]), args[2]), target)
+        errors.append((present + missing) / 2)
     return float(torch.cat(errors).mean())
 
 
+def regression_distillation_loss(prediction: torch.Tensor, target: torch.Tensor,
+                                 teacher_prediction: torch.Tensor, weight: float) -> tuple:
+    """Truth NMSE plus KD, both normalized by the same per-sample truth energy.
+
+    Teacher is detached even if accidentally supplied with gradients. Channel
+    estimates must already be in identical input-only normalized units.
+    """
+    if prediction.shape != target.shape or teacher_prediction.shape != target.shape or weight < 0:
+        raise ValueError("KD requires equal channel shapes and nonnegative weight.")
+    truth = nmse(prediction, target).mean()
+    axes = tuple(range(1, target.ndim))
+    energy = target.square().sum(axes).clamp_min(1e-8)
+    kd = ((prediction - teacher_prediction.detach()).square().sum(axes) / energy).mean()
+    return truth + weight * kd, truth.detach(), kd.detach()
+
+
+@torch.inference_mode()
+def cache_teacher_predictions(teacher: torch.nn.Module, data: ExperimentData,
+                              batch_size: int) -> tuple[torch.Tensor, torch.Tensor]:
+    """Cache FP32 teacher predictions for available/missing SRS on TRAIN only.
+
+    The frozen v2 teacher retains its old age contract. Missing SRS zeros both
+    complex SRS planes and its normalized-age plane. V3 has no age input.
+    """
+    if data.inputs.dmrs.shape[1] != 1:
+        raise ValueError("The SISO teacher supports Rx=1 for distillation.")
+    teacher.eval().requires_grad_(False)
+    device = next(teacher.parameters()).device
+    with_srs, without_srs = [], []
+    for start in range(0, len(data.target), batch_size):
+        stop = start + batch_size
+        x = data.legacy[start:stop].clone().to(device)
+        available = data.inputs.srs[start:stop, :, 2].sum((1, 2)) > 0
+        x[~available.to(device), 2:4] = 0
+        x[~available.to(device), 6] = 0
+        scale = data.inputs.scale[start:stop, :, None].to(device) if data.provenance["kind"] in (
+            "historical_test_only", "audited_waveform_v2") else 1.
+        with_srs.append((teacher(x)[:, None] / scale).cpu())
+        x[:, 2:4] = 0
+        x[:, 6] = 0
+        without_srs.append((teacher(x)[:, None] / scale).cpu())
+    return torch.cat(with_srs), torch.cat(without_srs)
+
+
 def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: ExperimentData,
-          args: argparse.Namespace) -> tuple[dict, dict]:
-    """Warm the new input interface, then fine-tune with early stopping/time cap."""
+          args: argparse.Namespace, teacher: torch.nn.Module | None = None) -> tuple[dict, dict]:
+    """Warm the optional-SRS interface, then fine-tune with frozen-teacher KD."""
     if set(train_data.trajectory_ids) & set(val_data.trajectory_ids):
         raise ValueError("Training and validation trajectory seeds overlap.")
     device = next(model.parameters()).device
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=args.epochs, eta_min=args.learning_rate * .05)
+    kd_weight = getattr(args, "kd_weight", 0.)
+    teacher_timer = time.perf_counter()
+    if kd_weight and teacher is None:
+        raise ValueError("Positive KD weight requires a frozen teacher.")
+    cache = cache_teacher_predictions(teacher, train_data, args.batch_size) if kd_weight else None
+    cache_seconds = time.perf_counter() - teacher_timer
     generator = torch.Generator().manual_seed(args.seed)
     best = validation_score(model, val_data, args.batch_size)
     initial = best
@@ -120,14 +175,23 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
         model.train()
         if frozen:
             model.blocks.eval()  # Frozen parameters also require frozen BN statistics.
-        epoch_timer, losses = time.perf_counter(), []
+        epoch_timer, losses, truth_losses, kd_losses = time.perf_counter(), [], [], []
         for ids in torch.randperm(len(train_data.target), generator=generator).split(args.batch_size):
             dmrs, srs, fd = (v[ids].clone().to(device) for v in train_data.inputs.model_args())
-            # Whole-history dropout teaches a real missing-SRS fallback.
-            drop = torch.rand(len(ids), generator=generator) < .2
+            # Match the teacher's SRS availability to the student's dropout.
+            drop = torch.rand(len(ids), generator=generator) < getattr(args, "srs_dropout", .5)
             srs[drop.to(device)] = 0
             optimizer.zero_grad(set_to_none=True)
-            loss = nmse(model(dmrs, srs, fd), train_data.target[ids].to(device)).mean()
+            prediction = model(dmrs, srs, fd)
+            target = train_data.target[ids].to(device)
+            if cache is not None:
+                teacher_target = torch.where(drop[:, None, None, None, None], cache[1][ids], cache[0][ids]).to(device)
+                loss, truth_loss, kd_loss = regression_distillation_loss(prediction, target, teacher_target, kd_weight)
+                truth_losses.append(float(truth_loss))
+                kd_losses.append(float(kd_loss))
+            else:
+                loss = nmse(prediction, target).mean()
+                truth_losses.append(float(loss.detach()))
             if not torch.isfinite(loss):
                 raise ValueError("Non-finite training loss.")
             loss.backward()
@@ -136,10 +200,13 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
             losses.append(float(loss.detach()))
         score = validation_score(model, val_data, args.batch_size)
         row = {"epoch": epoch + 1, "frozen_blocks": frozen,
-               "train_nmse": float(np.mean(losses)), "val_nmse": score,
+               "train_loss": float(np.mean(losses)), "train_nmse": float(np.mean(truth_losses)),
+               "train_kd": float(np.mean(kd_losses)) if kd_losses else 0.,
+               "val_nmse": score, "learning_rate": optimizer.param_groups[0]["lr"],
                "seconds": time.perf_counter() - epoch_timer}
         rows.append(row)
         print(json.dumps(row), flush=True)
+        scheduler.step()
         if score < best:
             best, best_epoch, stale = score, epoch, 0
             best_state, best_optimizer = copy.deepcopy(model.state_dict()), copy.deepcopy(optimizer.state_dict())
@@ -153,6 +220,10 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
             "epochs_completed": len(rows), "training_seconds": time.perf_counter() - timer,
             "history": rows, "optimizer_steps": len(rows) * ((len(train_data.target) + args.batch_size - 1) // args.batch_size),
             "device": str(device),
+            "kd_weight": kd_weight, "teacher_cache_seconds": cache_seconds,
+            "teacher_cache_bytes": sum(v.numel() * v.element_size() for v in cache) if cache else 0,
+            "validation_selection": "mean of truth NMSE with associated SRS and without SRS; no teacher targets",
+            "srs_dropout": getattr(args, "srs_dropout", .5),
             "peak_cuda_allocated_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
             "budget_note": "time cap checked at epoch boundaries; FP32 training; CPU ONNX evaluation"}, best_optimizer
 
@@ -186,10 +257,12 @@ def validate_seed_splits(train_ids: list[int], val_ids: list[int], test_ids: lis
 @torch.inference_mode()
 def compare(data: ExperimentData, initial: HistoryChannelEstimator, trained: HistoryChannelEstimator,
             legacy_session: ort.InferenceSession, new_session: ort.InferenceSession,
-            batch_size: int, output: Path) -> dict:
+            batch_size: int, output: Path, teacher_session: ort.InferenceSession | None = None) -> dict:
     """Score identical trajectories and save per-sample errors plus group results."""
     results = {key: [] for key in ("linear_ls", "best_student_onnx", "best_student_no_srs",
-                                  "v3_initial", "v3_trained", "v3_no_srs", "v3_latest_only")}
+                                  "v3_initial", "v3_trained", "v3_no_srs", "v3_mixed_srs")}
+    if teacher_session is not None:
+        results.update({"best_onnx": [], "best_onnx_no_srs": []})
     max_drift = 0.0
     initial.eval()
     trained.eval()
@@ -202,6 +275,7 @@ def compare(data: ExperimentData, initial: HistoryChannelEstimator, trained: His
             legacy_session.get_inputs()[0].name: legacy_input})[0])[:, None]
         no_srs_legacy = legacy_input.copy()
         no_srs_legacy[:, 2:4] = 0
+        no_srs_legacy[:, 6] = 0
         legacy_no_srs_output = torch.from_numpy(legacy_session.run(None, {
             legacy_session.get_inputs()[0].name: no_srs_legacy})[0])[:, None]
         if data.provenance["kind"] in ("historical_test_only", "audited_waveform_v2"):
@@ -212,18 +286,24 @@ def compare(data: ExperimentData, initial: HistoryChannelEstimator, trained: His
         max_drift = max(max_drift, float((prediction - exported).abs().max()))
         pilots = args[0][:, :, :2].transpose(-1, -2)
         baseline = pilots[..., :1] * (1 - trained.alpha) + pilots[..., 1:] * trained.alpha
-        latest = args[1].clone()
-        # Keep the minimum-age nonempty event per sample/Rx, independent of order.
-        available = latest[:, :, :, 2].sum(-1) > 0
-        ages = latest[:, :, :, 3].amax(-1).masked_fill(~available, float("inf"))
-        chosen = ages.argmin(-1)
-        keep = torch.arange(latest.shape[2])[None, None] == chosen[:, :, None]
-        latest *= keep[:, :, :, None, None]
+        missing_prediction = trained(args[0], torch.zeros_like(args[1]), args[2])
+        drop = torch.arange(start, min(stop, len(data.target))) % 2 == 0
+        mixed_srs = args[1].clone()
+        mixed_srs[drop] = 0
+        mixed_prediction = run_history(new_session, (args[0], mixed_srs, args[2]))
+        expected_mixed = torch.where(drop[:, None, None, None, None], missing_prediction, exported)
+        if not torch.allclose(mixed_prediction, expected_mixed, atol=1e-5, rtol=1e-5):
+            raise ValueError("Mixed SRS availability changed another sample's prediction.")
         predictions = {"linear_ls": baseline, "best_student_onnx": legacy_output,
                        "best_student_no_srs": legacy_no_srs_output,
                        "v3_initial": initial(*args), "v3_trained": exported,
-                       "v3_no_srs": trained(args[0], torch.zeros_like(args[1]), args[2]),
-                       "v3_latest_only": trained(args[0], latest, args[2])}
+                       "v3_no_srs": missing_prediction, "v3_mixed_srs": mixed_prediction}
+        if teacher_session is not None:
+            for key, x in (("best_onnx", legacy_input), ("best_onnx_no_srs", no_srs_legacy)):
+                value = torch.from_numpy(teacher_session.run(None, {teacher_session.get_inputs()[0].name: x})[0])[:, None]
+                if data.provenance["kind"] in ("historical_test_only", "audited_waveform_v2"):
+                    value = value / data.inputs.scale[start:stop, :, None]
+                predictions[key] = value
         for key, value in predictions.items():
             results[key].append(nmse(value, target))
     errors = {key: torch.cat(value) for key, value in results.items()}
@@ -235,12 +315,19 @@ def compare(data: ExperimentData, initial: HistoryChannelEstimator, trained: His
                         trajectory_id=np.asarray(data.trajectory_ids), group=np.asarray(data.groups))
     if max_drift > 1e-5:
         raise ValueError(f"ONNX parity failed: max absolute drift {max_drift}.")
-    return {"provenance": data.provenance, "metrics": summary, "by_group": groups,
+    result = {"provenance": data.provenance, "metrics": summary, "by_group": groups,
             "paired_delta_nmse_v3_minus_legacy": float(delta.mean()),
             "paired_trajectory_bootstrap_95_ci": paired_interval(delta, data.trajectory_ids) if len(set(data.trajectory_ids)) > 1 else None,
             "independent_trajectory_count": len(set(data.trajectory_ids)),
             "onnx_max_abs_drift": max_drift, "onnx_parity_tolerance": 1e-5,
             "per_sample_errors": str(output)}
+    if teacher_session is not None:
+        result["versus_teacher"] = {}
+        for name, reference in (("v3_trained", "best_onnx"), ("v3_no_srs", "best_onnx_no_srs")):
+            delta_teacher = errors[name] - errors[reference]
+            result["versus_teacher"][name] = {"mean_delta_nmse": float(delta_teacher.mean()),
+                "paired_seed_bootstrap_ci95": paired_interval(delta_teacher, data.trajectory_ids)}
+    return result
 
 
 def timing(session: ort.InferenceSession, feeds: dict, runs: int = 60) -> dict:
@@ -269,6 +356,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--h5-val", type=Path, nargs="+")
     parser.add_argument("--h5-test", type=Path, nargs="+")
     parser.add_argument("--history-checkpoint", type=Path, help="Continue v3 weights with a fresh optimizer.")
+    parser.add_argument("--teacher-checkpoint", type=Path)
+    parser.add_argument("--teacher-onnx", type=Path, default=Path("artifacts/models/openvino_comparison/best.onnx"))
+    parser.add_argument("--kd-weight", type=float, default=0.)
+    parser.add_argument("--srs-dropout", type=float, default=.5)
+    parser.add_argument("--overwrite", action="store_true", help="Explicitly replace existing V3 result files in place.")
     parser.add_argument("--benchmark-root", type=Path, help="Evaluate first shard of every scenario, test-only.")
     parser.add_argument("--benchmark-samples", type=int, default=64)
     for name, default in (("train-samples", 1024), ("val-samples", 256), ("test-samples", 512),
@@ -280,7 +372,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-train-seconds", type=float, default=180)
     args = parser.parse_args()
     for key, value in vars(args).items():
-        if isinstance(value, (int, float)) and (not np.isfinite(value) or value < (0 if key == "freeze_epochs" else 1e-12)):
+        if not isinstance(value, bool) and isinstance(value, (int, float)) and (not np.isfinite(value) or value < (0 if key in ("freeze_epochs", "kd_weight", "srs_dropout") else 1e-12)):
             parser.error(f"{key} must be finite and positive (freeze_epochs may be zero).")
     if max(args.train_samples, args.val_samples, args.test_samples) > 100000:
         parser.error("Each synthetic split must fit its 100000-seed namespace.")
@@ -289,7 +381,11 @@ def parse_args() -> argparse.Namespace:
     if any((args.h5_train, args.h5_val, args.h5_test)):
         if not all((args.h5_train, args.h5_val, args.h5_test)) or args.raw_train:
             parser.error("Supply all three --h5-train/--h5-val/--h5-test lists, without raw archives.")
-    if (args.output_dir / "report.json").exists():
+    if args.kd_weight > 0 and args.teacher_checkpoint is None:
+        parser.error("--kd-weight > 0 requires --teacher-checkpoint.")
+    if args.srs_dropout > 1:
+        parser.error("--srs-dropout must lie in [0,1].")
+    if (args.output_dir / "report.json").exists() and not args.overwrite:
         parser.error("Output report exists; choose a new --output-dir to preserve evidence.")
     return args
 
@@ -297,6 +393,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Execute a reproducible bounded experiment and persist its measured evidence."""
     args = parse_args()
+    previous = json.loads((args.output_dir / "report.json").read_text()) if (args.output_dir / "report.json").exists() else None
     wall = time.perf_counter()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     if args.device == "cuda" and not torch.cuda.is_available():
@@ -329,8 +426,14 @@ def main() -> None:
     else:
         test_ids = list(range(3000000, 3000000 + args.test_samples))
     validate_seed_splits(train_data.trajectory_ids, val_data.trajectory_ids, test_ids)
+    teacher = None
+    if args.teacher_checkpoint:
+        teacher, teacher_spec = build_model_from_checkpoint(torch.load(args.teacher_checkpoint, map_location="cpu", weights_only=True))
+        if teacher_spec.contract != "lte_h5_v2":
+            raise ValueError("Distillation requires the audited lte_h5_v2 teacher contract.")
+        teacher.to(args.device).eval().requires_grad_(False)
     model.to(args.device)
-    training, optimizer_state = train(model, train_data, val_data, args)
+    training, optimizer_state = train(model, train_data, val_data, args, teacher)
     model.cpu()
     model_path = args.output_dir / "history_student.onnx"
     export_history(model, tuple(v[:1] for v in val_data.inputs.model_args()), model_path)
@@ -339,12 +442,23 @@ def main() -> None:
         "model_variant": "srs_history_v3", "input_contract": CONTRACT["name"]},
         "contract": CONTRACT, "contract_fingerprint": CONTRACT_FINGERPRINT,
         "source_checkpoint_sha256": sha256(args.checkpoint), "optimizer": optimizer_state,
+        "teacher_checkpoint_sha256": sha256(args.teacher_checkpoint) if args.teacher_checkpoint else None,
+        "kd_weight": args.kd_weight,
         "seed": args.seed, "torch_rng_after_training": torch.get_rng_state(),
         "best_epoch_zero_based": training["best_epoch_zero_based"],
         "train_provenance": train_data.provenance, "val_provenance": val_data.provenance,
         "resume_supported": False,
     })
     legacy_session, new_session = cpu_session(args.legacy_onnx), cpu_session(model_path)
+    teacher_session = cpu_session(args.teacher_onnx) if args.teacher_checkpoint else None
+    if teacher is not None:
+        teacher.cpu().eval()
+        example = train_data.legacy[:4]
+        with torch.inference_mode():
+            drift = float((teacher(example) - torch.from_numpy(teacher_session.run(None, {
+                teacher_session.get_inputs()[0].name: example.numpy()})[0])).abs().max())
+        if drift > 1e-5:
+            raise ValueError(f"Teacher checkpoint/ONNX mismatch: {drift}")
     # Test trajectories are created only after training and model selection finish.
     test_data = (load_waveform_split(args.h5_test, "test") if args.h5_test else
                  load_raw_archive(args.raw_test, "test") if args.raw_test else synthetic_split(args.test_samples, args.width, 3000000))
@@ -365,7 +479,19 @@ def main() -> None:
               "parameters": {"legacy": sum(p.numel() for p in student.parameters()),
                              "v3": sum(p.numel() for p in model.parameters())},
               "primary_test": compare(test_data, initial, model, legacy_session, new_session,
-                                      args.batch_size, args.output_dir / "primary_errors.npz")}
+                                      args.batch_size, args.output_dir / "primary_errors.npz", teacher_session)}
+    if args.teacher_checkpoint:
+        report["teacher"] = {"checkpoint_sha256": sha256(args.teacher_checkpoint),
+            "onnx_sha256": sha256(args.teacher_onnx), "checkpoint_onnx_max_abs_drift": drift,
+            "parameters": sum(p.numel() for p in teacher.parameters()),
+            "student_age": "absent", "teacher_age": "original v2 plane; zero when SRS missing",
+            "loss": "truth NMSE + kd_weight * squared student-teacher error / truth energy"}
+    if previous:
+        report["previous_runs"] = previous.get("previous_runs", []) + [{
+            "contract": previous.get("contract_fingerprint"),
+            "training": {k: previous.get("training", {}).get(k) for k in ("kd_weight", "epochs_completed", "best_val_nmse", "training_seconds")},
+            "primary_metrics": previous.get("primary_test", {}).get("metrics"),
+            "new_onnx_sha256": previous.get("new_onnx_sha256")}]
     report["train_provenance"], report["val_provenance"] = train_data.provenance, val_data.provenance
     if args.legacy_test.exists():
         historical = load_legacy_holdout(args.legacy_test, args.legacy_samples)
@@ -392,7 +518,7 @@ def main() -> None:
         example = synthetic_split(1, min(width, 600), 4000000 + width)
         dmrs, srs, fd = example.inputs.model_args()
         if width == 1200:
-            dmrs, srs = dmrs.repeat(1, 1, 1, 1, 2), srs.repeat(1, 1, 1, 1, 2)
+            dmrs, srs = dmrs.repeat(1, 1, 1, 1, 2), srs.repeat(1, 1, 1, 2)
         feeds = {"dmrs": dmrs.numpy(), "srs": srs.numpy(), "doppler": fd.numpy()}
         old = example.legacy if width != 1200 else example.legacy.repeat(1, 1, 2, 1)
         with torch.inference_mode():
@@ -414,7 +540,8 @@ def main() -> None:
         report["limitations"][1] = "Raw archive lineage is supplied by caller; independent waveform validation still required"
         report["raw_archive_sha256"] = {name: sha256(getattr(args, name)) for name in ("raw_train", "raw_val", "raw_test")}
     if args.h5_train:
-        report["limitations"] = ["Recovered history is spaced 20 ms; dense periodic/hopping SRS remains unvalidated",
+        report["limitations"] = ["Single associated SRS only; no SRS age, temporal joins or history",
+                                 "Missing-SRS evaluation is simulated by masking; separate real missing-SRS data not supplied",
                                  "Noise variance and Doppler are simulation metadata, not receiver estimates",
                                  "One allocation width, one training seed; no BLER evaluation or promotion decision",
                                  "Pretrained model data lineage unverified; declared new splits are seed-disjoint",

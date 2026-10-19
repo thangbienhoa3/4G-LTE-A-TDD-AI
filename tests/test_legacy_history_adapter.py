@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from data.legacy_history_adapter import (ABSOLUTE_COMB, AUDITED_SOURCE,
-    END_TO_SRS_FFT_CENTRE_MS, FIXED_SRS, adapt_batch, inspect_shard, load_waveform_split)
+    FIXED_SRS, adapt_batch, inspect_shard, load_waveform_split)
 from estimation.channel_contract import FEATURE_NAMES
 
 
@@ -62,16 +62,16 @@ class LegacyHistoryAdapterTests(unittest.TestCase):
         self.assertEqual((ABSOLUTE_COMB[0], ABSOLUTE_COMB[-1], len(ABSOLUTE_COMB)), (24, 1174, 576))
         data = load_waveform_split([self.path], 'train')
         s = data.inputs.srs
-        np.testing.assert_array_equal(s[:, 0, 0, 0, ::2], self.x[:, 2, ::2, 0])
-        self.assertEqual(float(s[:, :, 1:].abs().sum()), 0)
-        self.assertEqual(float(s[:, 0, 0, 2].sum()), 300)
-        self.assertEqual(float(s[:, 0, 0, :, 1::2].abs().sum()), 0)
+        np.testing.assert_array_equal(s[:, 0, 0, ::2], self.x[:, 2, ::2, 0])
+        self.assertEqual(float(s[:, 0, 2].sum()), 300)
+        self.assertEqual(float(s[:, 0, :, 1::2].abs().sum()), 0)
 
-    def test_noise_power_and_fft_timestamp_units(self):
+    def test_noise_power_units_and_no_age_feature(self):
         v = adapt_batch(self.x, self.metadata, self.comb)
         np.testing.assert_allclose(v.dmrs[:, :, 2], .1)
         np.testing.assert_allclose(v.dmrs[:, :, 3], .9)
-        np.testing.assert_allclose(v.srs[:, 0, 0, 3, ::2], 1 + END_TO_SRS_FFT_CENTRE_MS)
+        self.assertEqual(v.srs.shape, (2, 1, 5, 300))
+        np.testing.assert_allclose(v.srs[:, 0, 3, ::2], .1)
         np.testing.assert_allclose(v.doppler, 30)
 
     def test_original_legacy_baseline_is_preserved(self):
@@ -87,26 +87,22 @@ class LegacyHistoryAdapterTests(unittest.TestCase):
         for a, b in zip(before.inputs.model_args(), after.inputs.model_args()):
             torch.testing.assert_close(a, b, atol=0, rtol=0)
 
-    def test_causal_history_rms_conversion_and_shuffled_storage(self):
+    def test_no_temporal_join_and_age_does_not_enter_student(self):
+        before = load_waveform_split([self.path], 'train')
         with h5py.File(self.path, 'r+') as f:
             f['metadata/seed_id'][:] = [22001, 22001]
-            f['metadata/profile_id'][:] = [1, 1]
-            f['metadata/sample_in_seed'][:] = [1, 0]
-            f['metadata/current_subframe'][:] = [33, 13]
-            f['metadata/srs_subframe'][:] = [32, 12]
-            f['metadata/rms_scale'][:] = [2, 1]
-            f['metadata/noise_variance_scaled'][:] = [.025, .1]
-        data = load_waveform_split([self.path], 'train')
-        s = data.inputs.srs
-        np.testing.assert_allclose(s[0, 0, 1, 0, ::2], self.x[1, 2, ::2, 0] / 2)
-        np.testing.assert_allclose(s[0, 0, 1, 4, ::2], .025)
-        np.testing.assert_allclose(s[0, 0, 1, 3, ::2], 21 + END_TO_SRS_FFT_CENTRE_MS)
-        self.assertEqual(float(s[1, :, 1:].abs().sum()), 0)
-        self.assertEqual(float(s[0, :, 2:].abs().sum()), 0)
-        with h5py.File(self.path, 'r+') as f:
+            f['metadata/sample_in_seed'][:] = [0, 1]
+            f['metadata/current_subframe'][:] = [13, 33]
+            f['metadata/srs_subframe'][:] = [12, 32]
             f['X_input'][0, 2:4] *= 7
-        changed_future = load_waveform_split([self.path], 'train')
-        torch.testing.assert_close(s[1], changed_future.inputs.srs[1], atol=0, rtol=0)
+        changed = load_waveform_split([self.path], 'train')
+        torch.testing.assert_close(before.inputs.srs[1], changed.inputs.srs[1], atol=0, rtol=0)
+        m = dict(self.metadata, srs_age_ms=np.full(2, 5.))
+        x = self.x.copy(); x[:, 6] = 4 / 9
+        age_changed = adapt_batch(x, m, self.comb)
+        original = adapt_batch(self.x, self.metadata, self.comb)
+        for a, b in zip(original.model_args(), age_changed.model_args()):
+            torch.testing.assert_close(a, b, atol=0, rtol=0)
 
     def test_invented_interpolation_or_duplicate_rows_are_rejected(self):
         x = self.x.copy()

@@ -2,7 +2,9 @@
 
 ## Masked history must be invariant to added padding
 
-Validated on 18/10/2026 in the DMRS/SRS v3 experiment.
+Validated on 18/10/2026 in the former DMRS/SRS history experiment.
+The current 19/10 optional-SRS V3 has no history axis; this lesson applies
+when a future implementation aggregates padded observations.
 
 - Symptom: packing the same SRS observation as J=1 versus J=4 with three
   zero-mask slots changed the coverage feature from 1 to 0.25. Dynamic-J
@@ -16,7 +18,7 @@ Validated on 18/10/2026 in the DMRS/SRS v3 experiment.
   of measurement statistics. If length is intentionally a model feature,
   declare that semantic separately in the contract.
 - Detection/regression: `HistoryModelTests.test_adding_empty_history_slots_does_not_change_observation`
-  in `tests/test_srs_history.py` failed before the fix with maximum coverage
+  in `tests/test_srs_history.py` at historical commit `19d02af` failed before the fix with maximum coverage
   error 0.75, then passed after it. Also retain masked-value and permutation
   invariance tests plus dynamic batch/Rx/J/K ONNX parity.
 

@@ -84,8 +84,9 @@ def main() -> None:
     parser.add_argument("--teacher-onnx", type=Path, default=Path("artifacts/models/openvino_comparison/best.onnx"))
     parser.add_argument("--teacher-checkpoint", type=Path, default=Path("artifacts/models/best.pt"))
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/results/dmrs_srs_v3/teacher_comparison_20261018"))
+    parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
-    if (args.output_dir / "report.json").exists():
+    if (args.output_dir / "report.json").exists() and not args.overwrite:
         parser.error("Output already exists; use a new directory to preserve evidence.")
     torch.set_num_threads(2)
     torch.manual_seed(20261018)
@@ -101,7 +102,7 @@ def main() -> None:
     paths = {"best_onnx": args.teacher_onnx, "best_student_onnx": Path("artifacts/models/best_student.onnx"),
              "v3_trained": args.v3_dir / "history_student.onnx"}
     sessions = {name: cpu_session(path) for name, path in paths.items()}
-    results = {name: [] for name in [*sessions, "v3_latest_only"]}
+    results = {name: [] for name in [*sessions, "v3_no_srs", "best_onnx_no_srs"]}
     drift = {name: 0. for name in sessions}
     with torch.inference_mode():
         for start in range(0, len(data.target), 64):
@@ -120,14 +121,20 @@ def main() -> None:
                 drift["v3_trained"] = float((models["v3_trained"](*inputs) - out).abs().max())
             results["v3_trained"].append(nmse(out, target))
             latest = inputs[1].clone()
-            latest[:, :, 1:] = 0  # Audited loader orders events newest first.
-            results["v3_latest_only"].append(nmse(run_history(sessions["v3_trained"], (inputs[0], latest, inputs[2])), target))
+            latest.zero_()  # Missing associated SRS must leave DMRS unchanged.
+            results["v3_no_srs"].append(nmse(run_history(sessions["v3_trained"], (inputs[0], latest, inputs[2])), target))
+            no_srs_legacy = legacy.clone()
+            no_srs_legacy[:, 2:4] = 0
+            no_srs_legacy[:, 6] = 0
+            teacher_missing = torch.from_numpy(sessions["best_onnx"].run(None, {"input": no_srs_legacy.numpy()})[0])[:, None]
+            teacher_missing /= data.inputs.scale[start:stop, :, None]
+            results["best_onnx_no_srs"].append(nmse(teacher_missing, target))
     if max(drift.values()) > 1e-5:
         raise ValueError(f"ONNX/checkpoint parity failed: {drift}")
     errors = {name: torch.cat(values) for name, values in results.items()}
     # Reproducing prior held-out scores detects scale/history/ordering mistakes.
     saved = np.load(args.v3_dir / "primary_errors.npz", allow_pickle=False)
-    for name in ("best_student_onnx", "v3_trained", "v3_latest_only"):
+    for name in ("best_student_onnx", "v3_trained", "v3_no_srs"):
         np.testing.assert_allclose(errors[name].numpy(), saved[name], rtol=1e-5, atol=1e-6)
     example = tuple(v[:1].contiguous() for v in data.inputs.model_args())
     feeds = {"best_onnx": {"input": data.legacy[:1].contiguous().numpy()},
@@ -144,10 +151,12 @@ def main() -> None:
             mask = torch.from_numpy(metadata[field] == value)
             groups[f"{field}={float(value):g}"] = {name: summarize(v[mask]) for name, v in errors.items()}
     comparisons = {}
-    for name in ("v3_trained", "v3_latest_only", "best_student_onnx"):
-        delta = errors[name] - errors["best_onnx"]
+    for name in ("v3_trained", "v3_no_srs", "best_student_onnx"):
+        reference = "best_onnx_no_srs" if name == "v3_no_srs" else "best_onnx"
+        delta = errors[name] - errors[reference]
         comparisons[name] = {"delta_mean_nmse_vs_teacher": float(delta.mean()),
-                             "delta_nmse_db_vs_teacher": summarize(errors[name])["nmse_db_of_mean"] - summarize(errors["best_onnx"])["nmse_db_of_mean"],
+                             "teacher_reference": reference,
+                             "delta_nmse_db_vs_teacher": summarize(errors[name])["nmse_db_of_mean"] - summarize(errors[reference])["nmse_db_of_mean"],
                              "paired_seed_bootstrap_ci95": paired_interval(delta, data.trajectory_ids)}
     args.output_dir.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(args.output_dir / "errors.npz", **{name: v.numpy() for name, v in errors.items()}, trajectory_id=data.trajectory_ids)
@@ -163,7 +172,7 @@ def main() -> None:
               "by_group": groups, "versus_teacher": comparisons, "complexity": complexity,
               "latency": latency, "onnx_checkpoint_max_abs_drift_first_batch": drift,
               "limitations": ["Frozen existing teacher versus waveform-fine-tuned V3; not matched training budgets",
-                              "V3 history has more past observations; latest-only ablation included",
+                              "V3 has one associated SRS or none; no age/history; missing-SRS ablation included",
                               "Single 25-PRB waveform holdout; oracle noise/Doppler; no BLER or other-bandwidth claim",
                               "CPU latency excludes packing, HDF5, validation and device transfers; MACs omit non-Conv/Linear work",
                               "Pretrained data lineage unverified; no new training or test-based model selection"]}

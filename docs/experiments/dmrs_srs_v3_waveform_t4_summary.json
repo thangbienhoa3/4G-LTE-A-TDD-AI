@@ -1,43 +1,74 @@
 {
   "status": "COMPLETED",
+  "revision": "no_age_single_associated_srs",
   "gpu": "Tesla T4",
+  "parameters": {
+    "legacy": 5180,
+    "v3": 5324
+  },
   "train_samples": 5600,
   "val_samples": 1200,
   "test_samples": 1200,
   "independent_test_seeds": 150,
-  "epochs": 40,
-  "best_epoch": 38,
-  "training_seconds": 45.31403431799936,
-  "wall_seconds": 58.86878944,
-  "peak_cuda_MiB": 125.57861328125,
+  "epochs": 80,
+  "best_epoch": 75,
+  "training_seconds": 104.680468453,
+  "wall_seconds": 119.74483035700018,
+  "peak_cuda_MiB": 133.408203125,
+  "kd_weight": 0.1,
+  "kd_selection": {
+    "criterion": "minimum balanced truth validation NMSE among positive-KD candidates only",
+    "candidate_val_nmse": {
+      "0.3": 0.04415378347039223,
+      "0.1": 0.0439569428563118
+    },
+    "selected_kd_weight": 0.1,
+    "no_test_selection": true
+  },
+  "total_candidate_training_seconds": 294.4817672429999,
+  "teacher_cache_seconds": 1.5270216139999775,
+  "teacher_cache_MiB": 358.88671875,
   "test_nmse_db": {
     "linear_ls": -1.9920729834978386,
     "best_student_onnx": -13.72600922357538,
     "best_student_no_srs": -12.972354236664902,
-    "v3_initial": -13.538584520084513,
-    "v3_trained": -13.939825453339994,
-    "v3_no_srs": -13.412264275549571,
-    "v3_latest_only": -13.95424447161866
+    "v3_initial": -11.631932500572407,
+    "v3_trained": -14.073082835912684,
+    "v3_no_srs": -13.579068101660246,
+    "v3_mixed_srs": -13.803592311179713,
+    "best_onnx": -15.275004186620327,
+    "best_onnx_no_srs": -13.989869510639574
   },
-  "paired_ci95": [
-    -0.0028625130951404573,
-    -0.0013113712618748347
+  "no_kd_control_nmse_db": {
+    "linear_ls": -1.9920729834978386,
+    "best_student_onnx": -13.72600922357538,
+    "best_student_no_srs": -12.972354236664902,
+    "v3_initial": -11.631932500572407,
+    "v3_trained": -14.066014754518063,
+    "v3_no_srs": -13.594292903161138,
+    "v3_mixed_srs": -13.80709068182952,
+    "best_onnx": -15.275004186620327,
+    "best_onnx_no_srs": -13.989869510639574
+  },
+  "no_kd_control_training": {
+    "kd_weight": 0.0,
+    "epochs_completed": 80,
+    "best_val_nmse": 0.04390043765306473,
+    "training_seconds": 86.6512234999999
+  },
+  "paired_ci95_vs_student": [
+    -0.0040327084859212246,
+    -0.00257128702600797
   ],
-  "onnx_drift": 1.1920928955078125e-06,
-  "new_onnx_sha256": "5161d98bdddeb2d382f0462ee8f41144a2fb4b5cd35dc7980dccb687958e3708",
-  "history": {
-    "events_per_row_histogram": {
-      "1": 700,
-      "2": 700,
-      "3": 700,
-      "4": 3500
-    },
-    "max_age_ms": 61.03544998168945
-  },
-  "tests": "30 passed including CUDA; 1 historical fixture skipped",
+  "onnx_drift": 1.0728836059570312e-06,
+  "new_onnx_sha256": "43b15ae7007e0cf0038fb4bc825e43ead45e74055fa996fb98dac8d36100b94d",
+  "contract_fingerprint": "4ab3e4a5311e9c587522affc1fb7a4d7bffaa2680bfcf4631f423d79023150d8",
+  "tests": "32 passed including CUDA; 1 historical fixture skipped",
+  "teacher_age": "retained only in teacher training input; absent from V3/ONNX",
   "local_replay": {
-    "samples": 8,
-    "pytorch_onnx_max_abs_drift": 8.344650268554688e-07,
-    "saved_nmse_max_abs_drift": 7.450580596923828e-09
+    "samples_each_mode": 8,
+    "pytorch_onnx_max_abs_drift": 7.152557373046875e-07,
+    "present_nmse_drift": 7.450580596923828e-09,
+    "missing_nmse_drift": 2.9802322387695312e-08
   }
 }

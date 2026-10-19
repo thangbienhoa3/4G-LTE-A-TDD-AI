@@ -13,7 +13,7 @@ import torch
 
 from data.srs_history_data import load_legacy_holdout, load_raw_archive, synthetic_split
 from estimation.channel_ops import build_model_from_checkpoint
-from estimation.experiment_srs_history import cpu_session, export_history, run_history, train, validate_seed_splits
+from estimation.experiment_srs_history import cpu_session, export_history, run_history, train, validate_seed_splits, cache_teacher_predictions, regression_distillation_loss
 from estimation.history_channel_model import HistoryChannelEstimator, load_history_checkpoint
 from estimation.srs_history import CONTRACT_FINGERPRINT, pack_observations, scatter_srs, validate_inputs
 
@@ -57,29 +57,29 @@ class HistoryContractTests(unittest.TestCase):
 
     def test_shared_amplitude_and_power_scaling(self):
         h = np.full((1, 1, 2, 12), 3 + 4j, np.complex64)
-        srs = np.full((1, 1, 1, 12), 6 + 8j, np.complex64)
-        packed = pack_observations(h, 1, srs, 1, 2, 2, np.array([[30]]))
+        srs = np.full((1, 1, 12), 6 + 8j, np.complex64)
+        packed = pack_observations(h, 1, srs, 1, 2, np.array([[30]]))
         self.assertAlmostEqual(float(packed.scale.item()), 5)
         self.assertAlmostEqual(float(packed.dmrs[0, 0, 2, 0, 0]), 1 / 25)
         self.assertAlmostEqual(float(packed.dmrs[0, 0, 3, 0, 0]), 24 / 25)
-        self.assertAlmostEqual(float(packed.srs[0, 0, 0, 4, 0]), 2 / 25)
-        self.assertAlmostEqual(float(packed.srs[0, 0, 0, 5, 0]), 98 / 25, places=5)
+        self.assertAlmostEqual(float(packed.srs[0, 0, 3, 0]), 2 / 25)
+        self.assertAlmostEqual(float(packed.srs[0, 0, 4, 0]), 98 / 25, places=5)
 
     def test_zero_channel_and_noise_have_finite_floor(self):
         packed = pack_observations(np.zeros((1, 1, 2, 12), np.complex64), 0,
-                                   np.zeros((1, 1, 4, 12), np.complex64), 0, 0, 0,
+                                   np.zeros((1, 1, 12), np.complex64), 0, 0,
                                    np.zeros((1, 1), np.float32))
         validate_inputs(*packed.model_args())
         self.assertGreater(float(packed.scale.item()), 0)
 
-    def test_reject_future_srs_negative_variance_nan_and_wrong_dtype(self):
-        for kind in ("future", "noise", "nan", "dtype", "mask", "shape"):
+    def test_reject_old_history_negative_variance_nan_and_wrong_dtype(self):
+        for kind in ("old_history", "noise", "nan", "dtype", "mask", "shape"):
             args = [v.clone() for v in self.data.inputs.model_args()]
-            if kind == "future": args[1][0, 0, 0, 3, 0] = -1
+            if kind == "old_history": args[1] = torch.zeros(4, 1, 4, 6, 72)
             if kind == "noise": args[0][0, 0, 2, 0, 0] = -1
             if kind == "nan": args[0][0, 0, 0, 0, 0] = float("nan")
             if kind == "dtype": args[0] = args[0].double()
-            if kind == "mask": args[1][0, 0, 0, 2, 0] = .5
+            if kind == "mask": args[1][0, 0, 2, 0] = .5
             if kind == "shape": args[2] = args[2].squeeze(-1)
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 validate_inputs(*args)
@@ -103,13 +103,13 @@ class HistoryContractTests(unittest.TestCase):
     def test_raw_archive_roundtrip_and_split_guard(self):
         dmrs, srs, fd = self.data.inputs.model_args()
         h_dmrs = (dmrs[:, :, 0] + 1j * dmrs[:, :, 1]).numpy()
-        h_srs = (srs[:, :, :, 0] + 1j * srs[:, :, :, 1]).numpy()
+        h_srs = (srs[:, :, 0] + 1j * srs[:, :, 1]).numpy()
         target = (self.data.target[:, :, 0] + 1j * self.data.target[:, :, 1]).numpy()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "raw.npz"
             np.savez(path, h_dmrs=h_dmrs, noise_dmrs=dmrs[:, :, 2].numpy(),
-                     h_srs=h_srs, srs_mask=srs[:, :, :, 2].numpy(), srs_age_ms=srs[:, :, :, 3].numpy(),
-                     noise_srs=srs[:, :, :, 4].numpy(), doppler_hz=fd.numpy(), target=target,
+                     h_srs=h_srs, srs_mask=srs[:, :, 2].numpy(),
+                     noise_srs=srs[:, :, 3].numpy(), doppler_hz=fd.numpy(), target=target,
                      trajectory_id=np.asarray(self.data.trajectory_ids), legacy_reference_noise=np.ones(4),
                      split="train", contract_fingerprint=CONTRACT_FINGERPRINT)
             restored = load_raw_archive(path, "train")
@@ -136,39 +136,74 @@ class HistoryModelTests(unittest.TestCase):
         expected = pilot[..., :1].numpy() * (1 - alpha) + pilot[..., 1:].numpy() * alpha
         np.testing.assert_allclose(prediction.detach().numpy(), expected, atol=3e-7)
 
-    def test_masked_values_do_not_affect_pooling(self):
-        srs = self.data.inputs.srs[:, 0].clone()
-        hidden = srs.clone()
-        missing = hidden[:, :, 2] == 0
-        for feature in (0, 1, 3, 4, 5):
-            hidden[:, :, feature][missing] = 10000
-        torch.testing.assert_close(HistoryChannelEstimator.pool_history(srs), HistoryChannelEstimator.pool_history(hidden))
-
-    def test_adding_empty_history_slots_does_not_change_observation(self):
-        srs = torch.zeros(1, 1, 6, 12)
-        srs[:, :, 0] = 2
-        srs[:, :, 2] = 1
-        srs[:, :, 3] = 1
-        padded = torch.cat((srs, torch.zeros(1, 3, 6, 12)), dim=1)
-        torch.testing.assert_close(HistoryChannelEstimator.pool_history(srs), HistoryChannelEstimator.pool_history(padded))
-
-    def test_history_permutation_does_not_change_output(self):
+    def test_masked_values_do_not_affect_prediction(self):
         model = HistoryChannelEstimator().eval()
-        # Nonzero head exercises the history path, unlike the fresh zero head.
         torch.nn.init.normal_(model.head.weight, std=.02)
         dmrs, srs, fd = self.data.inputs.model_args()
-        torch.testing.assert_close(model(dmrs, srs, fd), model(dmrs, srs[:, :, [3, 1, 0, 2]], fd), atol=1e-6, rtol=1e-6)
+        changed = srs.clone()
+        missing = changed[:, :, 2] == 0
+        for feature in (0, 1, 3, 4):
+            changed[:, :, feature][missing] = 10000
+        torch.testing.assert_close(model(dmrs, srs, fd), model(dmrs, changed, fd), atol=0, rtol=0)
 
-    def test_stale_or_noisy_observation_has_less_influence(self):
-        srs = torch.zeros(1, 2, 6, 1)
-        srs[:, :, 2] = 1
-        srs[:, 0, 0] = 1
-        srs[:, 1, 0] = 3
-        srs[:, 1, 3] = 100
-        self.assertLess(float(HistoryChannelEstimator.pool_history(srs)[0, 0, 0]), 1.001)
-        srs[:, 1, 3] = 0
-        srs[:, 1, 4] = 100
-        self.assertLess(float(HistoryChannelEstimator.pool_history(srs)[0, 0, 0]), 1.01)
+    def test_missing_srs_keeps_dmrs_and_is_not_zero_channel(self):
+        model = HistoryChannelEstimator().eval()
+        torch.nn.init.normal_(model.head.weight, std=.02)
+        dmrs, srs, fd = self.data.inputs.model_args()
+        before = dmrs.clone()
+        missing = torch.zeros_like(srs)
+        changed = missing.clone()
+        changed[:, :, [0, 1, 3, 4]] = 123
+        torch.testing.assert_close(model(dmrs, missing, fd), model(dmrs, changed, fd), atol=0, rtol=0)
+        torch.testing.assert_close(dmrs, before, atol=0, rtol=0)
+        measured_zero = missing.clone()
+        measured_zero[:, :, 2] = 1
+        self.assertFalse(torch.equal(model.srs_features(missing[:, 0]), model.srs_features(measured_zero[:, 0])))
+
+    def test_mixed_availability_batch_has_no_cross_sample_effect(self):
+        model = HistoryChannelEstimator().eval()
+        torch.nn.init.normal_(model.head.weight, std=.02)
+        dmrs, srs, fd = self.data.inputs.model_args()
+        srs = srs.clone(); srs[0] = 0
+        together = model(dmrs, srs, fd)
+        separate = torch.cat([model(dmrs[i:i+1], srs[i:i+1], fd[i:i+1]) for i in range(2)])
+        torch.testing.assert_close(together, separate, atol=1e-6, rtol=1e-6)
+
+    def test_kd_uses_truth_energy_and_never_backprops_teacher(self):
+        prediction = torch.full((2, 1, 2, 12, 14), 2., requires_grad=True)
+        truth = torch.ones_like(prediction)
+        teacher = torch.full_like(prediction, 1.5, requires_grad=True)
+        loss, truth_loss, kd = regression_distillation_loss(prediction, truth, teacher, .3)
+        self.assertAlmostEqual(float(truth_loss), 1.)
+        self.assertAlmostEqual(float(kd), .25)
+        self.assertAlmostEqual(float(loss.detach()), 1.075, places=6)
+        loss.backward()
+        self.assertIsNone(teacher.grad)
+        self.assertTrue(torch.isfinite(prediction.grad).all())
+
+    def test_teacher_cache_matches_missing_srs_and_freezes_teacher(self):
+        checkpoint = torch.load('artifacts/models/best.pt', map_location='cpu', weights_only=True)
+        teacher, _ = build_model_from_checkpoint(checkpoint)
+        present, missing = cache_teacher_predictions(teacher, self.data, 2)
+        self.assertFalse(any(p.requires_grad for p in teacher.parameters()))
+        self.assertFalse(teacher.training)
+        x = self.data.legacy.clone(); x[:, 2:4] = 0; x[:, 6] = 0
+        with torch.no_grad():
+            expected = teacher(x)[:, None]
+        torch.testing.assert_close(missing, expected)
+        self.assertEqual(present.shape, self.data.target.shape)
+
+    def test_kd_training_smoke_preserves_teacher(self):
+        teacher, _ = build_model_from_checkpoint(torch.load('artifacts/models/best.pt', map_location='cpu', weights_only=True))
+        before = copy.deepcopy(teacher.state_dict())
+        model = HistoryChannelEstimator()
+        args = SimpleNamespace(learning_rate=.001, seed=7, batch_size=2, epochs=1,
+            freeze_epochs=0, patience=2, max_train_seconds=60, kd_weight=.3, srs_dropout=.5)
+        result, _ = train(model, self.data, synthetic_split(2, 72, 9300000), args, teacher)
+        self.assertGreater(result['teacher_cache_bytes'], 0)
+        self.assertGreater(result['history'][0]['train_kd'], 0)
+        for name, tensor in teacher.state_dict().items():
+            torch.testing.assert_close(tensor, before[name], atol=0, rtol=0)
 
     def test_missing_srs_still_trains_dmrs_path(self):
         model = HistoryChannelEstimator().train()
@@ -215,7 +250,7 @@ class HistoryModelTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fingerprint mismatch"):
             load_history_checkpoint("artifacts/models/best_student.pt")
 
-    def test_onnx_dynamic_batch_rx_history_frequency_and_fingerprint(self):
+    def test_onnx_dynamic_batch_rx_frequency_and_fingerprint(self):
         model = HistoryChannelEstimator().eval()
         torch.nn.init.normal_(model.head.weight, std=.01)
         with tempfile.TemporaryDirectory() as directory:
@@ -224,7 +259,7 @@ class HistoryModelTests(unittest.TestCase):
             session = cpu_session(path)
             for width in (72, 144, 300, 600, 1200):
                 dmrs = torch.zeros(3, 2, 4, 2, width)
-                srs = torch.zeros(3, 2, 1, 6, width)
+                srs = torch.zeros(3, 2, 5, width)
                 fd = torch.ones(3, 1) * 30
                 torch.testing.assert_close(model(dmrs, srs, fd), run_history(session, (dmrs, srs, fd)), atol=1e-5, rtol=1e-5)
             with self.assertRaisesRegex(ValueError, "fingerprint mismatch"):

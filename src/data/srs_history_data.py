@@ -2,8 +2,8 @@
 
 The simulator evaluates an analytic multipath response with sum-of-sinusoids
 time evolution. It omits SC-FDMA, ICI/ISI, decoding and RRC schedule validation.
-Legacy HDF5 import explicitly disables SRS: interpolated SRS cannot establish
-the original measured-RE mask or a four-event history.
+Generic historical import disables SRS without audited comb metadata. The
+audited waveform adapter separately recovers one associated measured comb.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import numpy as np
 import torch
 from torch import Tensor
 
-from estimation.srs_history import CONTRACT_FINGERPRINT, HISTORY_LENGTH, HistoryInputs, normalize_target, pack_observations, scatter_srs
+from estimation.srs_history import CONTRACT_FINGERPRINT, HistoryInputs, normalize_target, pack_observations, scatter_srs
 
 
 PROFILES = {
@@ -42,12 +42,13 @@ def _complex_noise(rng: np.random.Generator, shape: tuple, power: float) -> np.n
     return ((rng.normal(size=shape) + 1j * rng.normal(size=shape)) * np.sqrt(power / 2)).astype(np.complex64)
 
 
-def legacy_view(inputs: HistoryInputs, nominal_noise: np.ndarray) -> Tensor:
-    """Adapt identical observations to v2, using latest nonempty SRS interpolation.
+def legacy_view(inputs: HistoryInputs, nominal_noise: np.ndarray,
+                legacy_age_ms: np.ndarray | None = None) -> Tensor:
+    """Build the frozen v2 teacher input; age is never a student feature.
 
-    SNR is reconstructed only for the frozen v2 baseline, whose input requires
-    unit-expected-channel-power reference SNR; v3 never receives this feature.
-    nominal_noise is the provided physical (pre-RMS) noise variance [B].
+    Physical pre-RMS nominal noise [B] supplies v2 reference SNR. Associated
+    SRS is interpolated only for the teacher's historical contract. Missing
+    SRS is represented by zero Re/Im and zero legacy normalized age.
     """
     dmrs, srs = inputs.dmrs.numpy(), inputs.srs.numpy()
     b, r, _, _, k = dmrs.shape
@@ -56,36 +57,33 @@ def legacy_view(inputs: HistoryInputs, nominal_noise: np.ndarray) -> Tensor:
     result = np.zeros((b, 7, k, 2), dtype=np.float32)
     result[:, :2] = dmrs[:, 0, :2].transpose(0, 1, 3, 2)
     for i in range(b):
-        nonempty = np.flatnonzero(srs[i, 0, :, 2].sum(-1) > 0)
-        age = 10.0
-        if len(nonempty):
-            j = min(nonempty, key=lambda n: srs[i, 0, n, 3].max())
-            observed = np.flatnonzero(srs[i, 0, j, 2])
-            age = float(srs[i, 0, j, 3, observed].mean())
+        observed = np.flatnonzero(srs[i, 0, 2])
+        if len(observed):
             for component in range(2):
-                values = np.interp(np.arange(k), observed, srs[i, 0, j, component, observed])
-                result[i, 2 + component] = values[:, None]
-        result[i, 6] = np.clip((age - 1) / 9, 0, 1)
+                result[i, 2 + component] = np.interp(np.arange(k), observed,
+                    srs[i, 0, component, observed])[:, None]
+            if legacy_age_ms is not None:
+                result[i, 6] = np.clip((legacy_age_ms[i] - 1) / 9, 0, 1)
     result[:, 4] = np.clip((-10 * np.log10(np.maximum(nominal_noise, 1e-12)) + 5) / 35, 0, 1)[:, None, None]
     result[:, 5] = inputs.doppler.numpy()[:, :, None] / 300
     return torch.from_numpy(result)
 
 
-def synthetic_split(count: int, width: int, seed_start: int, *, history: int = HISTORY_LENGTH) -> ExperimentData:
-    """Generate independent seeded trajectories with masked comb/hopping events.
+def synthetic_split(count: int, width: int, seed_start: int) -> ExperimentData:
+    """Generate independent trajectories with one associated optional comb.
 
-    Each seed owns an entire sample, including all history; splits must use
+    Each seed owns an entire sample; splits must use
     disjoint seed intervals. Doppler is supplied exactly (oracle metadata),
     while noise metadata has independent log-normal estimation error.
     """
-    if count < 1 or width < 12 or width > 600 or width % 12 or history < 1:
-        raise ValueError("Require count/history > 0 and PRB-aligned 12 <= K <= 600.")
+    if count < 1 or width < 12 or width > 600 or width % 12:
+        raise ValueError("Require count > 0 and PRB-aligned 12 <= K <= 600.")
     h_dmrs = np.empty((count, 1, 2, width), dtype=np.complex64)
-    h_srs = np.zeros((count, 1, history, width), dtype=np.complex64)
+    h_srs = np.zeros((count, 1, width), dtype=np.complex64)
     mask = np.zeros(h_srs.shape, dtype=np.float32)
-    age = np.empty((count, 1, history, 1), dtype=np.float32)
+    teacher_age = np.empty(count, dtype=np.float32)
     noise_dmrs = np.empty((count, 1, 2, 1), dtype=np.float32)
-    noise_srs = np.empty((count, 1, history, 1), dtype=np.float32)
+    noise_srs = np.empty((count, 1, 1), dtype=np.float32)
     truth = np.empty((count, 1, width, 14), dtype=np.complex64)
     doppler = np.empty((count, 1), dtype=np.float32)
     nominal_noise, groups = [], []
@@ -97,12 +95,12 @@ def synthetic_split(count: int, width: int, seed_start: int, *, history: int = H
         fd = float(rng.choice([0, 5, 30, 70, 100, 300]))
         snr_db = float(rng.uniform(-5, 30))
         variance = 10 ** (-snr_db / 10)
-        ages = float(rng.choice([1, 2, 5, 10])) + 10 * np.arange(history)
-        times_ms = np.concatenate(((np.arange(14) + .5) / 14, 1 - ages))
+        age_ms = float(rng.choice([1, 2, 5, 10]))
+        times_ms = np.concatenate(((np.arange(14) + .5) / 14, [1 - age_ms]))
         delays_ns, gains_db = PROFILES[profile]
         gains = 10 ** (np.asarray(gains_db) / 10)
         gains /= gains.sum()
-        # A shared oscillator realization gives coherent current/history channels.
+        # One oscillator realization gives coherent current and associated-SRS channels.
         oscillators = 24
         angles = rng.uniform(-np.pi, np.pi, (len(gains), oscillators))
         phases = rng.uniform(-np.pi, np.pi, (len(gains), oscillators))
@@ -114,26 +112,25 @@ def synthetic_split(count: int, width: int, seed_start: int, *, history: int = H
         truth[i, 0] = channel[:, :14]
         h_dmrs[i, 0] = channel[:, [3, 10]].T + _complex_noise(rng, (2, width), variance)
         noise_dmrs[i, 0, :, 0] = variance * np.exp(rng.normal(0, .2, 2))
-        for j in range(history):
-            span = int(rng.choice([48, 144, 288, 576]))
-            start = int(rng.integers(0, (600 - span) // 12 + 1)) * 12
-            indices = np.arange(start + int(rng.integers(2)), start + span, 2)
-            values = np.zeros(len(indices), dtype=np.complex64)
-            overlap = (indices >= allocation_start) & (indices < allocation_start + width)
-            values[overlap] = channel[indices[overlap] - allocation_start, 14 + j]
-            srs_variance = variance * float(rng.uniform(.7, 1.3))
-            values += _complex_noise(rng, values.shape, srs_variance)
-            scattered, observed = scatter_srs(indices, values, allocation_start, width)
-            if rng.random() < .15:  # Independent dropped opportunities, not scheduled transmission claims.
-                observed[:] = 0
-            h_srs[i, 0, j], mask[i, 0, j] = scattered, observed
-            noise_srs[i, 0, j, 0] = srs_variance * np.exp(rng.normal(0, .2))
-        age[i, 0, :, 0], doppler[i, 0] = ages, fd
+        span = int(rng.choice([48, 144, 288, 576]))
+        start = int(rng.integers(0, (600 - span) // 12 + 1)) * 12
+        indices = np.arange(start + int(rng.integers(2)), start + span, 2)
+        values = np.zeros(len(indices), dtype=np.complex64)
+        overlap = (indices >= allocation_start) & (indices < allocation_start + width)
+        values[overlap] = channel[indices[overlap] - allocation_start, 14]
+        srs_variance = variance * float(rng.uniform(.7, 1.3))
+        values += _complex_noise(rng, values.shape, srs_variance)
+        scattered, observed = scatter_srs(indices, values, allocation_start, width)
+        if rng.random() < .15:  # Independent dropped opportunities, not scheduled transmission claims.
+            observed[:] = 0
+        h_srs[i, 0], mask[i, 0] = scattered, observed
+        noise_srs[i, 0, 0] = srs_variance * np.exp(rng.normal(0, .2))
+        teacher_age[i], doppler[i, 0] = age_ms, fd
         nominal_noise.append(float(noise_dmrs[i].mean()))
         groups.append(f"{profile}/fd{fd:g}")
-    inputs = pack_observations(h_dmrs, noise_dmrs, h_srs, mask, age, noise_srs, doppler)
+    inputs = pack_observations(h_dmrs, noise_dmrs, h_srs, mask, noise_srs, doppler)
     return ExperimentData(inputs, normalize_target(truth, inputs.scale),
-                          legacy_view(inputs, np.asarray(nominal_noise)), groups,
+                          legacy_view(inputs, np.asarray(nominal_noise), teacher_age), groups,
                           list(range(seed_start, seed_start + count)),
                           {"kind": "analytic_multipath_surrogate", "seed_start": seed_start,
                            "count": count, "K": width, "doppler": "oracle supplied", "noise": "20% lognormal error",
@@ -168,8 +165,8 @@ def load_legacy_holdout(path: Path, count: int) -> ExperimentData:
     h = (ls[:, 0] + 1j * ls[:, 1]).transpose(0, 2, 1)[:, None]
     k = h.shape[-1]
     inputs = pack_observations(h, noise[:, None, None, None],
-                              np.zeros((n, 1, HISTORY_LENGTH, k), np.complex64),
-                              np.zeros((n, 1, HISTORY_LENGTH, k), np.float32), 0, 0,
+                              np.zeros((n, 1, k), np.complex64),
+                              np.zeros((n, 1, k), np.float32), 0,
                               legacy[:, 5, 0, 0, None].numpy() * 300)
     # V2 was already normalized. Repacking is reversible with this extra scale.
     target = target / inputs.scale[:, :, None]
@@ -185,7 +182,7 @@ def load_raw_archive(path: Path, split: str) -> ExperimentData:
     """Load a native v3 NPZ archive without pickle or invented SRS observations.
 
     Required arrays: h_dmrs [N,1,2,K], noise_dmrs (broadcastable), h_srs
-    [N,1,J,K], srs_mask, srs_age_ms, noise_srs, doppler_hz [N,1], target
+    [N,1,K], srs_mask, noise_srs, doppler_hz [N,1], target
     complex [N,1,K,14], trajectory_id [N], legacy_reference_noise [N].
     Scalars split and contract_fingerprint must match the requested contract.
     All arrays are physical pre-RMS units; metadata comes from the receiver,
@@ -197,7 +194,7 @@ def load_raw_archive(path: Path, split: str) -> ExperimentData:
         if str(archive["split"].item()) != split or str(archive["contract_fingerprint"].item()) != CONTRACT_FINGERPRINT:
             raise ValueError("Raw archive split or contract fingerprint mismatch.")
         inputs = pack_observations(*(archive[name] for name in (
-            "h_dmrs", "noise_dmrs", "h_srs", "srs_mask", "srs_age_ms", "noise_srs", "doppler_hz")))
+            "h_dmrs", "noise_dmrs", "h_srs", "srs_mask", "noise_srs", "doppler_hz")))
         n = len(inputs.dmrs)
         ids = archive["trajectory_id"]
         reference_noise = archive["legacy_reference_noise"]
