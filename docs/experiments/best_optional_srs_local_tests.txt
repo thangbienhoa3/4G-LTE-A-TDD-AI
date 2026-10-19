@@ -1,0 +1,50 @@
+test_augmentation_preserves_scale_masks_and_target_independence (test_best_optional_srs.BestOptionalTests.test_augmentation_preserves_scale_masks_and_target_independence) ... ok
+test_masked_values_and_batch_independence (test_best_optional_srs.BestOptionalTests.test_masked_values_and_batch_independence) ... ok
+test_missing_srs_backpropagates_and_roundtrips (test_best_optional_srs.BestOptionalTests.test_missing_srs_backpropagates_and_roundtrips) ... ok
+test_transfer_preserves_backbone_and_original (test_best_optional_srs.BestOptionalTests.test_transfer_preserves_backbone_and_original) ... ok
+test_invented_interpolation_or_duplicate_rows_are_rejected (test_legacy_history_adapter.LegacyHistoryAdapterTests.test_invented_interpolation_or_duplicate_rows_are_rejected) ... ok
+test_no_temporal_join_and_age_does_not_enter_student (test_legacy_history_adapter.LegacyHistoryAdapterTests.test_no_temporal_join_and_age_does_not_enter_student) ... ok
+test_noise_power_units_and_no_age_feature (test_legacy_history_adapter.LegacyHistoryAdapterTests.test_noise_power_units_and_no_age_feature) ... ok
+test_original_legacy_baseline_is_preserved (test_legacy_history_adapter.LegacyHistoryAdapterTests.test_original_legacy_baseline_is_preserved) ... ok
+test_recover_only_original_comb_and_one_event (test_legacy_history_adapter.LegacyHistoryAdapterTests.test_recover_only_original_comb_and_one_event) ... ok
+test_target_changes_cannot_change_inputs (test_legacy_history_adapter.LegacyHistoryAdapterTests.test_target_changes_cannot_change_inputs) ... ok
+test_wrong_split_source_config_and_noise_fail_closed (test_legacy_history_adapter.LegacyHistoryAdapterTests.test_wrong_split_source_config_and_noise_fail_closed) ... ok
+test_invalid_predictions_are_rejected (test_matlab_model_comparison.MatlabComparisonMetricTests.test_invalid_predictions_are_rejected) ... ok
+test_per_sample_ratios_are_not_global_energy_ratio (test_matlab_model_comparison.MatlabComparisonMetricTests.test_per_sample_ratios_are_not_global_energy_ratio) ... ok
+test_shared_amplitude_conversion_preserves_nmse (test_matlab_model_comparison.MatlabComparisonMetricTests.test_shared_amplitude_conversion_preserves_nmse) ... ok
+test_all_split_pairs_are_checked_before_optimization (test_srs_history.HistoryContractTests.test_all_split_pairs_are_checked_before_optimization) ... ok
+test_comb_coordinates_and_partial_overlap (test_srs_history.HistoryContractTests.test_comb_coordinates_and_partial_overlap) ... ok
+test_hopping_uses_absolute_frequency (test_srs_history.HistoryContractTests.test_hopping_uses_absolute_frequency) ... ok
+test_no_overlap_is_missing_not_zero_channel (test_srs_history.HistoryContractTests.test_no_overlap_is_missing_not_zero_channel) ... ok
+test_raw_archive_roundtrip_and_split_guard (test_srs_history.HistoryContractTests.test_raw_archive_roundtrip_and_split_guard) ... ok
+test_reject_duplicate_or_fractional_coordinates (test_srs_history.HistoryContractTests.test_reject_duplicate_or_fractional_coordinates) ... ok
+test_reject_old_history_negative_variance_nan_and_wrong_dtype (test_srs_history.HistoryContractTests.test_reject_old_history_negative_variance_nan_and_wrong_dtype) ... ok
+test_same_seed_reproduces_entire_trajectory_and_inputs (test_srs_history.HistoryContractTests.test_same_seed_reproduces_entire_trajectory_and_inputs) ... ok
+test_shared_amplitude_and_power_scaling (test_srs_history.HistoryContractTests.test_shared_amplitude_and_power_scaling) ... ok
+test_total_complex_noise_not_per_iq_variance (test_srs_history.HistoryContractTests.test_total_complex_noise_not_per_iq_variance) ... ok
+test_train_val_seed_overlap_fails_before_training (test_srs_history.HistoryContractTests.test_train_val_seed_overlap_fails_before_training) ... ok
+test_zero_channel_and_noise_have_finite_floor (test_srs_history.HistoryContractTests.test_zero_channel_and_noise_have_finite_floor) ... ok
+test_actual_legacy_onnx_matches_original_checkpoint (test_srs_history.HistoryModelTests.test_actual_legacy_onnx_matches_original_checkpoint) ... ok
+test_checkpoint_roundtrip_and_legacy_rejection (test_srs_history.HistoryModelTests.test_checkpoint_roundtrip_and_legacy_rejection) ... ok
+test_cuda_training_and_cpu_export_roundtrip (test_srs_history.HistoryModelTests.test_cuda_training_and_cpu_export_roundtrip) ... skipped 'CUDA GPU required'
+test_fresh_model_matches_independent_linear_baseline (test_srs_history.HistoryModelTests.test_fresh_model_matches_independent_linear_baseline) ... ok
+{"epoch": 1, "frozen_blocks": false, "train_loss": 0.8603966236114502, "train_nmse": 0.6502655148506165, "train_kd": 0.700437068939209, "val_nmse": 0.0904909297823906, "learning_rate": 0.001, "seconds": 0.015671600005589426}
+test_kd_training_smoke_preserves_teacher (test_srs_history.HistoryModelTests.test_kd_training_smoke_preserves_teacher) ... ok
+test_kd_uses_truth_energy_and_never_backprops_teacher (test_srs_history.HistoryModelTests.test_kd_uses_truth_energy_and_never_backprops_teacher) ... ok
+test_legacy_import_is_test_only_and_does_not_invent_srs_history (test_srs_history.HistoryModelTests.test_legacy_import_is_test_only_and_does_not_invent_srs_history) ... ok
+test_masked_values_do_not_affect_prediction (test_srs_history.HistoryModelTests.test_masked_values_do_not_affect_prediction) ... ok
+test_missing_srs_keeps_dmrs_and_is_not_zero_channel (test_srs_history.HistoryModelTests.test_missing_srs_keeps_dmrs_and_is_not_zero_channel) ... ok
+test_missing_srs_still_trains_dmrs_path (test_srs_history.HistoryModelTests.test_missing_srs_still_trains_dmrs_path) ... ok
+test_mixed_availability_batch_has_no_cross_sample_effect (test_srs_history.HistoryModelTests.test_mixed_availability_batch_has_no_cross_sample_effect) ... ok
+test_onnx_dynamic_batch_rx_frequency_and_fingerprint (test_srs_history.HistoryModelTests.test_onnx_dynamic_batch_rx_frequency_and_fingerprint) ... C:\Users\thangvq\Desktop\code\Python\src\estimation\experiment_srs_history.py:57: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(
+C:\Users\thangvq\Desktop\code\Python\.venv\Lib\site-packages\torch\onnx\_internal\torchscript_exporter\utils.py:218: DeprecationWarning: The feature will be removed. Please remove usage of this function
+  setup_onnx_logging(verbose) as log_ctx,
+ok
+test_teacher_cache_matches_missing_srs_and_freezes_teacher (test_srs_history.HistoryModelTests.test_teacher_cache_matches_missing_srs_and_freezes_teacher) ... ok
+test_warm_start_keeps_legacy_weights_unchanged (test_srs_history.HistoryModelTests.test_warm_start_keeps_legacy_weights_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 3.014s
+
+OK (skipped=1)

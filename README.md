@@ -1,5 +1,11 @@
 # LTE neural receiver experiments
 
+The [best-backbone optional-SRS fine-tune](docs/best_optional_srs_finetune.md)
+records the 19 October T4 experiments, selected checkpoint, paired NMSE
+comparisons and measured AMP/FP32 costs. Its
+[Colab notebook](notebooks/best_optional_srs_colab.ipynb) uses a separate bundle
+instead of embedded base64 source or weights.
+
 The repository is organized by responsibility instead of file type mixed at
 the project root:
 

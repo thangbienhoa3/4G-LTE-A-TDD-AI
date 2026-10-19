@@ -1,0 +1,80 @@
+{
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "batch": 64,
+  "K": 300,
+  "steps_per_round": 20,
+  "warmup_steps": 5,
+  "median_steps_per_second": {
+    "fp32": 95.84384264186595,
+    "amp": 87.02912177796372
+  },
+  "amp_speed_ratio": 0.9080303896324392,
+  "records": [
+    {
+      "round": 0,
+      "amp": false,
+      "seconds": 0.25148671700003433,
+      "steps_per_second": 79.52706305358176,
+      "peak_allocated_bytes": 220180992,
+      "finite_loss": true
+    },
+    {
+      "round": 0,
+      "amp": true,
+      "seconds": 0.2387955869999132,
+      "steps_per_second": 83.7536415612541,
+      "peak_allocated_bytes": 146520576,
+      "finite_loss": true
+    },
+    {
+      "round": 1,
+      "amp": true,
+      "seconds": 0.2326248280000982,
+      "steps_per_second": 85.97534567544767,
+      "peak_allocated_bytes": 146520576,
+      "finite_loss": true
+    },
+    {
+      "round": 1,
+      "amp": false,
+      "seconds": 0.20847208500003944,
+      "steps_per_second": 95.93610578603949,
+      "peak_allocated_bytes": 220374528,
+      "finite_loss": true
+    },
+    {
+      "round": 2,
+      "amp": false,
+      "seconds": 0.20887383900003442,
+      "steps_per_second": 95.7515794976924,
+      "peak_allocated_bytes": 220374528,
+      "finite_loss": true
+    },
+    {
+      "round": 2,
+      "amp": true,
+      "seconds": 0.22705883300000096,
+      "steps_per_second": 88.08289788047979,
+      "peak_allocated_bytes": 146520576,
+      "finite_loss": true
+    },
+    {
+      "round": 3,
+      "amp": true,
+      "seconds": 0.2211744109999927,
+      "steps_per_second": 90.426373962405,
+      "peak_allocated_bytes": 146520576,
+      "finite_loss": true
+    },
+    {
+      "round": 3,
+      "amp": false,
+      "seconds": 0.20797013199990033,
+      "steps_per_second": 96.1676554593406,
+      "peak_allocated_bytes": 220374528,
+      "finite_loss": true
+    }
+  ],
+  "scope": "resident synthetic DMRS-only batch; optimizer+clipping+input validation; excludes loading/evaluation/export; no accuracy comparison"
+}

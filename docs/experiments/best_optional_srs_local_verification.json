@@ -1,0 +1,26 @@
+{
+  "samples": 1200,
+  "selected": "t4_fp32_20261019",
+  "modes": {
+    "with_srs": {
+      "per_sample_nmse_max_abs_drift": 5.960464477539063e-08,
+      "mean_nmse": 0.029218098148703575,
+      "nmse_db": -15.343480110168457
+    },
+    "no_srs": {
+      "per_sample_nmse_max_abs_drift": 2.9802322387695312e-08,
+      "mean_nmse": 0.0320931077003479,
+      "nmse_db": -14.935882091522217
+    }
+  },
+  "dynamic_parity": {
+    "B2_R2_K72_missingFalse": 4.842877388000488e-07,
+    "B2_R2_K72_missingTrue": 4.76837158203125e-07,
+    "B2_R2_K300_missingFalse": 9.5367431640625e-07,
+    "B2_R2_K300_missingTrue": 8.344650268554688e-07,
+    "B2_R2_K600_missingFalse": 9.5367431640625e-07,
+    "B2_R2_K600_missingTrue": 1.1920928955078125e-06,
+    "B2_R2_K1200_missingFalse": 1.0728836059570312e-06,
+    "B2_R2_K1200_missingTrue": 1.1920928955078125e-06
+  }
+}

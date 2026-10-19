@@ -31,6 +31,7 @@ from estimation.channel_model import sample_nmse
 from estimation.channel_ops import build_model_from_checkpoint, save_checkpoint
 from estimation.history_channel_model import HistoryChannelEstimator, load_history_checkpoint
 from estimation.srs_history import CONTRACT, CONTRACT_FINGERPRINT, validate_inputs
+from estimation.observation_augmentation import augment_observations
 
 
 def sha256(path: Path) -> str:
@@ -87,8 +88,9 @@ def nmse(prediction: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
 
 
 @torch.inference_mode()
-def validation_score(model: HistoryChannelEstimator, data: ExperimentData, batch_size: int) -> float:
-    """Select by equal-weight present/missing-SRS truth NMSE; keep BN in eval."""
+def validation_score(model: HistoryChannelEstimator, data: ExperimentData, batch_size: int,
+                     missing_weight: float = .5) -> float:
+    """Select by weighted present/missing truth NMSE (balanced by default)."""
     model.eval()
     device = next(model.parameters()).device
     errors = []
@@ -97,7 +99,7 @@ def validation_score(model: HistoryChannelEstimator, data: ExperimentData, batch
         target = data.target[start:start + batch_size].to(device)
         present = nmse(model(*args), target)
         missing = nmse(model(args[0], torch.zeros_like(args[1]), args[2]), target)
-        errors.append((present + missing) / 2)
+        errors.append(present * (1 - missing_weight) + missing * missing_weight)
     return float(torch.cat(errors).mean())
 
 
@@ -151,19 +153,31 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
     if set(train_data.trajectory_ids) & set(val_data.trajectory_ids):
         raise ValueError("Training and validation trajectory seeds overlap.")
     device = next(model.parameters()).device
+    amp = bool(getattr(args, "amp", False))
+    if amp and device.type != "cuda":
+        raise ValueError("AMP requires CUDA for this trainer.")
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
+    missing_weight = getattr(args, "missing_validation_weight", .5)
+    if not 0 <= missing_weight <= 1:
+        raise ValueError("Missing validation weight must lie in [0,1].")
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=args.epochs, eta_min=args.learning_rate * .05)
     kd_weight = getattr(args, "kd_weight", 0.)
+    noise_jitter = getattr(args, "noise_jitter_db_max", 0.)
+    phase_augmentation = getattr(args, "phase_augmentation", False)
+    if kd_weight and (noise_jitter or phase_augmentation):
+        raise ValueError("Cached teacher targets cannot be reused after observation augmentation.")
+    augmentation_rng = torch.Generator(device=device).manual_seed(args.seed + 1)
     teacher_timer = time.perf_counter()
     if kd_weight and teacher is None:
         raise ValueError("Positive KD weight requires a frozen teacher.")
     cache = cache_teacher_predictions(teacher, train_data, args.batch_size) if kd_weight else None
     cache_seconds = time.perf_counter() - teacher_timer
     generator = torch.Generator().manual_seed(args.seed)
-    best = validation_score(model, val_data, args.batch_size)
+    best = validation_score(model, val_data, args.batch_size, missing_weight)
     initial = best
     best_state, best_optimizer = copy.deepcopy(model.state_dict()), copy.deepcopy(optimizer.state_dict())
     rows, stale, best_epoch = [], 0, -1
@@ -178,12 +192,17 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
         epoch_timer, losses, truth_losses, kd_losses = time.perf_counter(), [], [], []
         for ids in torch.randperm(len(train_data.target), generator=generator).split(args.batch_size):
             dmrs, srs, fd = (v[ids].clone().to(device) for v in train_data.inputs.model_args())
+            target = train_data.target[ids].to(device)
+            if noise_jitter or phase_augmentation:
+                dmrs, srs, target = augment_observations(dmrs, srs, target, augmentation_rng,
+                    max_noise_db=noise_jitter, phase=phase_augmentation)
             # Match the teacher's SRS availability to the student's dropout.
             drop = torch.rand(len(ids), generator=generator) < getattr(args, "srs_dropout", .5)
             srs[drop.to(device)] = 0
             optimizer.zero_grad(set_to_none=True)
-            prediction = model(dmrs, srs, fd)
-            target = train_data.target[ids].to(device)
+            with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+                prediction = model(dmrs, srs, fd)
+            prediction = prediction.float()  # Keep truth/KD reductions in FP32.
             if cache is not None:
                 teacher_target = torch.where(drop[:, None, None, None, None], cache[1][ids], cache[0][ids]).to(device)
                 loss, truth_loss, kd_loss = regression_distillation_loss(prediction, target, teacher_target, kd_weight)
@@ -194,11 +213,13 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
                 truth_losses.append(float(loss.detach()))
             if not torch.isfinite(loss):
                 raise ValueError("Non-finite training loss.")
-            loss.backward()
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            optimizer.step()
+            scaler.step(optimizer)
+            scaler.update()
             losses.append(float(loss.detach()))
-        score = validation_score(model, val_data, args.batch_size)
+        score = validation_score(model, val_data, args.batch_size, missing_weight)
         row = {"epoch": epoch + 1, "frozen_blocks": frozen,
                "train_loss": float(np.mean(losses)), "train_nmse": float(np.mean(truth_losses)),
                "train_kd": float(np.mean(kd_losses)) if kd_losses else 0.,
@@ -222,10 +243,12 @@ def train(model: HistoryChannelEstimator, train_data: ExperimentData, val_data: 
             "device": str(device),
             "kd_weight": kd_weight, "teacher_cache_seconds": cache_seconds,
             "teacher_cache_bytes": sum(v.numel() * v.element_size() for v in cache) if cache else 0,
-            "validation_selection": "mean of truth NMSE with associated SRS and without SRS; no teacher targets",
+            "validation_selection": "weighted truth NMSE with associated SRS and without SRS; no teacher targets",
+            "missing_validation_weight": missing_weight, "amp": amp,
+            "noise_jitter_db_max": noise_jitter, "phase_augmentation": phase_augmentation,
             "srs_dropout": getattr(args, "srs_dropout", .5),
             "peak_cuda_allocated_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
-            "budget_note": "time cap checked at epoch boundaries; FP32 training; CPU ONNX evaluation"}, best_optimizer
+            "budget_note": "time cap checked at epoch boundaries; FP32 loss; optional CUDA AMP; CPU ONNX evaluation"}, best_optimizer
 
 
 def _summary(errors: torch.Tensor) -> dict:

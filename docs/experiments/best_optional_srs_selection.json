@@ -1,0 +1,169 @@
+{
+  "selected": "t4_fp32_20261019",
+  "criterion": "minimum 0.25*present + 0.75*missing truth validation NMSE; no test selection",
+  "runs": {
+    "t4_amp_20261019": {
+      "val_nmse": 0.03239449858665466,
+      "training_seconds": 127.03674222799998,
+      "epochs": 80,
+      "metrics": {
+        "best_original/with_srs": {
+          "mean_nmse": 0.02968243882060051,
+          "nmse_db": -15.275003433227539
+        },
+        "adapted_initial/with_srs": {
+          "mean_nmse": 0.060126423835754395,
+          "nmse_db": -12.209346771240234
+        },
+        "finetuned/with_srs": {
+          "mean_nmse": 0.0292180385440588,
+          "nmse_db": -15.343489646911621
+        },
+        "best_original/no_srs": {
+          "mean_nmse": 0.039903681725263596,
+          "nmse_db": -13.989870071411133
+        },
+        "adapted_initial/no_srs": {
+          "mean_nmse": 0.07764852046966553,
+          "nmse_db": -11.098669052124023
+        },
+        "finetuned/no_srs": {
+          "mean_nmse": 0.03209292143583298,
+          "nmse_db": -14.935907363891602
+        }
+      },
+      "paired_ci95_vs_best": {
+        "with_srs": [
+          -0.0011571600884199144,
+          0.00012762178201228378
+        ],
+        "no_srs": [
+          -0.008946067730585735,
+          -0.006758833328882853
+        ]
+      },
+      "onnx_drift": 9.5367431640625e-07
+    },
+    "t4_augmented_20261019": {
+      "val_nmse": 0.03239449858665466,
+      "training_seconds": 21.054034901000023,
+      "epochs": 12,
+      "metrics": {
+        "best_original/with_srs": {
+          "mean_nmse": 0.02968243882060051,
+          "nmse_db": -15.275003433227539
+        },
+        "adapted_initial/with_srs": {
+          "mean_nmse": 0.0292180385440588,
+          "nmse_db": -15.343489646911621
+        },
+        "finetuned/with_srs": {
+          "mean_nmse": 0.0292180385440588,
+          "nmse_db": -15.343489646911621
+        },
+        "best_original/no_srs": {
+          "mean_nmse": 0.039903681725263596,
+          "nmse_db": -13.989870071411133
+        },
+        "adapted_initial/no_srs": {
+          "mean_nmse": 0.03209292143583298,
+          "nmse_db": -14.935907363891602
+        },
+        "finetuned/no_srs": {
+          "mean_nmse": 0.03209292143583298,
+          "nmse_db": -14.935907363891602
+        }
+      },
+      "paired_ci95_vs_best": {
+        "with_srs": [
+          -0.0011571600884199144,
+          0.00012762178201228378
+        ],
+        "no_srs": [
+          -0.008946067730585735,
+          -0.006758833328882853
+        ]
+      },
+      "onnx_drift": 9.5367431640625e-07
+    },
+    "t4_fp32_20261019": {
+      "val_nmse": 0.03239437937736511,
+      "training_seconds": 109.70555972600005,
+      "epochs": 80,
+      "metrics": {
+        "best_original/with_srs": {
+          "mean_nmse": 0.02968243882060051,
+          "nmse_db": -15.275003433227539
+        },
+        "adapted_initial/with_srs": {
+          "mean_nmse": 0.060126423835754395,
+          "nmse_db": -12.209346771240234
+        },
+        "finetuned/with_srs": {
+          "mean_nmse": 0.029218094423413277,
+          "nmse_db": -15.343481063842773
+        },
+        "best_original/no_srs": {
+          "mean_nmse": 0.039903681725263596,
+          "nmse_db": -13.989870071411133
+        },
+        "adapted_initial/no_srs": {
+          "mean_nmse": 0.07764852046966553,
+          "nmse_db": -11.098669052124023
+        },
+        "finetuned/no_srs": {
+          "mean_nmse": 0.0320931039750576,
+          "nmse_db": -14.935883522033691
+        }
+      },
+      "paired_ci95_vs_best": {
+        "with_srs": [
+          -0.0011575430010755856,
+          0.00012784476360927022
+        ],
+        "no_srs": [
+          -0.008945475697517396,
+          -0.006759033699830374
+        ]
+      },
+      "onnx_drift": 8.344650268554688e-07
+    }
+  },
+  "source_sha256": {
+    "src/benchmarks/__init__.py": "65f0f3415c2b2d482df3a86a5ccbbb66d54e7a273f075793c8b4245f837571ee",
+    "src/benchmarks/benchmark_onnxruntime_optimizations.py": "3214a5db8ef6e8600f7561f80dfd8e54fbbfaae0f19c059d9b32d8047d69f340",
+    "src/benchmarks/benchmark_student_prb_allocations.py": "6725d9ac015b9f0e990c4809d11648489f821df3ea9b60e7b6b20b8bb84995b8",
+    "src/benchmarks/compare_matlab_models.py": "f1811c6889b995ada3a250a2a9ab500c3e5e068a50335cef1bcb2e456c1c37ec",
+    "src/benchmarks/compare_openvino_checkpoints.py": "a123da085b51fcc1c1680b9e026813c05d45eb4d3f302e688a6b6379adbd77c7",
+    "src/benchmarks/compare_openvino_onnx.py": "2a7631bdeb10dcfd1486590cec7ed62738953f16aabfccdf82585ca0da75c8d1",
+    "src/benchmarks/compare_torch_onnx_fp32.py": "9c8c47fe4e92ef85c6c0a8dd2d80cc89762ac198d4c05245841aafb5c9e8c2cc",
+    "src/data/__init__.py": "db2a399596652ce55482e5820c9c32216832099633d40310e9132cd4cc5cfe16",
+    "src/data/channel_data.py": "2bcf3e767abf55823d6ac19e6606412262c4b0237558be50500c10a006f2329c",
+    "src/data/dataset_manifest.py": "5867e5e739d8030f89bc5ece653d35a7f927cf8df99b1f8b43b9fbdf0c50a4b3",
+    "src/data/legacy_history_adapter.py": "f51f892d57e0988b539ad7d5eb12072cd17300d6e02ee978bf253c833c772470",
+    "src/data/sanity_check_siso_h5.py": "3885834a2297ed5131ba6fba20afccac01ccb5e640b3a7e1e35580d8abf0faf9",
+    "src/data/srs_history_data.py": "b2d9b11571f3bad278a80c92d7d9f1a08736c6d9af88185e47c10f6e1a9a7441",
+    "src/deployment/__init__.py": "4af857e2a2cc9b884ea33638cd192d1e77f53e2be80b8c44af0a0efb25cdf1b8",
+    "src/deployment/export_siso_checkpoint_for_matlab.py": "75b600f876e2c65a0d1ca35ae6cec324986b827e20f78bd5afa5aeae97a85ad1",
+    "src/deployment/openvino_onnx_runtime.py": "d3853b6c338575e73b084ab41c3d2a4720bafc2d80326871ca34c29cff158cf7",
+    "src/deployment/plot_pusch_results.py": "e6ee1a171765df32e2af00d178a52bf4249daefe93bff9c4b43059a230b0addd",
+    "src/deployment/pusch_onnx_runtime.py": "23a223f29c4fe4e28c8b67b1690ef70fe8066b05fef5eb78f75e23c1eaf10193",
+    "src/estimation/__init__.py": "9a3b445b4deab33a70883d0fb66d92d326bf05116de7b6ca1d50302c90b21c47",
+    "src/estimation/best_optional_srs.py": "788479fa3eb3b4325ba5a71a660ff3709681c4216e7a198d9b7fcf35e67187ec",
+    "src/estimation/channel_contract.py": "87f48e3bbf692925079ad8a14302729ca02039db70843dfd38330fb12293b76f",
+    "src/estimation/channel_model.py": "a79d8d3cbbf87189c513e9684cbc6aa11e0d1ca51b217fd9ea42929d2517251c",
+    "src/estimation/channel_ops.py": "5d54ceac18cf30a02a9e126e5f4555a7712b1e8803ab73f825599fd16219a903",
+    "src/estimation/compact_channel_model.py": "4327ed84caea8d4157b8515fc8d3123bb5429ffbd13468677bed240f80daede9",
+    "src/estimation/compare_history_teacher.py": "511299970cc948181ccc83f43de5960f48d3bba6e937745aa6b8fe5bde643413",
+    "src/estimation/evaluate_siso_checkpoint.py": "30616dc146dfed0e38e6c993b8aea1741ca7624f21f7673dc5020bd3d61dc5e5",
+    "src/estimation/experiment_srs_history.py": "35553f2c8947abc07db4d3fbc04b74d8bc440fa367b5f6bfd7664a5c52637784",
+    "src/estimation/finetune_best_optional.py": "3bba89a68add2163a841a724f29dfb2f801e4957c61849d3308c348c7d9408a6",
+    "src/estimation/finetune_pusch.py": "a92d29587ca53afbad490690ef0ec07d08cf007170b2daeb5a1ac0794cf2824c",
+    "src/estimation/history_channel_model.py": "af611b9ded00eba97cd55204182a0d015b88f13e66dad4124e6d2f600981390a",
+    "src/estimation/observation_augmentation.py": "39a0902557ecd53b5ff2c2ea1c6a09f83bc27a9199158e989bb575473083f636",
+    "src/estimation/srs_history.py": "31fe9ff146f320e92cad5dcb35267485f7f3c0b1a873304f5317d2a97c4f7c78",
+    "src/estimation/subband.py": "d36d8a45772ebd3651afaebf686f9b1134402262231e806f12a110253b21a59a",
+    "src/estimation/train_siso_channel_estimator.py": "2a40f2476fb8fa482daeab8f7835fe5a5936e36a8c153d06955a34f2653872bd",
+    "src/estimation/train_siso_student_distill.py": "739b20aae96abb757516dd41188afd93da2773e3f821868b1a9ed78db24e2a96"
+  }
+}
