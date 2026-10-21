@@ -1,0 +1,81 @@
+{
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "model": "/content/distill_refine32_32_4_flat.pt",
+  "batch": 64,
+  "K": 300,
+  "steps_per_round": 20,
+  "warmup_steps": 5,
+  "median_steps_per_second": {
+    "fp32": 126.70138696961514,
+    "amp": 103.07010266402571
+  },
+  "amp_speed_ratio": 0.8134883534364422,
+  "records": [
+    {
+      "round": 0,
+      "amp": false,
+      "seconds": 0.15718126000001575,
+      "steps_per_second": 127.24163173140357,
+      "peak_allocated_bytes": 98049024,
+      "finite_loss": true
+    },
+    {
+      "round": 0,
+      "amp": true,
+      "seconds": 0.19518165799991039,
+      "steps_per_second": 102.46864487650363,
+      "peak_allocated_bytes": 68002816,
+      "finite_loss": true
+    },
+    {
+      "round": 1,
+      "amp": true,
+      "seconds": 0.19737234800004444,
+      "steps_per_second": 101.33131719138031,
+      "peak_allocated_bytes": 68002816,
+      "finite_loss": true
+    },
+    {
+      "round": 1,
+      "amp": false,
+      "seconds": 0.1585274170001867,
+      "steps_per_second": 126.16114220782671,
+      "peak_allocated_bytes": 98224128,
+      "finite_loss": true
+    },
+    {
+      "round": 2,
+      "amp": false,
+      "seconds": 0.17085939199978384,
+      "steps_per_second": 117.05531528536227,
+      "peak_allocated_bytes": 98224128,
+      "finite_loss": true
+    },
+    {
+      "round": 2,
+      "amp": true,
+      "seconds": 0.19291693800005305,
+      "steps_per_second": 103.6715604515478,
+      "peak_allocated_bytes": 68002816,
+      "finite_loss": true
+    },
+    {
+      "round": 3,
+      "amp": true,
+      "seconds": 0.19173690100024032,
+      "steps_per_second": 104.30960287594787,
+      "peak_allocated_bytes": 68002816,
+      "finite_loss": true
+    },
+    {
+      "round": 3,
+      "amp": false,
+      "seconds": 0.14877654500014614,
+      "steps_per_second": 134.42979200774124,
+      "peak_allocated_bytes": 98224128,
+      "finite_loss": true
+    }
+  ],
+  "scope": "resident synthetic DMRS-only batch; optimizer+clipping+input validation; excludes loading/evaluation/export; no accuracy comparison"
+}

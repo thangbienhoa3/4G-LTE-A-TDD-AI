@@ -16,19 +16,24 @@ from data.srs_history_data import synthetic_split
 from estimation.best_optional_srs import BestOptionalSRS
 from estimation.channel_ops import build_model_from_checkpoint
 from estimation.experiment_srs_history import nmse
+from estimation.optional_srs_student import load_optional_student
 
 
 def main():
     """Write measured steps/s; this excludes data loading and validation scoring."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--student-checkpoint", type=Path, help="Benchmark a distilled optional-SRS student instead of best.")
     args = parser.parse_args()
     if not torch.cuda.is_available():
         raise ValueError("CUDA GPU required; no CPU fallback.")
     torch.set_num_threads(2)
     torch.manual_seed(20261019)
-    best, _ = build_model_from_checkpoint(torch.load("artifacts/models/best.pt", map_location="cpu", weights_only=True))
-    initial = BestOptionalSRS(best)
+    if args.student_checkpoint:
+        initial = load_optional_student(args.student_checkpoint)
+    else:
+        best, _ = build_model_from_checkpoint(torch.load("artifacts/models/best.pt", map_location="cpu", weights_only=True))
+        initial = BestOptionalSRS(best)
     data = synthetic_split(64, 300, 8000000)
     d, s, f = (v.cuda() for v in data.inputs.model_args())
     s.zero_()
@@ -69,6 +74,7 @@ def main():
     medians = {name: statistics.median(r['steps_per_second'] for r in records if r['amp'] == enabled)
                for name, enabled in (("fp32", False), ("amp", True))}
     report = {"gpu": torch.cuda.get_device_name(0), "torch": str(torch.__version__),
+              "model": str(args.student_checkpoint) if args.student_checkpoint else "best_optional_srs",
               "batch": 64, "K": 300, "steps_per_round": 20, "warmup_steps": 5,
               "median_steps_per_second": medians, "amp_speed_ratio": medians['amp'] / medians['fp32'],
               "records": records, "scope": "resident synthetic DMRS-only batch; optimizer+clipping+input validation; excludes loading/evaluation/export; no accuracy comparison"}

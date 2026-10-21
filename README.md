@@ -6,6 +6,14 @@ comparisons and measured AMP/FP32 costs. Its
 [Colab notebook](notebooks/best_optional_srs_colab.ipynb) uses a separate bundle
 instead of embedded base64 source or weights.
 
+The [optional-SRS student distillation](docs/optional_srs_student_distillation.md)
+uses that newly trained checkpoint as teacher, keeps the same observation
+contract, and gates relative linear NMSE at 1% with seed-cluster confidence
+intervals plus measured ONNX latency. Its
+[Colab notebook](notebooks/optional_srs_student_colab.ipynb) reads the existing
+waveform shards and saves results only to runtime storage; no dataset uploads
+or new folders on Drive are required.
+
 The repository is organized by responsibility instead of file type mixed at
 the project root:
 

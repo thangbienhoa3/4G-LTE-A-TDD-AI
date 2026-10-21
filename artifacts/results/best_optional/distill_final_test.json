@@ -1,0 +1,457 @@
+{
+  "status": "PASS",
+  "selected": "/content/distill_refine32_32_4_flat",
+  "accuracy_gates": {
+    "with_srs": {
+      "relative_nmse_increase": -0.06317180737588601,
+      "limit": 0.01,
+      "point_pass": true,
+      "ci95_relative_increase": [
+        -0.07956443276061664,
+        -0.04654675033674016
+      ],
+      "independent_seeds": 150,
+      "confidence_pass": true,
+      "passed": true
+    },
+    "no_srs": {
+      "relative_nmse_increase": -0.020986546925093497,
+      "limit": 0.01,
+      "point_pass": true,
+      "ci95_relative_increase": [
+        -0.03609623799356043,
+        -0.006660887842704799
+      ],
+      "independent_seeds": 150,
+      "confidence_pass": true,
+      "passed": true
+    },
+    "mixed_srs": {
+      "relative_nmse_increase": -0.03778780769435608,
+      "limit": 0.01,
+      "point_pass": true,
+      "ci95_relative_increase": [
+        -0.052470600970301096,
+        -0.02305988431828565
+      ],
+      "independent_seeds": 150,
+      "confidence_pass": true,
+      "passed": true
+    }
+  },
+  "by_group": {
+    "profile/1": {
+      "with_srs": {
+        "relative_nmse_increase": -0.12330659435780544,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.05799508767254857,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.07673323068059301,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 400,
+      "independent_seeds": 50
+    },
+    "profile/2": {
+      "with_srs": {
+        "relative_nmse_increase": -0.04587054059620621,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.005440042252037536,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.026228733898574053,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 400,
+      "independent_seeds": 50
+    },
+    "profile/3": {
+      "with_srs": {
+        "relative_nmse_increase": -0.025993624545946337,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.0011217541374777262,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.013676462417116397,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 400,
+      "independent_seeds": 50
+    },
+    "snr_db/[-inf,0)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.015100418324526799,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": 0.045038585683425,
+        "limit": 0.01,
+        "point_pass": false,
+        "passed": false
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": 0.03275918067133188,
+        "limit": 0.01,
+        "point_pass": false,
+        "passed": false
+      },
+      "samples": 50,
+      "independent_seeds": 33
+    },
+    "snr_db/[0,5)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.05492081685488104,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.014789857171003118,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.03450939177696555,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 435,
+      "independent_seeds": 143
+    },
+    "snr_db/[5,10)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.0907882666058154,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.053062424037003564,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.06892058966939174,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 419,
+      "independent_seeds": 142
+    },
+    "snr_db/[10,15)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.11909636685942737,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.08618842362634282,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.09674416242354889,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 125,
+      "independent_seeds": 84
+    },
+    "snr_db/[15,20)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.12333592463992804,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.15048607716960483,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.12732064774232899,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 52,
+      "independent_seeds": 29
+    },
+    "snr_db/[20,25)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.155482162957712,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.14182818423471888,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.1463845583935981,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 53,
+      "independent_seeds": 32
+    },
+    "snr_db/[25,inf)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.22492405603136556,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.15877381791109457,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.1826292089147672,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 66,
+      "independent_seeds": 41
+    },
+    "doppler_hz/[-inf,30)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.03429899304414863,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.015602810770430353,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.019983446159975826,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 384,
+      "independent_seeds": 48
+    },
+    "doppler_hz/[30,100)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.08108671266610012,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.04747240588405632,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.0621395876352796,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 416,
+      "independent_seeds": 52
+    },
+    "doppler_hz/[100,200)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.07242906573892782,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.02234440142874039,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.03594909351383835,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 208,
+      "independent_seeds": 26
+    },
+    "doppler_hz/[200,inf)": {
+      "with_srs": {
+        "relative_nmse_increase": -0.06677467481802912,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": 0.01552328614696985,
+        "limit": 0.01,
+        "point_pass": false,
+        "passed": false
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.025030879655960514,
+        "limit": 0.01,
+        "point_pass": true,
+        "passed": true
+      },
+      "samples": 192,
+      "independent_seeds": 24
+    }
+  },
+  "cohort_policy": "predeclared profile/SNR/Doppler marginal bins, exploratory stress results; primary gates are full paired modes with seed CI",
+  "metrics": {
+    "teacher": {
+      "with_srs": {
+        "mean_nmse": 0.029218097005893166,
+        "nmse_db": -15.343480733693145
+      },
+      "no_srs": {
+        "mean_nmse": 0.03209310803795233,
+        "nmse_db": -14.935882218770836
+      },
+      "mixed_srs": {
+        "mean_nmse": 0.030777057760133175,
+        "nmse_db": -15.117729004114421
+      }
+    },
+    "student": {
+      "with_srs": {
+        "mean_nmse": 0.027372337009946932,
+        "nmse_db": -15.626881215816418
+      },
+      "no_srs": {
+        "mean_nmse": 0.03141958452014175,
+        "nmse_db": -15.027995621923793
+      },
+      "mixed_srs": {
+        "mean_nmse": 0.029614060220095172,
+        "nmse_db": -15.285020448127668
+      }
+    }
+  },
+  "timing": {
+    "with_srs": {
+      "teacher": {
+        "p50_us": 1104.2305000000001,
+        "p95_us": 1536.7094999999997,
+        "runs": 2000,
+        "warmup": 40
+      },
+      "student": {
+        "p50_us": 526.2755,
+        "p95_us": 753.8553999999999,
+        "runs": 2000,
+        "warmup": 40
+      }
+    },
+    "no_srs": {
+      "teacher": {
+        "p50_us": 1097.2865000000002,
+        "p95_us": 1680.67625,
+        "runs": 2000,
+        "warmup": 40
+      },
+      "student": {
+        "p50_us": 523.7975,
+        "p95_us": 813.6401499999997,
+        "runs": 2000,
+        "warmup": 40
+      }
+    }
+  },
+  "speed_pass": true,
+  "minimum_speedup": 2.0,
+  "onnx_max_abs_drift": {
+    "teacher": 1.1920928955078125e-06,
+    "student": 1.5497207641601562e-06
+  },
+  "teacher_sha256": "306c6a43d7c9beb4936c8699564d5bb635e9063789b42476fc845160042f4c96",
+  "student_onnx_sha256": "7c3ff6b3869dd73babf34662515b82b76fc0b8ca4e5eb718463885585699c264",
+  "environment": {
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "onnxruntime": "1.31.0",
+    "provider": "CPUExecutionProvider",
+    "intra_threads": 1,
+    "inter_threads": 1,
+    "dtype": "float32",
+    "shape": {
+      "dmrs": [
+        1,
+        1,
+        4,
+        2,
+        300
+      ],
+      "srs": [
+        1,
+        1,
+        5,
+        300
+      ],
+      "doppler": [
+        1,
+        1
+      ]
+    }
+  },
+  "limitations": [
+    "Previously examined waveform test; not blind",
+    "25 PRB accuracy only",
+    "No BLER or OTA evidence",
+    "One training seed; bootstrap covers data sampling, not retraining variance",
+    "Simulated missing SRS and oracle noise/Doppler",
+    "session.run timing excludes packing"
+  ]
+}
