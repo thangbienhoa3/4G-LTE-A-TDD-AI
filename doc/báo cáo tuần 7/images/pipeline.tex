@@ -1,0 +1,9 @@
+\begin{tikzpicture}[node distance=5mm,box/.style={draw=black!55,rounded corners=2pt,align=center,font=\small,minimum height=10mm,text width=31mm},arr/.style={-{Latex[length=2mm]},draw=black!65}]
+\node[box] (ls) {DMRS\\LS + moving average};
+\node[box,right=of ls] (ai) {Chọn kênh\\AI / truyền thống};
+\node[box,right=of ai] (eq) {Equalizer\\giữ thuật toán};
+\node[box,right=of eq] (dec) {Demapping\\và giải mã};
+\draw[arr] (ls)--(ai);\draw[arr] (ai)--(eq);\draw[arr] (eq)--(dec);
+\node[font=\footnotesize,below=5mm of eq,align=center] (np) {Phương sai nhiễu, công suất kênh\\từ nhánh đo hiện có};
+\draw[arr] (np)--(eq);
+\end{tikzpicture}

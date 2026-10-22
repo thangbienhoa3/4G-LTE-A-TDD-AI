@@ -1,0 +1,16 @@
+\begin{center}
+{\LARGE Báo cáo tuần 7\par}
+\vspace{4pt}{\large Ước lượng kênh PUSCH bằng AI:\\kết quả V3 và phương án tích hợp FlexRAN\par}
+\vspace{5pt}{\small Ngày 19 tháng 10 năm 2026}
+\end{center}
+\section{Giới thiệu}
+Hệ thống đang xét có module \code{channel estimation.c} tạo ước lượng DMRS bằng least squares (LS) và moving average. Module demod nội suy kênh cho các symbol dữ liệu, rồi cân bằng kênh với phương sai nhiễu và công suất kênh. Phương án triển khai là thay nguồn kênh tại bước nội suy bằng đầu ra AI, giữ thuật toán cân bằng, demapping và giải mã hiện có. Luồng này được mô tả theo hệ thống người dùng cung cấp; tên hàm và ABI phải đối chiếu trong SDK thực tế.
+
+Phạm vi ban đầu là LTE PUSCH, normal CP, một port phát không precoding, allocation liên tục và không hopping. Với cấu hình này, hai DMRS ở symbol 3 và 10 khi đánh số từ 0 trên subframe 14 symbol; đây không phải quy tắc cố định cho NR. TS 36.211 quy định ánh xạ DMRS theo tài nguyên PUSCH và quy tắc SRS, gồm comb và hopping \cite{etsi}. Mask dữ liệu do receiver cung cấp quyết định những RE được demod; không mặc định mọi vị trí ngoài hai DMRS đều là dữ liệu.
+
+\begin{figure}[h]
+\centering\input{images/pipeline}
+\caption{Vị trí thay thế trong luồng thu đề xuất.}
+\end{figure}
+
+Intel công bố FlexRAN như kiến trúc tham chiếu 4G/5G và liệt kê tài liệu LTE L1, SDK API, cùng ghi chú thuật toán; một phần tài liệu cần quyền truy cập \cite{intelportal}. White paper Intel--DeepSig năm 2022 mô tả việc liên kết inference vào L1/TestApp và kiểm chứng qua mô phỏng, bài kiểm tra conformance, OTA \cite{inteldl}. Đây là cơ sở tham khảo cho quy trình tích hợp, không xác nhận model V3 hay layout của SDK tại hệ thống này.

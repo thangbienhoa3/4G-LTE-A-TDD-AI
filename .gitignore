@@ -54,3 +54,24 @@ doc/**/*.lot
 doc/**/*.out
 doc/**/*.toc
 doc/**/*.synctex.gz
+
+# Local datasets and generated model/experiment outputs
+/matlab/data/
+artifacts/models/
+artifacts/model_inventory/
+*.zip
+
+# Native compiler outputs and caches
+*.dll
+*.so
+*.dylib
+*.obj
+*.o
+*.exe
+*.pdb
+*.ilk
+CMakeFiles/
+.cache/
+
+# Generated report PDFs (keep source documents)
+doc/**/*.pdf

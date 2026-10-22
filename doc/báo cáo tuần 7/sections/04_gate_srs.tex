@@ -1,0 +1,26 @@
+\section{Đề xuất phương án tối ưu mới}
+\subsection{Cơ chế kiểm soát độ tin cậy riêng cho SRS}
+Phương án nghiên cứu tiếp theo là tách đường DMRS và SRS, rồi điều chỉnh đóng góp SRS bằng gate. FiLM điều kiện hóa feature chưa bảo đảm mạng bỏ qua một SRS vẫn có mask hợp lệ nhưng lệch pha hoặc khác thời điểm. V3 hiện tại chỉ triệt feature tại RE không hợp lệ; nó chưa có hai encoder và gate độ tin cậy dưới đây.
+\begin{align}
+ F_D&=E_D(H_{\mathrm{LS,DMRS}}), & F_S&=E_S(\widetilde H_{\mathrm{LS,SRS}}),\\
+ F&=F_D+g(k,l)\odot F_S, &
+ g(k,l)&=v(k,l)\operatorname{sigmoid}\!\big(q_\phi[m(k,l),d(k,l)]\big).
+\end{align}
+$k,l$ là chỉ số tần số và thời gian trong allocation; $v\in[0,1]$ biểu diễn tính hợp lệ và coverage, $g\in[0,1]$ được broadcast theo feature channel. Hai encoder cần đưa về cùng kích thước feature trước phép cộng. $\widetilde H_{\rm LS,SRS}$ đã được ánh xạ lên vùng tần số liên quan, dùng chung chuẩn hóa biên độ và xử lý chênh lệch pha nếu phép đo cho phép. Đây là đề xuất cho hệ thống này, chưa có kết quả train hay đo triển khai.
+
+Metadata dự kiến gồm
+\[
+ m=[\log(\widehat\sigma_n^2+\epsilon),\ \widehat f_D\Delta t_{\rm SRS},\
+ \Delta t_{\rm SRS},\ \text{coverage},\ \text{validity},\ \text{metadata confidence}].
+\]
+$\widehat f_D$ có đơn vị Hz, $\Delta t$ tính bằng giây nên tích là không thứ nguyên. Với cùng age 1 ms, $f_D=10$ Hz cho tích 0,01; $f_D=300$ Hz cho tích 0,30. Tích này cung cấp tương tác thời gian--Doppler, không phải ngưỡng tự động để quyết định SRS còn dùng được. Cần định nghĩa metadata confidence từ nguồn estimator, độ đầy đủ timestamp và trạng thái đồng bộ; không dùng nhãn truth làm confidence lúc suy luận.
+
+\subsection{Chỉ báo bất đồng và các trường hợp thiếu quan sát}
+Trên tập RE $\Omega$ có thể so sánh tại DMRS hiện tại, một chỉ báo thử nghiệm là
+\[
+ d=\frac{\sum_{k\in\Omega}w_k|H_D(k)-a e^{j\theta}H_S(k)|^2}
+ {\sum_{k\in\Omega}w_k|H_D(k)|^2+\epsilon}.
+\]
+$a,\theta$ được ước lượng từ quan sát hợp lệ, không từ target. Có thể tạo $d$ theo cửa sổ tần số rồi broadcast theo thời gian; cần lưu cờ khi không đủ điểm so sánh. Do SRS và DMRS khác thời điểm, $d$ chứa cả biến thiên kênh lẫn lỗi đo, nên không diễn giải nó như nhãn SRS sai. Không căn pha riêng từng RE để làm mất cấu trúc pha kênh; nếu không xác định được quan hệ pha/power giữa hai lần thu, chọn bỏ SRS hoặc giảm confidence.
+
+Mask RE thực đo và support feature phải tách biệt: vùng nội suy từ SRS không được gắn nhãn phép đo gốc. Không có SRS hoặc không xác minh được association thì đặt $v=0$, xóa toàn bộ feature SRS trước encoder và mask đầu ra nhánh SRS để chặn bias. Tránh NaN trước phép mask. Khi SRS hopping làm thay đổi coverage, chỉ so sánh trên giao tài nguyên hợp lệ. Việc bổ sung age/confidence cần contract và fingerprint mới cùng huấn luyện lại; không gán các feature mới vào tensor ONNX V3 hiện có.

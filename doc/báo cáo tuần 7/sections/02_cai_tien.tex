@@ -1,0 +1,31 @@
+\section{Các cải tiến so với mô hình cũ}
+\subsection{Phiên bản và dữ liệu đầu vào}
+V3 đang lưu có revision \code{no_age_single_associated_srs}. Model nhận hai DMRS, một SRS gắn với cùng PUSCH hoặc không có SRS, và Doppler. V3 này không nhận age và không có trục history. Cần phân biệt với thử nghiệm V3 age/history ngày 18/10 và với đề xuất bổ sung age ở phần 4 \cite{localv3,localrun}.
+
+\begin{table}[h]\centering\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Thuộc tính & Student gốc & V3 hiện tại \\\midrule
+Quan sát & LS, SRS, SNR, Doppler, age & LS, SRS tùy chọn, noise, power, Doppler \\
+SRS thiếu & So sánh bằng che SRS & Mask từng RE; feature SRS bị triệt khi mask 0 \\
+Điều kiện hóa & FiLM theo contract cũ & FiLM từ noise/power DMRS, Doppler, coverage \\
+Khởi tạo & Checkpoint gốc & Kế thừa weights tương thích; bỏ weights SNR/age \\
+Tham số học & 5.180 & 5.324 \\\bottomrule
+\end{tabularx}
+\caption{Khác biệt đã ghi nhận trong mã và manifest.}
+\end{table}
+
+Quy ước $B$ là batch, $R$ là số nhánh thu, $K=12N_{\rm RB}$ là số sóng mang trong allocation. Tensor FP32 có dạng
+\[
+ D\in\mathbb R^{B\times R\times4\times2\times K},\quad
+ S\in\mathbb R^{B\times R\times5\times K},\quad
+ f_D\in\mathbb R^{B\times1},\quad
+ \widehat H\in\mathbb R^{B\times R\times2\times K\times14}.
+\]
+Bốn feature DMRS là Re, Im, phương sai nhiễu và công suất kênh; năm feature SRS thêm mask giữa Im và noise. Chiều 2 của đầu ra là Re/Im. Các nhánh thu dùng chung weights nhưng xử lý độc lập; điều này chưa chứng minh khả năng MIMO/IRC.
+
+\subsection{Chuẩn hóa và huấn luyện}
+LS, SRS và target dùng chung RMS của noisy DMRS theo sample/nhánh thu. Noise và power chia cho RMS bình phương; đầu ra nhân lại RMS trước khi đưa cho receiver. Noise là tổng phương sai phức trong miền ước lượng kênh, không phải phương sai riêng I hoặc Q. Channel power được tính từ observation bằng $\max(\operatorname{mean}_k|H_{\rm LS}|^2-\operatorname{mean}_k\sigma_n^2,0)$; không dùng channel truth để tạo feature.
+
+Kiến trúc gồm 16 channels, ba residual blocks và residual head trên baseline nội suy hai DMRS. Train che SRS với xác suất 50\%. Bản được lưu dùng distillation từ \code{best.pt}, hệ số KD 0,1. Teacher giữ contract cũ có age chỉ trong training; student suy luận không nhận age. Teacher được đóng băng và dùng cùng trạng thái có/không SRS với student. Checkpoint được chọn theo trung bình truth NMSE validation của hai chế độ, không chọn theo test \cite{localrun}.
+
+Trong triển khai, cần giữ đúng miền đầu vào đã train. V3 học từ LS; không được tự chuyển sang LS đã moving average rồi coi là cùng phân phối. Nhánh moving average vẫn chạy cho receiver và fallback; nếu chọn nó làm input AI, cần đánh giá hoặc train lại theo đúng miền đó.
