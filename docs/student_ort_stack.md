@@ -1,5 +1,9 @@
 # Optional-SRS student: light ORT-only screening
 
+Update 22/10/2026: static + AVX2 fusion now route automatically through the main
+runner after bundle preparation. See [main CPU flow](optional_student_cpu.md).
+The default-unchanged statements below describe the historical screening run.
+
 Source: artifacts/models/best_optional_student.onnx, flat 32x4 student
 (20,092 trainable parameters before inference folding per the distillation
 record), not legacy best_student.onnx and not the teacher. Weights unchanged.

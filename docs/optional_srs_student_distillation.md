@@ -1,5 +1,8 @@
 # Chắt lọc best_optional_srs trên Colab
 
+Luồng triển khai CPU đã tích hợp static + AVX2 + I/O binding: xem
+[luồng CPU chính](optional_student_cpu.md) để build và sử dụng mặc định.
+
 ## Trạng thái đã kiểm chứng ngày 20–21/10/2026
 
 Lượt 20/10 đã train 10 ứng viên trên Tesla T4, tổng **2.163,948 giây train**.
