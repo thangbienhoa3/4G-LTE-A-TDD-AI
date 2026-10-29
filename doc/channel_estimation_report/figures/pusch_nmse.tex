@@ -1,8 +1,0 @@
-\begin{tikzpicture}
-\begin{axis}[width=.85\linewidth,height=6cm,xlabel={SNR (dB)},ylabel={NMSE (dB)},xtick={0,20},grid=major,legend pos=south west]
-% Số liệu từ CSV nghiệm thu; dB của trung bình NMSE tuyến tính.
-\addplot[blue,mark=*] coordinates {(0,-0.1401656519) (20,-20.1416475518)};\addlegendentry{LS}
-\addplot[green!50!black,mark=square*] coordinates {(0,-18.8455331390) (20,-38.0202451593)};\addlegendentry{LMMSE biết thống kê}
-\addplot[red,mark=triangle*] coordinates {(0,-12.8011880374) (20,-26.2493486200)};\addlegendentry{Student ONNX}
-\end{axis}
-\end{tikzpicture}

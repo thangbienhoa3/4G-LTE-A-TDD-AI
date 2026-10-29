@@ -75,3 +75,6 @@ CMakeFiles/
 
 # Generated report PDFs (keep source documents)
 doc/**/*.pdf
+
+# Local VDT report
+/Báo cáo VDT - GDD2/

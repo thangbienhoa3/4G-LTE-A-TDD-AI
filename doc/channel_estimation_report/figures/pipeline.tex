@@ -1,9 +1,0 @@
-\begin{tikzpicture}[node distance=5mm,box/.style={draw=blue!55!black,fill=blue!4,rounded corners,minimum height=9mm,text width=105mm,align=center,font=\small},arr/.style={-{Latex},thick}]
-\node[box] (a) {Mô phỏng LTE bằng MATLAB: pilot, SRS quá khứ, kênh sạch và nguồn gốc dữ liệu};
-\node[box,below=of a] (b) {Chia tập theo quỹ đạo, kiểm tra HDF5, chuẩn hóa chỉ từ đầu vào};
-\node[box,below=of b] (c) {Huấn luyện teacher trên Colab: \texttt{best.pt}};
-\node[box,below=of c] (d) {Chưng cất từ teacher cố định: triển khai \texttt{best\_student.pt}};
-\node[box,below=of d] (e) {PyTorch / ONNX Runtime / OpenVINO: xuất mô hình và xác minh số học};
-\node[box,below=of e] (f) {MSE/NMSE trên tập độc lập và benchmark độ trễ CPU bằng ONNX Runtime};
-\draw[arr] (a)--(b);\draw[arr] (b)--(c);\draw[arr] (c)--(d);\draw[arr] (d)--(e);\draw[arr] (e)--(f);
-\end{tikzpicture}

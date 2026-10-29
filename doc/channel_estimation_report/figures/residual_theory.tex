@@ -1,8 +1,0 @@
-\begin{tikzpicture}[node distance=10mm,box/.style={draw=blue!55!black,fill=blue!4,rounded corners,text width=37mm,minimum height=10mm,align=center,font=\small},arr/.style={-{Latex},thick}]
-\node (x) {$\mathbf h_l$};
-\node[box,right=of x] (f) {Nhánh học\\$F_l(\mathbf h_l)$};
-\node[draw,circle,right=of f,minimum size=8mm] (sum) {$+$};
-\node[right=of sum] (y) {$\mathbf h_{l+1}$};
-\draw[arr] (x)--(f);\draw[arr] (f)--(sum);\draw[arr] (sum)--(y);
-\draw[arr] (x) -- ++(0,15mm) -| node[pos=.25,above,font=\small]{Kết nối đồng nhất} (sum);
-\end{tikzpicture}
