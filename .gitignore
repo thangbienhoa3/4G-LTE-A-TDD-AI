@@ -61,6 +61,34 @@ artifacts/models/
 artifacts/model_inventory/
 *.zip
 
+# Model weights and dataset binaries can be large wherever they are generated.
+# Keep existing tracked reference fixtures; .gitignore only affects new files.
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.onnx.data
+*.safetensors
+*.h5
+*.hdf5
+*.mat
+*.npy
+*.npz
+*.parquet
+*.arrow
+*.pkl
+*.pickle
+
+# Generated bundles and split archives
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.tar.bz2
+*.tar.xz
+*.zip.*
+
 # Native compiler outputs and caches
 *.dll
 *.so

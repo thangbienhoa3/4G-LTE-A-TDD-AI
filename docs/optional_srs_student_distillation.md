@@ -1,7 +1,12 @@
 # Chắt lọc best_optional_srs trên Colab
 
+> Dành cho optional-SRS student mới. Người mới đọc [huấn luyện](huan_luyen.md) trước; số liệu trong tài liệu thuộc các lượt ghi ngày bên dưới.
+
+> Các bộ test Python nhắc tới bên dưới không có trong Git hiện tại; số pass là
+> ghi nhận lịch sử. Cần nhận/khôi phục suite trước khi chạy lại.
+
 Luồng triển khai CPU đã tích hợp static + AVX2 + I/O binding: xem
-[luồng CPU chính](optional_student_cpu.md) để build và sử dụng mặc định.
+[luồng CPU chính](student_fast_cpu.md) để build và sử dụng mặc định.
 
 ## Trạng thái đã kiểm chứng ngày 20–21/10/2026
 
@@ -29,7 +34,7 @@ CI 95% theo 150 seed cho thay đổi NMSE lần lượt [-7,956%; -4,655%],
 đạt. CPU local, 2.000 lần đo/case: speedup p50 **2,346–2,354x**, p95
 **2,140–2,186x** so với `best_optional_srs.onnx`, cùng FP32/CPU/1 thread.
 PyTorch–ONNX drift tối đa 1,55e-6; NMSE từng row replay Colab/local lệch tối đa
-5,96e-8. Các số này không phải so tốc độ với `best_student.onnx` cũ.
+5,96e-8.
 
 **Chưa đạt ngưỡng 1% trên mọi stress cohort.** Khi thiếu SRS, SNR<0 dB tăng
 4,504% (50 row/33 seed, CI [1,231%; 7,737%]); Doppler>=200 Hz tăng 1,552%
@@ -47,8 +52,7 @@ Kết quả lượt bổ sung chỉ được ghi sau khi thực thi và xác min
 Full suite đã chạy trên Colab ngày 21/10: **64 ca, 63 pass gồm CUDA,
 một fixture historical skip**. Không upload dữ liệu hoặc tạo folder trên Drive.
 
-Teacher là **bản FP32 fine-tune mới** `artifacts/models/best_optional_srs.pt`,
-không phải `best.pt`, `best_student.pt` hoặc V3 compact. Contract giữ nguyên:
+Teacher là **bản FP32** `artifacts/models/best_optional_srs.pt`. Contract:
 DMRS float32 `[B,R,4,2,K]`, SRS `[B,R,5,K]`, Doppler Hz `[B,1]`, output
 Re/Im `[B,R,2,K,14]`. Không có age/history; mask 0 gate mọi feature SRS.
 

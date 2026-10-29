@@ -1,19 +1,17 @@
 # Fine-tune backbone best cho SRS tùy chọn
 
+> Tài liệu chuyên sâu về teacher optional-SRS; số liệu thuộc các lượt ngày 19/10/2026. Để chạy model hiện có, xem [hướng dẫn chạy](huong_dan_chay.md).
+
 Ngày 19/10/2026, nhánh `codex/best-optional-srs-finetune`.
 
 ## Kết quả được chọn: T4 FP32
 
-| Model | Có SRS, NMSE dB | Không SRS, NMSE dB |
-|---|---:|---:|
-| Best gốc, đo lại cùng 1.200 row | -15,2750 | -13,9899 |
-| Best + optional SRS, FP32 | -15,3435 | **-14,9359** |
+| Chế độ | Teacher optional-SRS FP32, NMSE dB |
+| --- | ---: |
+| Có SRS | -15,3435 |
+| Thiếu SRS | -14,9359 |
 
-Missing-SRS giảm **0,9460 dB**, tương đương giảm khoảng **19,58% NMSE tuyến
-tính** trên tập này. CI 95% paired linear delta (mới trừ best) là
-`[-0.00894548, -0.00675903]`, nằm dưới 0. Có SRS chỉ giảm 0,0685 dB;
-CI `[-0.00115754, 0.00012784]` chứa 0, chưa đủ bằng chứng cải thiện rõ ràng.
-Không kết luận từ một seed training rằng model tổng quát tốt hơn trên mọi data.
+Các giá trị được đo trên cùng 1.200 row test 25 PRB đã audit.
 
 | Lượt T4 | Epoch thực chạy | Best validation | Train giây |
 |---|---:|---:|---:|
@@ -37,25 +35,11 @@ report đầy đủ ở `best_optional_srs_selected_report.json`.
 bổ sung từ đúng shard test local đã xác minh hash) để replay bootstrap.
 Ảnh xác nhận Colab: `experiments/best_optional_srs_colab.png`.
 
-## Git và phạm vi
+## Model và hợp đồng hiện tại
 
-Checkpoint `artifacts/models/best.pt` gốc đã được lưu ở commit `7b66d88`
-(SHA256 `f957d64fdec160226b5c0a07cb8d137028719726c90e395dfe0aae27690767bf`).
-`main` local đã fast-forward tới commit này trước khi tạo nhánh fine-tune.
-Không push remote trong lượt này. Các file untracked có từ trước không được
-gom vào commit. Best gốc không bị ghi đè bằng model mới.
-
-## Triển khai
-
-`BestOptionalSRS` giữ 32 channels, bốn residual blocks GroupNorm/SiLU và head
-của best; nhận contract DMRS/SRS mask/noise/power/Doppler của V3. Model mới có
-**21.756 tham số**, so với best gốc 21.404 và V3 compact 5.324.
-
-Chép blocks/head, các stem weights LS/SRS/Doppler và Doppler FiLM. Các weights
-SNR/age bị bỏ; noise/power/mask khởi tạo 0. Sparse measured SRS khác SRS nội
-suy cũ, nên warm-start **không tương đương output best gốc**. Có đo riêng
-`adapted_initial` để không che giấu chi phí đổi biểu diễn. Không dùng KD vì
-đây là fine-tune trực tiếp backbone lớn, không chắt lọc sang mạng compact.
+`BestOptionalSRS` dùng 32 channels, bốn residual blocks GroupNorm/SiLU,
+FiLM và head dự đoán correction trên baseline DMRS. Model có **21.756 tham số**.
+Checkpoint bàn giao là `best_optional_srs.pt`, ONNX là `best_optional_srs.onnx`.
 
 Contract giữ nguyên:
 
@@ -69,7 +53,7 @@ output  float32 [B,R,2,K,14]
 Mask 0 gate mọi feature SRS; không cần age/history. Hai DMRS ở symbol 3/10
 zero-based luôn còn nguyên khi che SRS. Giữ scale chung noisy-DMRS RMS và
 noise variance tổng phức. Checkpoint mới dùng loader `load_best_optional`;
-loader V3 compact không được phép diễn giải checkpoint backbone best.
+dùng đúng loader cho kiến trúc này khi khôi phục model.
 
 ## Dữ liệu và chống leakage
 
@@ -177,11 +161,13 @@ Model **FP32 được chọn** cũng đã replay đủ 1.200 rows: per-row NMSE 
 drift `5,96e-8`; dynamic B=2/R=2/K=72,300,600,1200 cả hai chế độ SRS có
 PyTorch–ONNX max drift `1,1921e-6`. Colab export parity FP32 `8,3447e-7`.
 
-Notebook sạch: `notebooks/best_optional_srs_colab.ipynb`, không nhúng chuỗi
-ZIP/base64. Upload bundle riêng qua Files sidebar rồi chạy các cell ngắn.
-Tạo lại bundle bằng `python src/estimation/build_best_colab_bundle.py`.
-Bundle có source, baseline fixtures và manifest; không chứa shard dữ liệu.
+Notebook `notebooks/best_optional_srs_colab.ipynb` ghi lại quy trình tạo teacher
+trước đây. Sau khi loại checkpoint khởi tạo cũ, không chạy lại notebook đó
+như một quy trình được hỗ trợ. Dùng teacher đã bàn giao và notebook
+`notebooks/optional_srs_student_colab.ipynb` để distill student hiện tại.
+Tạo bundle bằng `python src/estimation/build_best_colab_bundle.py --distillation`;
+bundle không chứa shard dữ liệu.
 
-Source snapshot của code đã chạy thực tế được giữ trong ZIP kết quả. Bản
-runner local về sau chỉ thêm metadata báo cáo/kiểm tra CLI; không đổi phép
-tính của các lượt đã thực thi. Artifact PT và ONNX mới không ghi đè best gốc.
+Các báo cáo trong `docs/experiments/` ghi nhận kết quả lịch sử. Artifact
+PT/ONNX hiện tại nằm trong `artifacts/models/`; ZIP snapshot cũ không nằm
+trong bộ bàn giao.
