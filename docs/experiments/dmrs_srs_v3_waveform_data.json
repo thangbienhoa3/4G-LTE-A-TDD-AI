@@ -1,0 +1,30 @@
+{
+  "drive_folder": "https://drive.google.com/drive/folders/1MIjWkVGCaVrZlZ-uVhWXx9JXXGBG6uOM",
+  "records": [
+    {
+      "name": "test_rb025_part0001.h5",
+      "bytes": 39829077,
+      "sha256": "cd25729e7aa644e7174c260b11fb31ee65f8ba20983709beb1652e2a3efb8700"
+    },
+    {
+      "name": "train_rb025_part0001.h5",
+      "bytes": 87918632,
+      "sha256": "2464aed184d1725857d5ed3b81f027e58294a8cacd385a44f92fbbd5870978e9"
+    },
+    {
+      "name": "train_rb025_part0002.h5",
+      "bytes": 87317511,
+      "sha256": "88f2d4d10c07331f1175cf89f276c865f2913b1b3a4c9a25ca8033dbf6d6bf47"
+    },
+    {
+      "name": "train_rb025_part0003.h5",
+      "bytes": 9531416,
+      "sha256": "5847c04c8e9da94fe8a886e1ed4adadfc4e8db9aedadc7870b7c4d21a7853141"
+    },
+    {
+      "name": "val_rb025_part0001.h5",
+      "bytes": 39625250,
+      "sha256": "d11756012f854f68b16797ba3fa13da5dddf766e3bb935b96da150e91b6eef38"
+    }
+  ]
+}

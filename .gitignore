@@ -24,11 +24,14 @@ dist/
 *.egg-info/
 
 # Local datasets and generated experiment artifacts
-data/
+/data/
 artifacts/checkpoints/
 artifacts/results/
+artifacts/data/
+artifacts/benchmark/
 artifacts/models/*.mat
 artifacts/models/*.pt
+.ov_cache/
 
 # LaTeX build outputs
 doc/*.aux
@@ -40,3 +43,66 @@ doc/*.lot
 doc/*.out
 doc/*.pdf
 doc/*.toc
+
+# Nested LaTeX build intermediates
+doc/**/*.aux
+doc/**/*.bbl
+doc/**/*.blg
+doc/**/*.lof
+doc/**/*.log
+doc/**/*.lot
+doc/**/*.out
+doc/**/*.toc
+doc/**/*.synctex.gz
+
+# Local datasets and generated model/experiment outputs
+/matlab/data/
+artifacts/models/
+artifacts/model_inventory/
+*.zip
+
+# Model weights and dataset binaries can be large wherever they are generated.
+# Keep existing tracked reference fixtures; .gitignore only affects new files.
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.onnx.data
+*.safetensors
+*.h5
+*.hdf5
+*.mat
+*.npy
+*.npz
+*.parquet
+*.arrow
+*.pkl
+*.pickle
+
+# Generated bundles and split archives
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.tar.bz2
+*.tar.xz
+*.zip.*
+
+# Native compiler outputs and caches
+*.dll
+*.so
+*.dylib
+*.obj
+*.o
+*.exe
+*.pdb
+*.ilk
+CMakeFiles/
+.cache/
+
+# Generated report PDFs (keep source documents)
+doc/**/*.pdf
+
+# Local VDT report
+/Báo cáo VDT - GDD2/

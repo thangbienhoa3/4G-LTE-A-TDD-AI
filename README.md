@@ -1,44 +1,44 @@
-# LTE neural receiver experiments
+# Ước lượng kênh LTE bằng AI — tài liệu bàn giao
 
-The repository is organized by responsibility instead of file type mixed at
-the project root:
+Project dùng mạng học sâu để ước lượng kênh vô tuyến LTE từ pilot DMRS và SRS.
+Kết quả là hệ số kênh phức để bộ thu tiếp tục cân bằng và giải mã tín hiệu.
+Bộ tài liệu này tập trung vào optional-SRS teacher/student và suy luận CPU.
 
-- `src/`: Python training, evaluation, export, and dataset validation code.
-- `configs/`: Versioned model feature specifications and examples.
-- `matlab/`: LTE Toolbox data generation and MATLAB evaluation suites.
-- `notebooks/`: exploratory and tutorial notebooks.
-- `docs/`: experiment design and test plans.
-- `data/`: generated HDF5 datasets (ignored by Git).
-- `artifacts/models/`: trained and exported model files (ignored by Git).
-- `artifacts/results/`: generated metrics, figures, and MATLAB results
-  (ignored by Git).
+Tài liệu được đối chiếu với source tại Git `76d5902` ngày **29/10/2026**.
+Đây là mốc source trước đợt cập nhật tài liệu này, không phải xác nhận đã chạy lại
+mọi thí nghiệm. Không cần huấn luyện lại để thử model đã bàn giao.
 
-Run commands from the repository root. Common entry points:
+## Bắt đầu từ đâu?
 
-```powershell
-python src/train_siso_channel_estimator.py --smoke-test
-python src/sanity_check_siso_h5.py data/siso_h5
-python src/dataset_manifest.py build --files "data/siso_h5/*_part*.h5" --output data/siso_h5/manifest.json
-python src/evaluate_siso_checkpoint.py --checkpoint artifacts/models/best.pt --test "data/siso_h5/test_part*.h5"
-python src/compare_torch_onnx_fp32.py --checkpoint artifacts/models/best.pt --test "data/siso_h5/test_part*.h5" --onnx artifacts/models/best_fp32.onnx --output artifacts/results/torch_vs_onnx_fp32.json
-python src/compare_openvino_checkpoints.py --force-export --report artifacts/results/openvino_best_vs_student_full1200.json
-python src/benchmark_student_prb_allocations.py
-python -m unittest discover -s tests -v
-```
+1. Đọc [tổng quan và cấu trúc source](docs/tong_quan.md) để biết từng phần làm gì.
+2. Làm theo [cài đặt môi trường](docs/cai_dat.md).
+3. Chạy ví dụ trong [hướng dẫn chạy](docs/huong_dan_chay.md).
+4. Khi cần sửa code, đọc [hợp đồng dữ liệu và model](docs/hop_dong_du_lieu.md).
+5. Người nhận bàn giao kiểm tra [danh sách bàn giao và bảo trì](docs/ban_giao.md).
 
-The deployment comparison exports both checkpoints as dynamic-subcarrier ONNX,
-converts them to FP32 OpenVINO IR, and benchmarks one full 1,200-subcarrier call.
+[Mục lục đầy đủ và thứ tự đọc theo vai trò](docs/README.md) giúp tra cứu tài liệu
+huấn luyện, benchmark và các thí nghiệm cũ.
 
-The SISO pipeline selects features by name rather than a fixed packed position.
-See [`docs/mlops_feature_architecture.md`](docs/mlops_feature_architecture.md)
-for schema evolution, transforms, checkpoint fingerprints, and the procedure
-for adding a new signal or metadata field. The completed cleanup review is in
-[`docs/hardcode_and_code_smell_audit.md`](docs/hardcode_and_code_smell_audit.md).
+## Chọn đúng luồng chạy
 
-MATLAB functions live in `matlab/`. Add that directory to the MATLAB path
-before invoking them:
+| Nhu cầu | Luồng cần dùng | Điểm bắt đầu |
+| --- | --- | --- |
+| Thử suy luận CPU với SRS có thể thiếu | Optional-SRS student, `best_optional_student.onnx` | Ví dụ Python trong [hướng dẫn chạy](docs/huong_dan_chay.md) |
 
-```matlab
-addpath("matlab")
-run_best_pt_3gpp_test_suite
-```
+Teacher và student dùng cùng hợp đồng DMRS/SRS/Doppler. Xem
+[hợp đồng dữ liệu](docs/hop_dong_du_lieu.md) trước khi thay model.
+
+## Những gì Git có và chưa có
+
+Git chứa source, cấu hình, notebook, tài liệu và một số báo cáo thí nghiệm.
+Các thư mục `data/`, `artifacts/models/`, `artifacts/results/` và thư viện native
+đã build bị bỏ qua bởi `.gitignore`. Người nhận phải nhận riêng dataset, model,
+bundle tối ưu và báo cáo cần tái lập. Clone repo chưa đủ để chạy inference.
+
+Các phần chính được hướng dẫn ở đây là `src/data`, `src/estimation`,
+`src/deployment` và `src/benchmarks`. Không có `src/equalizer`, `src/receiver` hoặc bộ test Python
+`tests/` mà một số tài liệu lịch sử từng nhắc đến.
+
+Các lệnh trong tài liệu mới chạy từ thư mục gốc project và dùng PowerShell
+trên Windows. Tên file/API giữ nguyên theo source; phần giải thích viết bằng
+tiếng Việt. Thuật ngữ được giải thích tại [bảng thuật ngữ](docs/thuat_ngu.md).

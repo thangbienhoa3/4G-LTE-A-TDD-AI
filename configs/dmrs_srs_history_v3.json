@@ -1,0 +1,35 @@
+{
+  "contract": {
+    "name": "lte_dmrs_optional_srs_v3",
+    "revision": "no_age_single_associated_srs",
+    "dmrs_shape": "B,R,4,2,K",
+    "dmrs_features": [
+      "h_ls_real",
+      "h_ls_imag",
+      "noise_variance",
+      "channel_power_est"
+    ],
+    "srs_shape": "B,R,5,K",
+    "srs_features": [
+      "h_srs_real",
+      "h_srs_imag",
+      "mask",
+      "noise_variance",
+      "channel_power_est"
+    ],
+    "srs_association": "one receiver-associated observation for this PUSCH; no temporal history or age feature",
+    "missing_srs": "mask=0; all SRS features gated to zero; DMRS input retained",
+    "doppler_shape": "B,1",
+    "doppler_unit": "Hz; supplied estimate, not inferred by this model",
+    "output_shape": "B,R,2,K,14",
+    "pilot_symbols_zero_based": [
+      3,
+      10
+    ],
+    "normalization": "shared noisy-DMRS RMS per sample/Rx; powers divided by RMS squared",
+    "noise_convention": "total complex variance in channel-estimate domain",
+    "scope": "one UE, one unprecoded transmit port; contiguous PUSCH allocation",
+    "power_estimator": "max(mean_K(abs(H_LS)**2)-mean_K(noise_variance),0), per pilot/Rx"
+  },
+  "fingerprint": "4ab3e4a5311e9c587522affc1fb7a4d7bffaa2680bfcf4631f423d79023150d8"
+}
