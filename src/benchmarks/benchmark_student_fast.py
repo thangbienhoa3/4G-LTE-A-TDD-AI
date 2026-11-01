@@ -24,9 +24,7 @@ from deployment.optional_srs_numpy_io import OptionalSrsNumpyIO
 from deployment.optional_srs_ort import BoundOptionalSrsWorkspace
 from deployment.prepare_optional_student import freeze_shape, fuse_student
 from deployment.student_fast_graph import fast_student_graph
-from try_numpy_io_25rb import receiver_rows
-from try_static_ort_stack import physical_nmse
-from try_student_ort_stack import options
+from benchmarks.optional_student_support import options, physical_nmse, receiver_rows
 
 DEST = ROOT / "artifacts/results/student_fast"
 SOURCE = ROOT / "artifacts/models/best_optional_student.onnx"

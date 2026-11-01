@@ -54,8 +54,11 @@ Validated on 20/10/2026 in the 25-RB NumPy I/O experiment.
   equality across layouts. Keep layout/copy costs explicit and compare like
   receiver boundaries; use justified numerical tolerance for strided inputs.
 - Detection: `tests/test_optional_srs_numpy_io.py` covers exact C-order parity
-  and tolerant strided-input parity; `try_numpy_io_25rb.py` checks full-model
-  parity and NMSE separately from timing.
+  and tolerant strided-input parity. The historical `try_numpy_io_25rb.py`
+  (available at commit `ec23b40`) checked full-model parity and NMSE separately
+  from timing. Its receiver reconstruction helper now lives in
+  `src/benchmarks/optional_student_support.py`; contiguous physical-unit and
+  comb-mask behavior is covered by `tests/test_optional_student_support.py`.
 
 ## Compare custom Conv in its optimized layout context
 

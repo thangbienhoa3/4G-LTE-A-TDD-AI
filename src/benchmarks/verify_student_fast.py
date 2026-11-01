@@ -12,7 +12,7 @@ import torch
 from benchmark_student_fast import DEST, LIBRARY, SOURCE, real_inputs, session
 from data.legacy_history_adapter import inspect_shard
 from deployment.optional_srs_ort import BoundOptionalSrsWorkspace
-from try_student_ort_stack import options
+from benchmarks.optional_student_support import options
 
 
 def main():
