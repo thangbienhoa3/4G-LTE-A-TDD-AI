@@ -57,6 +57,7 @@ doc/**/*.synctex.gz
 
 # Model weights, checkpoints, and model inventories may be committed.
 # Keep generated dataset arrays out of version control.
+*.mat
 *.npy
 *.npz
 *.parquet
