@@ -114,7 +114,7 @@ def main():
         summary["sources"].append({"path": str(path.relative_to(REPO)), "sha256": sha256(path)})
     plt.rcParams.update({"pdf.fonttype": 42, "font.size": 12, "xtick.labelsize": 11, "ytick.labelsize": 11})
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.8), sharey=True, layout="constrained")
-    for ax, mode, title in zip(axes, ("with_srs", "without_srs"), ("Có SRS", "Thiếu SRS")):
+    for ax, mode, title in zip(axes, ("with_srs", "without_srs"), ("Dùng SRS", "Không dùng SRS")):
         selected = [r for r in rows if r["mode"] == mode]
         assert len(selected) == 54000
         by_scenario = {s: metrics([r for r in selected if r["scenario"] == s])

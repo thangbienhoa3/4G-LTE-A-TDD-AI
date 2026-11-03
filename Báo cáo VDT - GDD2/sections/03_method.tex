@@ -15,7 +15,7 @@ Kiểm thử & 1.200 & 150\\\bottomrule
 
 Trước huấn luyện, dữ liệu cần được kiểm tra về nguồn sinh, mẫu trùng lặp và giao seed giữa các tập. Chỉ RE SRS trên comb thực đo được giữ lại; các điểm đã nội suy không được coi là phép đo mới. Nhãn kênh thật chỉ phục vụ huấn luyện và đánh giá, không được dùng để tạo đặc trưng đầu vào.
 
-Dữ liệu waveform được tổ chức thành các tensor phù hợp đầu vào và đầu ra của mô hình. Mỗi mẫu gồm hai quan sát DMRS, SRS kèm mask nếu có, phương sai nhiễu, công suất kênh và Doppler. Nhãn là đáp ứng kênh trên 14 symbol. Trường hợp thiếu SRS được biểu diễn bằng mask bằng 0, trong khi hai DMRS được giữ nguyên.
+Dữ liệu waveform được tổ chức thành các tensor phù hợp đầu vào và đầu ra của mô hình. Mỗi mẫu gồm hai quan sát DMRS, SRS kèm mask nếu có, phương sai nhiễu, công suất kênh và Doppler. Nhãn là đáp ứng kênh trên 14 symbol. Trường hợp không dùng SRS được biểu diễn bằng mask bằng 0, trong khi hai DMRS được giữ nguyên.
 
 \subsection{Chuẩn hóa và đầu vào mô hình}
 Các quan sát DMRS, SRS và thông tin Doppler được biểu diễn bằng các tensor số thực FP32 để đưa vào mạng. Trong Bảng~\ref{tab:io}, $B$ là số mẫu trong một nhóm xử lý, $R$ là số nhánh thu và $K$ là số sóng mang con. Các giá trị kênh phức được tách thành phần thực (Re) và phần ảo (Im); ở đầu ra, hai thành phần này tạo thành trục có kích thước 2, còn trục cuối gồm 14 symbol cần ước lượng.
@@ -61,9 +61,9 @@ Cộng với $H_0$ giữ một đường ước lượng từ DMRS, còn mạng 
 
 \subsection{Hàm mất mát sử dụng trong đồ án}
 \label{sec:project-loss}
-Đầu ra cần dự đoán là đáp ứng kênh liên tục, nên đồ án xét bài toán hồi quy. Kênh thật từ mô phỏng được dùng làm nhãn huấn luyện; đầu vào mạng chỉ gồm các quan sát và thông tin kênh đã mô tả ở trên. Tập tham số $\theta$ gồm trọng số, bias và các tham số học được của lớp chuẩn hóa, bộ sinh hệ số FiLM. Các loss dưới đây sử dụng cơ chế lan truyền ngược nền tảng ở Mục~\ref{sec:backpropagation}.
+Mô hình dự đoán đáp ứng kênh có giá trị liên tục từ các quan sát và thông tin kênh ở đầu vào, nên đây là bài toán hồi quy. Để học phép ánh xạ này, mô hình sử dụng kênh thật từ mô phỏng làm nhãn và điều chỉnh tập tham số $\theta$ nhằm giảm sai lệch giữa dự đoán với nhãn. Tập tham số này gồm trọng số, bias và các tham số học được của lớp chuẩn hóa, bộ sinh hệ số FiLM. Mức sai lệch được lượng hóa bằng các hàm mất mát dưới đây; gradient của chúng được tính theo cơ chế lan truyền ngược ở Mục~\ref{sec:backpropagation}.
 
-Gọi $G_{ir}$ và $\widehat G_{ir}$ là kênh đích và dự đoán đã chuẩn hóa của mẫu $i$, nhánh thu $r$. Mỗi tensor có kích thước $[2,K,14]$; trục đầu chứa phần thực và phần ảo. Đặt $M=2K\cdot14$ là số phần tử thực trên mỗi nhánh, $B$ là số mẫu trong mini-batch (nhóm mẫu dùng cho một bước cập nhật) và $R$ là số nhánh thu. Mã huấn luyện lấy trung bình bình phương sai số trên $M$ phần tử rồi chia cho công suất trung bình của nhãn, sau đó lấy trung bình các nhánh thu của từng mẫu. Loss so với kênh thật là
+Gọi $G_{ir}$ và $\widehat G_{ir}$ lần lượt là kênh đích và dự đoán đã chuẩn hóa của mẫu $i$ trên nhánh thu $r$. Hai tensor cùng có kích thước $[2,K,14]$, trong đó trục đầu chứa phần thực và phần ảo, hai trục còn lại tương ứng với sóng mang con và symbol. Mỗi nhánh vì thế có $M=2K\cdot14$ phần tử thực. Với một mini-batch gồm $B$ mẫu, mỗi mẫu có $R$ nhánh thu, sai số được tính riêng cho từng nhánh bằng cách chia trung bình bình phương sai số cho công suất trung bình của nhãn đã chặn dưới. Lấy trung bình các tỷ số này trên các nhánh thu và các mẫu cho hàm mất mát so với kênh thật:
 \begin{equation}
 \begin{aligned}
 E_{ir}&=\|G_{ir}\|_F^2,\qquad
@@ -75,9 +75,9 @@ D_{ir}=\max(E_{ir},M\varepsilon_p),\\
 \end{aligned}
 \label{eq:truth-loss}
 \end{equation}
-$\|\cdot\|_F^2$ là tổng bình phương trên cả hai thành phần thực/ảo, tần số và symbol. Nhờ biểu diễn này, tổng sai số thực và ảo chính là bình phương môđun sai số phức. Ngưỡng $\varepsilon_p$ chặn công suất trung bình để tránh chia cho giá trị quá nhỏ. Khi viết bằng tổng năng lượng, ngưỡng tương đương phải là $M\varepsilon_p$, không phải $\varepsilon_p$. Mỗi nhánh của mỗi mẫu đóng góp một tỷ số trước khi lấy trung bình; đây không phải tỷ số giữa tổng sai số và tổng năng lượng của cả batch. Teacher được tinh chỉnh bằng $\mathcal L_T=\mathcal L_{\mathrm{truth}}$.
+$\|\cdot\|_F^2$ ký hiệu tổng bình phương trên các trục thực/ảo, tần số và symbol; tổng bình phương sai số thực và ảo tương đương với bình phương môđun sai số phức. Trong công thức~\eqref{eq:truth-loss}, $E_{ir}$ là năng lượng kênh đích, còn $D_{ir}$ là năng lượng sau khi chặn dưới để tránh chia cho giá trị quá nhỏ. Ngưỡng $\varepsilon_p$ áp dụng cho công suất trung bình nên khi chuyển sang tổng năng lượng phải nhân với $M$. Cách tính này chuẩn hóa sai số của từng nhánh trước khi lấy trung bình, do đó khác với việc chia tổng sai số cho tổng năng lượng của cả mini-batch. Teacher được tinh chỉnh trực tiếp bằng hàm mất mát này, tức $\mathcal L_T=\mathcal L_{\mathrm{truth}}$.
 
-Student dùng thêm chắt lọc tri thức (\emph{knowledge distillation}, KD): học từ đầu ra của teacher đã cố định, đồng thời vẫn bám kênh thật. Gọi $T_{ir}$ là đầu ra teacher trên đúng quan sát mà student nhận, bao gồm cùng trạng thái có hoặc thiếu SRS. Hàm mất mát của student được viết là
+Sau khi teacher được tinh chỉnh, trọng số và thống kê chuẩn hóa của teacher được giữ cố định để tạo đích hướng dẫn cho student. Student học đồng thời từ kênh thật và từ đầu ra teacher thông qua chắt lọc tri thức (\emph{knowledge distillation}, KD). Gọi $T_{ir}$ là dự đoán của teacher trong cùng miền chuẩn hóa và trên cùng quan sát mà student nhận, kể cả trạng thái dùng SRS hoặc không dùng SRS. Thành phần KD đo độ lệch giữa hai dự đoán này và được cộng vào hàm mất mát so với kênh thật:
 \begin{equation}
 \begin{aligned}
 \mathcal L_{\mathrm{KD}}
@@ -89,9 +89,9 @@ Student dùng thêm chắt lọc tri thức (\emph{knowledge distillation}, KD):
 \end{aligned}
 \label{eq:student-loss}
 \end{equation}
-$\operatorname{sg}$ ký hiệu dừng gradient (\emph{stop-gradient}): đầu ra teacher là đích cố định, không nhận đạo hàm để cập nhật teacher. $\lambda\ge0$ điều khiển mức khớp teacher. Mẫu số KD là năng lượng kênh thật, không phải năng lượng dự đoán teacher; hệ số của loss so với kênh thật luôn bằng 1. Hai thành phần cũng có cách giảm chiều khác nhau: truth chuẩn hóa từng nhánh rồi lấy trung bình, còn KD cộng năng lượng các nhánh trước khi chia. Trong kết quả chính $R=1$, khác biệt còn lại nằm ở cách chặn mẫu số gần 0. Loss được tính và cộng dồn ở FP32, trong miền tuyến tính; không lấy logarit dB trước khi lan truyền ngược.
+$\operatorname{sg}$ ký hiệu phép dừng gradient (\emph{stop-gradient}), giữ đầu ra teacher làm đích cố định khi tính đạo hàm. Hệ số $\lambda\ge0$ điều chỉnh mức đóng góp của KD, trong khi hệ số của $\mathcal L_{\mathrm{truth}}$ luôn bằng 1. Nhờ đó, student được hướng dẫn để khớp đầu ra teacher nhưng vẫn chịu ràng buộc trực tiếp bởi kênh thật. Cả hai thành phần được tính và cộng dồn bằng số học FP32 trong miền tuyến tính, trước mọi phép chuyển sang dB.
 
-Với $R=1$, bỏ chỉ số nhánh cho gọn, đạo hàm theo tensor dự đoán là
+Hai thành phần trong công thức~\eqref{eq:student-loss} cùng dùng kênh thật để chuẩn hóa sai số nhưng khác nhau về thứ tự gộp các nhánh thu. Thành phần truth chuẩn hóa riêng từng nhánh rồi lấy trung bình; thành phần KD cộng sai số và năng lượng kênh thật trên các nhánh của một mẫu trước khi chia. Ngưỡng $\varepsilon_E$ vì thế chặn tổng năng lượng trong KD, còn $\varepsilon_p$ chặn công suất trung bình trong truth. Với cấu hình $R=1$ của các kết quả chính, hai cách chuẩn hóa chỉ còn khác nhau ở ngưỡng chặn mẫu số khi năng lượng gần 0. Bỏ chỉ số nhánh trong trường hợp này, đạo hàm theo tensor dự đoán là
 \begin{equation}
 \frac{\partial\mathcal L_S}{\partial\widehat G_i}
 =\frac{2}{B}\left[
@@ -100,12 +100,12 @@ Với $R=1$, bỏ chỉ số nhánh cho gọn, đạo hàm theo tensor dự đo�
 \right].
 \label{eq:loss-gradient}
 \end{equation}
-Nhãn và mẫu số không phụ thuộc tham số mạng, nên gradient xuất phát từ hai độ lệch trong ngoặc. Gradient này truyền qua phép cộng $H_0+\Delta H_\theta$, head, các residual block, FiLM và stem theo Mục~\ref{sec:backpropagation}. Dữ liệu đầu vào và nhãn không được tối ưu. Teacher không nhận gradient trong giai đoạn huấn luyện student.
+Vì kênh đích, đầu ra teacher và các mẫu số đều không phụ thuộc tham số student, gradient trong công thức~\eqref{eq:loss-gradient} gồm hai đóng góp: độ lệch so với kênh thật và độ lệch so với teacher. Từ tensor dự đoán, gradient được lan truyền ngược qua phép cộng $H_0+\Delta H_\theta$ vào nhánh hiệu chỉnh, rồi qua head, các residual block, FiLM và stem để tính đạo hàm theo các tham số học được. Nhánh nội suy $H_0$ không có tham số học được; dữ liệu đầu vào, nhãn và teacher đều được giữ cố định trong quá trình này. Hình~\ref{fig:training-backpropagation} nối quá trình tính gradient với bước chặn gradient và cập nhật tham số bằng AdamW.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/training_backpropagation.pdf}
-\caption{Thứ tự huấn luyện student. Bước 0 chuẩn bị cache teacher một lần trước vòng lặp. Mỗi mini-batch thực hiện các bước 1--6 theo mũi tên: chuẩn bị dữ liệu, lan truyền tiến, tính loss, lan truyền ngược, chặn gradient và cập nhật bằng AdamW; sau đó quay lại bước 1. Teacher cố định cung cấp đích KD cùng trạng thái SRS. Khi tinh chỉnh teacher, chỉ dùng loss so với kênh thật và cập nhật tham số teacher.}
+\caption{Thứ tự huấn luyện student. Bước 0 chuẩn bị cache teacher một lần trước vòng lặp. Mỗi mini-batch thực hiện các bước 1--6 theo mũi tên: chuẩn bị dữ liệu, lan truyền tiến, tính loss, lan truyền ngược, chặn gradient và cập nhật bằng AdamW; sau đó quay lại bước 1. Teacher cố định cung cấp đích KD có cùng trạng thái dùng SRS hoặc không dùng SRS với student. Khi tinh chỉnh teacher, chỉ dùng loss so với kênh thật và cập nhật tham số teacher.}
 \label{fig:training-backpropagation}
 \end{figure}
 \FloatBarrier
@@ -122,11 +122,11 @@ Trong quá trình học student, trọng số và thống kê chuẩn hóa của
 
 Với mỗi nhóm mẫu, student thực hiện lan truyền tiến để tạo dự đoán và tính hàm mất mát, sau đó lan truyền ngược để xác định gradient theo cơ chế ở Mục~\ref{sec:backpropagation}. Gradient được tính riêng cho bước hiện tại, không cộng dồn với các bước trước. Trước khi AdamW cập nhật tham số, vector gradient của toàn bộ tham số được giới hạn chuẩn Euclid ở mức 1; nếu chuẩn vượt ngưỡng, các thành phần được thu nhỏ theo cùng một tỷ lệ. Trình tự chuẩn bị dữ liệu, tính dự đoán, tính gradient và cập nhật được minh họa ở Hình~\ref{fig:training-backpropagation}.
 
-Để chọn bộ trọng số sử dụng sau huấn luyện, mô hình được đánh giá trên tập validation mà không tính gradient hay cập nhật tham số. Teacher được chọn theo điểm $0{,}25\bar e_{\text{có}}+0{,}75\bar e_{\text{thiếu}}$ nhỏ nhất, trong đó $\bar e_{\text{có}}$ và $\bar e_{\text{thiếu}}$ lần lượt là NMSE tuyến tính trung bình khi dùng SRS và không dùng SRS. Với student, đánh giá được thực hiện sau mỗi năm epoch và điểm lựa chọn là
+Để chọn bộ trọng số sử dụng sau huấn luyện, mô hình được đánh giá trên tập validation mà không tính gradient hay cập nhật tham số. Teacher được chọn theo điểm $0{,}25\bar e_{\text{dùng}}+0{,}75\bar e_{\text{không dùng}}$ nhỏ nhất, trong đó $\bar e_{\text{dùng}}$ và $\bar e_{\text{không dùng}}$ lần lượt là NMSE tuyến tính trung bình khi dùng SRS và không dùng SRS. Với student, đánh giá được thực hiện sau mỗi năm epoch và điểm lựa chọn là
 \begin{equation}
 S_{\mathrm{val}}=\max\!\left(
-\frac{\bar e_{S,\text{có}}}{\bar e_{T,\text{có}}},
-\frac{\bar e_{S,\text{thiếu}}}{\bar e_{T,\text{thiếu}}}
+\frac{\bar e_{S,\text{dùng}}}{\bar e_{T,\text{dùng}}},
+\frac{\bar e_{S,\text{không dùng}}}{\bar e_{T,\text{không dùng}}}
 \right).
 \label{eq:validation-selection}
 \end{equation}
