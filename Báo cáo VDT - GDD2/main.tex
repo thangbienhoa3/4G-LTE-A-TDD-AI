@@ -1,0 +1,24 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\input{config/preamble}
+\begin{document}
+\input{sections/00_frontmatter}
+\input{sections/01_introduction}
+\clearpage
+\part{Cơ sở lý thuyết}
+\input{sections/02_theory}
+\input{sections/02a_network_layers}
+\input{sections/02c_simd_theory}
+\clearpage
+\part{Phương pháp và triển khai}
+\input{sections/03_method}
+\input{sections/02b_architectures}
+\input{sections/03a_avx2}
+\input{sections/04_implementation}
+\clearpage
+\part{Kết quả và đánh giá}
+\input{sections/05_results}
+\input{sections/06_discussion}
+\input{sections/07_conclusion}
+\input{references/references}
+\end{document}

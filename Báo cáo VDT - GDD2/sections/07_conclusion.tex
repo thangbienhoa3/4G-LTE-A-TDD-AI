@@ -1,0 +1,12 @@
+% !TEX root = ../main.tex
+\clearpage
+\section{Kết luận và hướng phát triển}
+Phương pháp sử dụng mô hình ước lượng kênh PUSCH từ hai DMRS và SRS tùy chọn, có chuẩn hóa chung và quy tắc mask để xử lý thiếu quan sát. Teacher được tinh chỉnh bằng NMSE so với kênh thật. Student xử lý một chiều theo tần số, được huấn luyện bằng NMSE và thành phần khớp đầu ra teacher đã cố định; checkpoint được chọn riêng bằng validation. Trên tập kiểm thử 25 PRB, student đạt NMSE $-15{,}6269$ dB khi có SRS và $-15{,}0280$ dB khi thiếu SRS. Bộ thực thi CPU giữ nguyên đầu ra student và đạt p50 khoảng $191\,\mu$s cho phần gọi ORT ở cấu hình đã kiểm chứng.
+
+Benchmark LTE pilot-only 100 PRB trên 54.000 mẫu bổ sung kết quả student đạt NMSE $-17{,}0824$ dB khi có SRS và $-16{,}6831$ dB khi thiếu SRS, giảm lỗi tuyến tính trung bình tương ứng $5{,}080\%$ và $3{,}231\%$ so với teacher. Đường ONNX động đạt p50 khoảng $1{,}53$ ms tính cả chuẩn bị và khôi phục đầu ra. Các kết quả này mở rộng chứng cứ sang allocation 100 PRB, nhưng chưa xác nhận giải mã dữ liệu, mọi cấu hình kênh hoặc hiệu năng AVX2 tại băng thông này; student vẫn kém teacher ở một số nhóm đã nêu.
+
+Hướng phát triển tiếp theo là tích hợp mô hình vào chuỗi thu PUSCH của FlexRAN. Điểm kết nối dự kiến nằm sau bước tạo ước lượng LS tại DMRS và trước cân bằng kênh. Lớp giao tiếp cần lấy đúng allocation và nhánh thu, chuẩn hóa quan sát, tạo tensor đầu vào rồi chuyển đầu ra mạng về đơn vị và layout mà bộ cân bằng sử dụng.
+
+Giai đoạn đầu nên chạy song song với bộ ước lượng hiện có để đối chiếu trên cùng tín hiệu thu. Cần xác nhận thứ tự I/Q, stride, scale, cách liên kết SRS và nguồn noise/Doppler. Khi đầu vào không hợp lệ hoặc suy luận không đáp ứng thời hạn, chuỗi thu tiếp tục dùng kết quả ước lượng truyền thống.
+
+Sau khi giao tiếp dữ liệu đã đúng, đo thời gian từ chuẩn bị đầu vào đến khi bàn giao kênh cho bộ cân bằng trên CPU mục tiêu. Kết quả tích hợp cần được đánh giá bằng độ trễ p95/p99, BLER và thông lượng giải mã thành công. Chỉ bật mô hình cho cấu hình đã kiểm chứng; các cấu hình khác giữ đường ước lượng hiện có.

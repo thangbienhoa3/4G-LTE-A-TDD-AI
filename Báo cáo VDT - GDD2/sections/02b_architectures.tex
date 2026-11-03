@@ -1,0 +1,143 @@
+% !TEX root = ../main.tex
+\clearpage
+\section{Kiến trúc mô hình ước lượng kênh}
+\label{sec:architectures}
+Teacher và student được huấn luyện bằng các hàm mất mát ở Mục~\ref{sec:project-loss}. Hai mô hình cùng ước lượng kênh từ hai vị trí DMRS, kết hợp SRS khi có quan sát hợp lệ. Điểm khác nhau nằm ở cách tổ chức thông tin pilot bên trong mạng. Teacher biểu diễn mỗi đặc trưng trên một lưới gồm $K$ sóng mang con và hai cột pilot, rồi dùng convolution hai chiều để liên kết các vị trí trên lưới này. Student đưa giá trị tại hai pilot vào các kênh đặc trưng riêng ngay từ đầu, trộn chúng qua stem và tiếp tục xử lý bằng convolution một chiều theo tần số. Vì vậy, student vẫn nhận thông tin của cả hai pilot nhưng không duy trì một trục pilot riêng trong backbone. Cả hai cấu hình được so sánh đều có 32 kênh ẩn, bốn residual block và bộ sinh hệ số FiLM tuyến tính.
+
+Để thấy rõ phép gộp này, xét một nhánh thu và một sóng mang con. Mỗi pilot cung cấp bốn đại lượng DMRS: phần thực, phần ảo, log-noise và log-power. Teacher xếp chúng vào bốn hàng với hai cột tương ứng hai pilot. Năm đặc trưng SRS gồm phần thực, phần ảo, mask, log-noise và log-power đã được gate bằng mask; cùng với Doppler chuẩn hóa, chúng được dùng chung ở cả hai cột. Do đó, tensor teacher có dạng $[N,10,K,2]$, với $N=BR$.
+
+Student chỉ trải phần DMRS từ bốn loại tại hai pilot thành tám kênh, rồi nối thêm năm kênh SRS và một kênh Doppler. Số kênh đầu vào vì thế là $4\times2+5+1=14$, tạo tensor $[N,14,K]$ như Hình~\ref{fig:pilot-packing}. 
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/pilot_packing.pdf}
+\caption{Cách tổ chức cùng quan sát ở hai mô hình. Hai cột DMRS trở thành tám kênh ở student; SRS và Doppler chỉ cần một bản. Sơ đồ xét một sóng mang con, áp dụng giống nhau cho toàn bộ $K$ vị trí.}
+\label{fig:pilot-packing}
+\end{figure}
+\FloatBarrier
+
+\subsection{Luồng xử lý tổng quan}
+\label{sec:network-flow}
+Hình~\ref{fig:network-overview} tiếp nối cách biểu diễn quan sát đã giải thích ở Hình~\ref{fig:pilot-packing}: Conv2D xử lý lưới tần số--pilot của teacher, còn Conv1D xử lý trục tần số sau khi student đưa pilot vào kênh đặc trưng. Khác biệt này quyết định nơi thông tin hai pilot bắt đầu được trộn. Stem $1\times1$ của teacher chỉ trộn đặc trưng tại từng cột; depthwise $3\times3$ trong block mới nối các tần số lân cận và hai cột pilot. Stem kernel 1 của student đã có thể trộn cả hai pilot tại cùng sóng mang con. Student vì thế vẫn dùng đủ hai pilot để dự đoán kênh theo thời gian.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/network_overview.pdf}
+\caption{Luồng xử lý tổng quan của teacher và student. Teacher ghép hai vector pilot trước head; student đưa trực tiếp đặc trưng một chiều vào head. Cả hai cộng hiệu chỉnh với $H_0$.}
+\label{fig:network-overview}
+\end{figure}
+\FloatBarrier
+
+Sau stem, cả hai mạng có 32 kênh ẩn. Bốn block dùng dilation tần số $d=1,2,4,8$. Theo công thức~\eqref{eq:dw}, kernel ba điểm lấy mẫu tại $k-d,k,k+d$: block đầu khai thác lân cận sát nhau, các block sau kết hợp đặc trưng ở khoảng cách rộng hơn. Trong bài toán này, các quan sát kênh trên những sóng mang con gần nhau cung cấp thông tin liên quan để học hiệu chỉnh nhiễu và biến thiên theo tần số. Dilation giúp mở rộng miền kết hợp thông tin đó mà vẫn giữ số phần tử kernel và $K$ vị trí đầu ra. Teacher chỉ giãn theo tần số; chiều pilot luôn có dilation bằng 1. Chỉ số $d$ không biểu thị khoảng cách thời gian giữa hai DMRS.
+
+Xét riêng các đường qua tích chập, stride bằng 1 và bỏ qua phụ thuộc do chuẩn hóa/ngữ cảnh, độ rộng vùng đầu vào có thể ảnh hưởng tới một vị trí sau bốn block là
+\begin{equation}
+L_{\mathrm{conv}}=1+2(1+2+4+8)=31.
+\label{eq:frequency-span}
+\end{equation}
+Tại vị trí đủ xa biên, các đường này nối được các chỉ số từ $k-15$ đến $k+15$; với khoảng cách sóng mang con 15 kHz, hai đầu cách nhau 450 kHz. Nếu cả bốn dilation đều bằng 1 thì độ rộng tương ứng chỉ là chín vị trí. Đây là phạm vi nối qua các lớp tích chập, không phải giới hạn phụ thuộc của toàn mạng: GroupNorm của teacher tính thống kê trên cả lưới, còn ngữ cảnh FiLM chứa các giá trị trung bình toàn lưới. Gần biên, một phần vùng quan sát là padding. Dãy dilation đã chọn tạo nhiều mức khoảng cách trong cùng backbone; chưa có thí nghiệm thay riêng dãy này để kết luận nó tối ưu hay trùng với băng thông tương quan của kênh.
+
+Sau bốn block và FiLM, teacher vẫn có tensor $[N,32,K,2]$: tại mỗi sóng mang con còn hai vector 32 phần tử gắn với hai vị trí pilot. Mạng nối hai vector theo chiều kênh thành $[N,64,K,1]$ để head $1\times1$ có thể phối hợp chúng và dự đoán hiệu chỉnh cho toàn bộ 14 symbol. Phép nối giữ cả hai vector, không lấy trung bình và không tạo thêm quan sát. Student lúc này có $[N,32,K]$; thông tin hai pilot đã được trộn từ stem nên head kernel 1 nhận trực tiếp 32 kênh, không còn trục pilot để ghép. Cả hai head tạo 28 kênh, được diễn giải thành hai thành phần thực/ảo trên 14 symbol, rồi đổi thứ tự trục về $[B,R,2,K,14]$. Việc đổi shape này chỉ sắp xếp các giá trị head đã dự đoán. Cuối cùng, hai mạng cùng cộng hiệu chỉnh vào $H_0$ theo công thức~\eqref{eq:residual}; 14 symbol đầu ra khác với 14 kênh đặc trưng đầu vào student.
+
+\clearpage
+
+\subsection{Cấu trúc và vai trò residual block}
+Hình~\ref{fig:residual-blocks} tách các phép toán trong một block. Đường tắt chuyển đầu vào đến phép cộng residual. Nhánh convolution tạo phần biến đổi đặc trưng, sau đó FiLM điều chỉnh theo điều kiện kênh.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/residual_blocks.pdf}
+\caption{Các lớp trong residual block của hai mạng. Phép cộng residual diễn ra trước FiLM; các hệ số FiLM được sinh từ vector ngữ cảnh $z$.}
+\label{fig:residual-blocks}
+\end{figure}
+\FloatBarrier
+
+Các phép depthwise, pointwise, chuẩn hóa, kích hoạt và residual đã được định nghĩa ở Mục~\ref{sec:layers}. Trong hai block đang xét, cặp pointwise mở rộng rồi thu hẹp $32\rightarrow64\rightarrow32$ kênh, nhờ đó đầu ra nhánh biến đổi có cùng shape với đường tắt để cộng residual. Khác biệt về thứ tự chuẩn hóa và kích hoạt được thể hiện ở Hình~\ref{fig:residual-blocks} và các công thức dưới đây. FiLM được áp dụng sau phép cộng residual, trước khi chuyển sang block tiếp theo.
+\clearpage
+
+\subsection{Teacher: giữ riêng hai cột pilot}
+Teacher sử dụng backbone lớn đã fine-tune cho SRS tùy chọn. Với đầu vào được đóng gói như Hình~\ref{fig:pilot-packing}, các nhánh thu được xử lý độc lập với cùng weights sau khi gộp $B,R$ thành $N=BR$.
+
+Stem là convolution $1\times1$, biến đổi $10\rightarrow32$ kênh. Bốn block sử dụng cùng cấu trúc nhưng weights riêng và dilation tần số lần lượt là 1, 2, 4, 8:
+\begin{equation}
+\begin{split}
+u&=\operatorname{DW}_{3\times3,d}
+       (\operatorname{SiLU}(\operatorname{GN}(x))),\\
+v&=\operatorname{PW}_{32\rightarrow64}(u),\\
+r&=x+\operatorname{PW}_{64\rightarrow32}
+       (\operatorname{SiLU}(v)),\\
+h&=(1+\gamma(z))\odot r+\beta(z).
+\end{split}
+\label{eq:teacherblock}
+\end{equation}
+GN là GroupNorm với một group. Dilation theo chiều pilot bằng 1; padding giữ kích thước $K\times2$. Kernel vẫn là $3\times3$ dù chỉ có hai cột pilot, nên những phần đi ra ngoài hai cột được đệm 0. Đầu ra FiLM trở thành đầu vào block tiếp theo.
+
+Phép ghép pilot, head và đổi shape đầu ra tuân theo luồng ở Mục~\ref{sec:network-flow}. Teacher có 21.756 tham số học.
+
+\subsection{Student: gộp pilot trước backbone một chiều}
+Student giữ nguyên tensor ở giao diện công khai và dùng cách đóng gói một chiều ở Hình~\ref{fig:pilot-packing}. Stem Conv1D kernel 1 biến đổi $14\rightarrow32$ kênh theo luồng đã giải thích ở Mục~\ref{sec:network-flow}.
+
+Bốn block có dilation 1, 2, 4, 8, mỗi block thực hiện
+\begin{equation}
+\begin{split}
+u&=\operatorname{ReLU}\!\left(
+       \operatorname{BN}(\operatorname{DW}_{3,d}(x))\right),\\
+v&=\operatorname{ReLU}\!\left(
+       \operatorname{PW}_{32\rightarrow64}(u)\right),\\
+r&=x+\operatorname{PW}_{64\rightarrow32}(v),\\
+h&=(1+\gamma(z))\odot r+\beta(z).
+\end{split}
+\label{eq:studentblock}
+\end{equation}
+Depthwise gốc không có bias; bias xuất hiện sau khi gộp BatchNorm ở bản export. Đường head và cộng baseline được trình bày ở Mục~\ref{sec:network-flow}. Student có 20.092 tham số trước gộp BatchNorm.
+
+\begin{table}[htbp]\centering\small
+\caption{So sánh kiến trúc teacher và student.}
+\label{tab:architecture}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}\toprule
+Thành phần & Teacher & Student \\\midrule
+Tensor sau đóng gói & $[N,10,K,2]$ & $[N,14,K]$\\
+Stem & Conv2D $10\rightarrow32$, $1\times1$ & Conv1D $14\rightarrow32$, kernel 1\\
+Depthwise & Kernel $3\times3$ & Kernel 3\\
+Chuẩn hóa & GroupNorm trước depthwise & BatchNorm sau depthwise\\
+Kích hoạt & SiLU & ReLU\\
+Pointwise mỗi block & $32\rightarrow64\rightarrow32$ & $32\rightarrow64\rightarrow32$\\
+Điều kiện hóa & FiLM sau residual & FiLM sau residual\\
+Head & Ghép pilot, $64\rightarrow28$ & $32\rightarrow28$\\
+Tham số học & 21.756 & 20.092\\
+MAC Conv/Linear & 11.252.224 & 5.434.624\\\bottomrule
+\end{tabularx}
+\par\smallskip{\footnotesize MAC tính tại $B=R=1$, $K=300$, trước các tối ưu thực thi. \par}
+\end{table}
+
+Theo cách tổ chức đã giải thích ở Mục~\ref{sec:network-flow}, student giảm số vị trí backbone phải xử lý từ $2K$ xuống $K$. Bảng~\ref{tab:architecture} tổng hợp cấu hình; phần dưới lượng hóa hệ quả về tính toán. Chất lượng ước lượng sau thay đổi vẫn cần được đánh giá bằng kết quả thực nghiệm.
+
+Theo cách đếm MAC ở Mục~\ref{sec:layers}, Bảng~\ref{tab:mac-breakdown} xét $B=R=1$, $K=300$; lớp tuyến tính sinh FiLM được tính một lần mỗi nhánh thu.
+
+\begin{table}[htbp]\centering\small
+\caption{Phân rã MAC của các lớp Conv/Linear trước tối ưu thực thi.}
+\label{tab:mac-breakdown}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}\toprule
+Thành phần & Teacher & Student \\\midrule
+Stem & 192.000 & 134.400\\
+Depthwise trong bốn block & 691.200 & 115.200\\
+Hai pointwise trong bốn block & 9.830.400 & 4.915.200\\
+Head & 537.600 & 268.800\\
+Linear sinh FiLM ($4\times256$) & 1.024 & 1.024\\\midrule
+Tổng MAC & 11.252.224 & 5.434.624\\
+FLOP quy đổi ($2\times\mathrm{MAC}$) & 22.504.448 & 10.869.248\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Chẳng hạn, stem teacher cần $300\times2\times10\times32=192.000$ MAC, còn stem student cần $300\times14\times32=134.400$ MAC. Dù số kênh vào tăng từ 10 lên 14, số vị trí xử lý giảm một nửa nên chi phí stem vẫn giảm 30\%. Trong các block, pointwise giảm một nửa do chỉ còn $K$ vị trí; depthwise giảm sáu lần do đồng thời bỏ một chiều pilot và đổi kernel từ chín xuống ba phần tử. Head giảm một nửa vì nhận 32 thay cho 64 kênh sau ghép pilot. Pointwise chiếm phần lớn tổng MAC, nên việc giảm số vị trí ở nhóm lớp này đóng góp chính vào mức tiết kiệm.
+
+Tổng cộng, student dùng khoảng 48,30\% số MAC Conv/Linear của teacher, tức giảm 51,70\% hay ít hơn khoảng 2,07 lần. Nếu tính một phép nhân và một phép cộng là hai phép toán dấu phẩy động, các tổng tương ứng là khoảng 22,50 và 10,87 triệu FLOP cho một lần suy luận trong phạm vi các lớp đã đếm. Tỉ lệ so sánh không đổi khi chuyển từ MAC sang FLOP theo quy ước này. FLOP là lượng phép toán, còn FLOP/s (thường viết FLOPS) là tốc độ thực hiện phép toán trong một giây; bảng không đo thông lượng FLOPS của CPU.
+
+Các tổng trên chưa bao gồm cộng bias, chuẩn hóa, hàm kích hoạt, phép áp dụng gain/bias FiLM, tạo đặc trưng và nội suy đường cơ sở. MAC depthwise teacher đếm đủ kernel $3\times3$, kể cả các vị trí chạm padding ở biên hai cột pilot; runtime có thể xử lý chúng khác nhau. Vì vậy, đây là phép so sánh khối lượng tính toán danh nghĩa của Conv/Linear, không phải số lệnh phần cứng hay cam kết student nhanh hơn 2,07 lần. Thời gian thực thi còn phụ thuộc cách bố trí bộ nhớ, khả năng gộp lớp và thư viện tính toán, được xem xét riêng ở phần kết quả CPU.
+
+\subsection{Ngữ cảnh điều kiện hóa FiLM}
+Vector ngữ cảnh của mỗi mẫu/nhánh thu gồm bốn đại lượng:
+\begin{equation}
+z=\left[\overline{\log(1+\widetilde\nu_D)},\
+\overline{\log(1+\widetilde P_D)},\ f_D/300,\ \overline m\right]^\mathsf T.
+\end{equation}
+Hai thành phần đầu là trung bình log-noise và log-power DMRS sau chuẩn hóa; $f_D$ có đơn vị Hz, $m$ là mask SRS. Lớp tuyến tính $4\rightarrow256$ sinh bốn cặp gain/bias cho bốn block, mỗi block 32 kênh. Teacher dùng chung hệ số trên cả hai cột pilot; student dùng chung theo trục tần số.

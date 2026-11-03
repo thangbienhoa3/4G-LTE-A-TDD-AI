@@ -1,0 +1,2124 @@
+{
+  "run": "artifacts\\results\\optional_srs_lte_full_20261101",
+  "command": "src/benchmarks/benchmark_optional_srs_physical.py --data matlab/data/lte_benchmark --output artifacts/results/optional_srs_lte_full_20261101 --rounds 5 --warmup 3 --timing-rows-per-scenario 16",
+  "environment": {
+    "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.10",
+    "numpy": "1.26.4",
+    "onnxruntime": "1.30.0"
+  },
+  "measurement": {
+    "boundary": "contiguous physical arrays already in Python memory through restored physical complex64 output",
+    "excludes": "file I/O, MATLAB transfer, session setup, warmup, receiver LS formation",
+    "row_limit": null,
+    "timing_rows_per_scenario": 16,
+    "rounds_per_row_mode": 5,
+    "warmup_per_row_mode": 3,
+    "threads": 1,
+    "spinning": false,
+    "output_buffers": "reused, caller consumes before next call"
+  },
+  "routes": {
+    "1200": {
+      "route": "fallback_excluded",
+      "workspace_mode": "dynamic_bound",
+      "runner_capability": "static_avx2_executor_bound",
+      "reason": "Verified exact-output AVX2/FMA executor for Rx=1,K=300"
+    }
+  },
+  "verified_files": [
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0001.h5",
+      "sha256": "61cde5a7bd46f7c193907da8d47b51eddc3d9174e0739343285d06aec1e6f2df"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0002.h5",
+      "sha256": "fac541a2c5c97ffb69a24cc3a2c2151abf0be3154b20edec6514315798d3c930"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0003.h5",
+      "sha256": "dd3948867f068da5215a77af4548772b19e77c77b4fdad1d4298920f27e05101"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0004.h5",
+      "sha256": "d6399f2de2214444df40d35abcfc7cc10921c51a53d4ba5f8f7b28d099f1e5df"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0005.h5",
+      "sha256": "64962223e4a05572c6ae91f4e63f91fbfe43dedf5dd9412452e521f1ba579ae4"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0006.h5",
+      "sha256": "e895c3a0194f2e959499e5ce4d3f175ca39bde62c9b8a05b6f183c5d83cb511c"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0007.h5",
+      "sha256": "0cc205a4bdb997e8d01be704c5f61f690e13d79fa5a6d5805a73b5ae57901fcf"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_0Hz\\test_bw20_part0008.h5",
+      "sha256": "50e97d66a5e81c46b4d1890cf36cdc5d6c53937bdd8c1a2cd36a5237704573f4"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0001.h5",
+      "sha256": "67e03d3cabd977c8ad0e323502fe23d5c377c3124a5fc257ed2ce7d98ca2ae17"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0002.h5",
+      "sha256": "0516cc1233dde7cf73f810c5ad26ca86d8187d0a45fcc274a462b3e80265f2e7"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0003.h5",
+      "sha256": "76472f46c835af31574ead6ede7c1a8128e7ff44efa9e95d036f5c019ca2b95a"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0004.h5",
+      "sha256": "c45870860fcdc1464d18c398c52b0ea62121f26b49f590be675aa82eaa5b60ea"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0005.h5",
+      "sha256": "d84bb9a90975145996ccb55eda19e10dbe9e0da56a93bb85914b57880a146ab2"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0006.h5",
+      "sha256": "d43a4d9cddc33222bb771d6d28d28e81b540bad53d0d627fd969a0a6f709b1fd"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0007.h5",
+      "sha256": "56966fabc16beba2c1f251e3d5a4226fd7c58ba044f19900664405e614f2b84b"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_100Hz\\test_bw20_part0008.h5",
+      "sha256": "6863293a465e40caecdedb125ecea128dcf0d5e8d274e6cfda5bec118ec12c5e"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0001.h5",
+      "sha256": "35d377e7cc4263d225353156ca9607ad649a9acc05efd6c980ccbeadef2811c7"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0002.h5",
+      "sha256": "e6525d9fb2c0d3ef83b348b8a0fb315e1537a54b269be91f9767d50b88d25b70"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0003.h5",
+      "sha256": "49fb54cdcac51206c7ca90fb7793185e04c3c2c9f1431f428d205fdba9842a66"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0004.h5",
+      "sha256": "d4a658c6a14203421d9232c4ea0cabeb9c1aee14b7dea9e3e9be0bd6dcb552ee"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0005.h5",
+      "sha256": "61a67940136e3a76f36aa94d963bb1364a5ddaa5d24e66b34d850f83a4c8ec7a"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0006.h5",
+      "sha256": "93f9a2927e985de1c39bfad30890e029f24442dc814533affd590b46e6a4c6ef"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0007.h5",
+      "sha256": "3f981ebbb2e68e2535b9e3b9dbca318ade6d44e5f459f13e7d0679e326dd3204"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_300Hz\\test_bw20_part0008.h5",
+      "sha256": "4a835744f14b3eef8c333b3b52d61831b70e879839b0144873843c96a1ff8347"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0001.h5",
+      "sha256": "f4792a87e06e3afcf7dd73a3322c1d2c476db422954868745f82134c13bd0e77"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0002.h5",
+      "sha256": "310fccbc39cbb7134e7e61e42062270413b89a9d4144f6d392200828c2159203"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0003.h5",
+      "sha256": "1e1834b824f96e116cb1552b6072ae1f01f3ec3badffa9d4def7ada5443909a3"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0004.h5",
+      "sha256": "c6968586b58887414ea8e4ea6ddf2b00df318345cc04262a60115603d8338c45"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0005.h5",
+      "sha256": "6a33135948c170943cbf13000e145f6a6ecaf45c5e48d22374c3867ad8ca3746"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0006.h5",
+      "sha256": "666345eae5f06aab1ca8e124b096bdbf88bfa09b32a2e3bb0bbb7e356848a7c1"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0007.h5",
+      "sha256": "212d9b24314ee9a03f309f61947c8dc0e7bff11847751f75b1c7687c93f0f6a5"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_30Hz\\test_bw20_part0008.h5",
+      "sha256": "ac9c3f524e3903598f4a23fe224fbaee7b736bc934e32b228e68430927ef32ba"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0001.h5",
+      "sha256": "2aeb30a8204ac4aa2927ab77b713b3b1b5db274b528b5fa049d48a3bc81a7f50"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0002.h5",
+      "sha256": "20be341046886cfa382204b18b345efe57d73e040c4d6685ed6b51c10e5a6016"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0003.h5",
+      "sha256": "e42ffac7d7d437744b67ee7d41f42d4c6501402ddd56bde6b1ad190ef1394e53"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0004.h5",
+      "sha256": "207558e5d5075cad11fc20b80176ba75a2a026eda585762fd86818769701d743"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0005.h5",
+      "sha256": "d156d4c0fdaa1257d06d769888431ee7805611a0b0413be83c2aeb852653059d"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0006.h5",
+      "sha256": "3d37e19e3c3932877be816182a955e6b6b2835e30647fc11c5db2f1f01faf742"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0007.h5",
+      "sha256": "5572bee6cdf3b27a19c40c239b83b575f9935c5b083254d11664b497295a8f07"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EPA_doppler_5Hz\\test_bw20_part0008.h5",
+      "sha256": "5e6d334a8c41b7aa9a41f51b9c6c8897be1a6aa344d082fac6f78f362f62136f"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0001.h5",
+      "sha256": "cffe4ed44a5140ec03413f016770bf6740c85d92d0fcbd732e5a62c18022faca"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0002.h5",
+      "sha256": "b28a5e58642d6dbd3075df87470dabd59e85aa3b6c2c18c91c38be65e09c5376"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0003.h5",
+      "sha256": "b025a62b8453c74f8459cd830e2615cfa284e117eb1f206de0ec7508107e8700"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0004.h5",
+      "sha256": "ddf345b2d8c212b05e87c4269a39f5a002045fd71135eaf8af24fbc5fb7ec974"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0005.h5",
+      "sha256": "d2d072c0a6c851fc05a4bf8c04a63df5f9c1d75858cc09f5d880eea206234522"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0006.h5",
+      "sha256": "44d0a75bbc9b1efb79590a4271d76ef1f950d7b4d20dd1a117df89492c0822f3"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0007.h5",
+      "sha256": "0a70a704de1cce105d1bf0ee69214c727c2bd3ec728c127d87c3cabbe938d212"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_0Hz\\test_bw20_part0008.h5",
+      "sha256": "10341b549904d740247684e3555261837c0a2ffb6ce4c4db7b03c021088a193a"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0001.h5",
+      "sha256": "b2321ce7b5fc8aefdd39f09011521fe8403fcdc4e85485758e69fea9f89cb57c"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0002.h5",
+      "sha256": "89ae1bd1d94cde45d49464bd79db8c08d3e845cad00c1a52d5d74afddc733be2"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0003.h5",
+      "sha256": "3a2a0a79bd1462fed74739f90c45b2e4d79ada6f5670ed2a993b2d9a3e815ddf"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0004.h5",
+      "sha256": "505590dc289334b4115c65aa6e80b29014f40d511e63b62bbe1362f9e3b76029"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0005.h5",
+      "sha256": "821fa13f4362fb7e327b1b478efc4013326ba9d0f73f491a9a25acc92146439f"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0006.h5",
+      "sha256": "8794aedaf6c54a64695736bc076f5e3e385330be4e813e00a280f5912d0e4565"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0007.h5",
+      "sha256": "29d97c7923cedbd4526f641f85428000d231f995a5c54df388fbee093988b1f6"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_100Hz\\test_bw20_part0008.h5",
+      "sha256": "1c0ec39d96d536ef2de6aa6456ea0f957bc00b360e2dd4c671fa6501b4ace406"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0001.h5",
+      "sha256": "a7e88668f65373c9c0ee28685225511e291b419da01f347c9db6c214451a55a1"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0002.h5",
+      "sha256": "e8b2256f524f885dca3ca80fbe313176ce6947aa260c42f42d61913deab363b0"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0003.h5",
+      "sha256": "72e76288fcc2668b83712abdd9d4cd4a3865aa7d37bafd6728f4980196869e0e"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0004.h5",
+      "sha256": "28844054ff55c8b03f82fd6e88fa17a697af3df938a9a5bfe6a08ea3407ade33"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0005.h5",
+      "sha256": "7186edf478b6c5bff83fe9950e3cab555aad8d258fa89a2633449189c3816701"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0006.h5",
+      "sha256": "a1888b41a4aa92fb92e07ae0ceb3f1e2a758a5994605e5a626c5d0c3b2907f32"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0007.h5",
+      "sha256": "94c26a2dc1f28bddc918b183bb2cf86a4dfef9fa55315203c8feb6933b4f9369"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_300Hz\\test_bw20_part0008.h5",
+      "sha256": "bbd492d95445cbc529bb85d3d309ea6577788de7fb28fbab32d08fab52e55f03"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0001.h5",
+      "sha256": "4b5e72926f7dcae07d9a591f546df3226ea3b3ba9b65e410501a30a25cec334d"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0002.h5",
+      "sha256": "c31594bc180938dd7e5cc1c6ab96f292fe8609c728afbc8ba892845c3d6b7088"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0003.h5",
+      "sha256": "39f2b62ca27d509eac4088a0d6332818165743241112f26f3215dc5e73cb6aa3"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0004.h5",
+      "sha256": "2eac1f75ff4467c462ed8204ae83a90e5c95809359f5c9398403def735d9251a"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0005.h5",
+      "sha256": "e49cdfd5e48cd0a4f44c2fac23d06593542417ea7e8416fe3575fbc3c3324ee9"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0006.h5",
+      "sha256": "aea991dd820b15b1f1934f675b07ee153fe2e9c79998747412d06841a6c93796"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0007.h5",
+      "sha256": "a9a87b73b1d92941ef0cf55ae21ddac273f107ce2bc15f5c9a919af4603ad068"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_30Hz\\test_bw20_part0008.h5",
+      "sha256": "7f65182ecd0c2250be3c9993ac7da591b74f1760096d81a165d55ad0e651e5a2"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0001.h5",
+      "sha256": "d09cf17f36e04443fb9f7a96af3facd2705aefff760f498e992b410bb1881cad"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0002.h5",
+      "sha256": "f50e720260e983f0088562e1171144651a3f8e70f44987727b147091bb50e7d8"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0003.h5",
+      "sha256": "11264906fa01552f53dec87201426ff4443bcd0d90a4f512579923eb6137ad90"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0004.h5",
+      "sha256": "b8999c7f0e2774a2a7b1cd9c000ace6d08cd64960f1c0a3ecd5b36fe6cdc2f49"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0005.h5",
+      "sha256": "706128711677d707f7d2615e26624406be000c3d23e4522d2abaf2f64ca7509d"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0006.h5",
+      "sha256": "c2f02e0b1e537f8cb857cf715f3a25e26642898f3a1e74c1745e77584091fed5"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0007.h5",
+      "sha256": "dfcf6df2000ee2481f39283afc1a5fab1e02d277afad6061ecb907ecd2299ca6"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\ETU_doppler_5Hz\\test_bw20_part0008.h5",
+      "sha256": "62c638c5e5aaf2960bc8f9fa3ff118f5a49aa70cc5215e73d977c84fad55b471"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0001.h5",
+      "sha256": "714af35c8717ddc1dc8a0bf1bf23aca7b6240e2c78749f8e823b2b900b243013"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0002.h5",
+      "sha256": "d3a3e4cb4f80aff1e3ed67c6257cecb304fdda85ab5a8abd3ac8b480bf0a5165"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0003.h5",
+      "sha256": "01cdfa1628c7fe0cbfb620b5f978a39974df2c7f92dccc1b3b451662cce104a7"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0004.h5",
+      "sha256": "102ef69d1b9e3e4220538accdd32b29c71c3f60ba773e69eb0a22e397069e633"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0005.h5",
+      "sha256": "91b1fcae694dc3b74d0d7a47d097b874a353c2dd522fdb1bef5de8f81ed4d7fc"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0006.h5",
+      "sha256": "d2aae9df30e77611a1f818023f586df236d639f35d0b2f2d8957659fe2899200"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0007.h5",
+      "sha256": "1b53a5742a0f19e721dc532b9c46810e9f32e76306a91e74e0a544b18800e687"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_0Hz\\test_bw20_part0008.h5",
+      "sha256": "2734e343e438aa074aa10726b80d93e35b6ce550d4118fc41689fedad6e801b1"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0001.h5",
+      "sha256": "1d66181196ff7dbe0416f1b47bb85763dca4bd3aa3e3b20dd87d000f842fe87c"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0002.h5",
+      "sha256": "7c56d0fcee73a86eb9fd63996f559817a25c9305517936fe1456d1299c69bb75"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0003.h5",
+      "sha256": "bcac9a73a6dfd734b09cbcb4b3bcd62c6e4f07ab5edb6fbd5b79bbe4bd193022"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0004.h5",
+      "sha256": "a58a716059253ac8e60c2596cba33b501fdd436b83ddf337d23e26c908f4d586"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0005.h5",
+      "sha256": "475ce58dab5ae35ee30a0a189453798d15020dcd3f813a078f2a37a1f8e292b3"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0006.h5",
+      "sha256": "4d7b1b3e4e8ba3162645acbddde09a4a5741ae3dd3b6f861b890a4781d554d4b"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0007.h5",
+      "sha256": "b7dfafd0f45396dea41243b0e5a9f28ccb2ed82d894499d81c95f7214aaede1a"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_100Hz\\test_bw20_part0008.h5",
+      "sha256": "bb8a5cdf0f423a47c29c434f8607b0d413adef3f7c27625feb10ca2ad3aa151d"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0001.h5",
+      "sha256": "91914010c8148632b8997427e9c3b7ed133c5be5ac2e8670ba2d27dcc06c7eea"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0002.h5",
+      "sha256": "4b5cdb179e4a2d3a69cc2ead8d38bc47080c3dceccc0cf4433c63022a9a82a9f"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0003.h5",
+      "sha256": "a04d94e8efe1c4c34aba30200034ea95f280d889c5d241401727180b0fcaeba5"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0004.h5",
+      "sha256": "0d305eb147531e8dafe6f6b04466bf07df5b381de256ca509a1767b435dcca4b"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0005.h5",
+      "sha256": "2709cc7b040fb91531b0ea7de930add18d1466fb9e01df57849479edbe736dc6"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0006.h5",
+      "sha256": "e5adeeac97067b28eefb475233735d046a2aa71229e3ba2bf15e1c8a5d9ec652"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0007.h5",
+      "sha256": "da1b1dc2faf5e9e1aca02ae3105f513572b795c862e4ea67d3452b28ce60a17e"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_300Hz\\test_bw20_part0008.h5",
+      "sha256": "4c36e07bbd600e68b88630442cf159bd1c31a6811c3fb6f5952bc55f88f8c1a4"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0001.h5",
+      "sha256": "89d5cb388ab995ef63d677a59ecfb047f39ef7c4791985a018796f86ba5f20fb"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0002.h5",
+      "sha256": "49eaf5c39c9df07359504fa8193749e52190c60c9ae989e58e99f63f0edd23db"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0003.h5",
+      "sha256": "27cebbebdb324eeccc0269e04c1757f67ce5d18ba05e19b8bb1dcece8aae4d72"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0004.h5",
+      "sha256": "85762ddd02d495bf5da34ec4cc0689afae5e50fe6832bc3ad8afaf9c2014f74b"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0005.h5",
+      "sha256": "f18bf14f82eb8a547f2d5a929d985673ec275001b02da05856b975a031eadfae"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0006.h5",
+      "sha256": "e291cb00daccf4f6ca9953d4f66047e2614c7418f5e9bbe8a051685934bc23ea"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0007.h5",
+      "sha256": "3297a4d747e1f341bfb3bfe8581651ccf93e02f053e7bb444cd37de07db7a80f"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_30Hz\\test_bw20_part0008.h5",
+      "sha256": "dbbade8493ff45fb2404c36d8f38b8eaca2358546d50b7fb0b6e8861da84c445"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0001.h5",
+      "sha256": "539ed1119b0c35c0424dde7da45ea9575971c4806a3596265214a6ae35dbeaa4"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0002.h5",
+      "sha256": "60d1dffa3233f5b2dde35c5c216159ed89217c3449d9db108f48c0f06700199e"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0003.h5",
+      "sha256": "0206ace8cfeb43fb3b3b34237f83a9d1292c20b952f18148a89a38fe39515cea"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0004.h5",
+      "sha256": "ade65f1e15675c40a0c1a181a7e9d0f1a88b1a2f13c3d065043e08f4c2776a3b"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0005.h5",
+      "sha256": "de679cb24949186fb50bfc69d0674c14995d97c71ba21d2ee98467cb253dbbea"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0006.h5",
+      "sha256": "02d50bc272e65812e866759be829660584154a1081b4148ea9330ca0c0c6b1a8"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0007.h5",
+      "sha256": "6b0b0b16fbfa8a28c686599a5ba9f21f8ace940bb021fc9db5ee3e63edce2374"
+    },
+    {
+      "path": "matlab\\data\\lte_benchmark\\EVA_doppler_5Hz\\test_bw20_part0008.h5",
+      "sha256": "7e74eb7f904bc889bca2ed6bb7f08b74662045f5bd6872e3385548fa18253d61"
+    },
+    {
+      "path": "artifacts\\models\\best_optional_srs.onnx",
+      "sha256": "7ea36448e173c0971ae2c9efe69ee46fa6789fcfc0ef566367b9106c100d0a20"
+    },
+    {
+      "path": "artifacts\\models\\best_optional_student.onnx",
+      "sha256": "7c3ff6b3869dd73babf34662515b82b76fc0b8ca4e5eb718463885585699c264"
+    }
+  ],
+  "plan_sha256": "af45816883d2ab539c8cfde4c90e1accf12cf28e4b61d5134e66358d6366b65b",
+  "sources": [
+    {
+      "path": "artifacts\\results\\optional_srs_lte_full_20261101\\report.json",
+      "sha256": "ff07cec293869fc440ab2962be7b6990862b53c8f8036c67bbbcdba8daa6c3ba"
+    },
+    {
+      "path": "artifacts\\results\\optional_srs_lte_full_20261101\\samples.csv",
+      "sha256": "ce37ffc126670e413658c2c61fc3d206589afe2a94d6581fdd83fbe04e07aa01"
+    },
+    {
+      "path": "artifacts\\results\\optional_srs_lte_full_20261101\\accuracy.csv",
+      "sha256": "240c3a2dcd90038714c9947656a2246311bb8746d24ecad328e6607147f0c9b6"
+    },
+    {
+      "path": "artifacts\\results\\best_optional\\distill_final_test.json",
+      "sha256": "80f433de9d94b47eb66fd5fdb35058d9c2f59b2b51300c4836078fa7ae6c9efb"
+    },
+    {
+      "path": "artifacts\\results\\best_optional\\distill_final_test_errors.npz",
+      "sha256": "161db26cd28c5e04a18a004428a6c42fa3f39a0ad9e940e94d335c114b65eaa8"
+    },
+    {
+      "path": "artifacts\\results\\student_fast\\confirmation.json",
+      "sha256": "3884e1cb81f27192d67f18586ebdff60997f5374c0c74fa73398ec76d91ae697"
+    }
+  ],
+  "modes": {
+    "with_srs": {
+      "overall": {
+        "samples": 54000,
+        "linear": {
+          "ls": 0.4650146337101825,
+          "teacher_onnx": 0.020625412205874424,
+          "student_onnx": 0.0195775743266213
+        },
+        "db": {
+          "ls": -3.3253337992814984,
+          "teacher_onnx": -16.855973631684478,
+          "student_onnx": -17.082411185503748
+        },
+        "relative_percent": -5.080324547184977
+      },
+      "by_scenario": {
+        "EPA_doppler_0Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.6104833347750911,
+            "teacher_onnx": 0.01596355442184566,
+            "student_onnx": 0.013507073406231765
+          },
+          "db": {
+            "ls": -2.1432618710649334,
+            "teacher_onnx": -17.968704028395514,
+            "student_onnx": -18.69438739890575
+          },
+          "relative_percent": -15.388058014525086
+        },
+        "EPA_doppler_100Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4720807034250907,
+            "teacher_onnx": 0.01889603686293716,
+            "student_onnx": 0.016026576995528945
+          },
+          "db": {
+            "ls": -3.2598375124694297,
+            "teacher_onnx": -17.236292724954538,
+            "student_onnx": -17.951592256619126
+          },
+          "relative_percent": -15.18551158754563
+        },
+        "EPA_doppler_300Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4871327281901617,
+            "teacher_onnx": 0.027598883709208724,
+            "student_onnx": 0.025076659865520504
+          },
+          "db": {
+            "ls": -3.123526912147137,
+            "teacher_onnx": -15.591084834686606,
+            "student_onnx": -16.00730310687288
+          },
+          "relative_percent": -9.138861811453081
+        },
+        "EPA_doppler_30Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.5892617048672916,
+            "teacher_onnx": 0.017271271896262354,
+            "student_onnx": 0.01442053687580574
+          },
+          "db": {
+            "ls": -2.2969178205983063,
+            "teacher_onnx": -17.626756788084176,
+            "student_onnx": -18.410185705555953
+          },
+          "relative_percent": -16.50564612484351
+        },
+        "EPA_doppler_5Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.5600336069397399,
+            "teacher_onnx": 0.015186869284240087,
+            "student_onnx": 0.012793601701901669
+          },
+          "db": {
+            "ls": -2.5178591072495937,
+            "teacher_onnx": -18.18531745078157,
+            "student_onnx": -18.93007174124855
+          },
+          "relative_percent": -15.758794900684304
+        },
+        "ETU_doppler_0Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.40076646828217233,
+            "teacher_onnx": 0.020389425764888277,
+            "student_onnx": 0.020962322038016394
+          },
+          "db": {
+            "ls": -3.9710862259296853,
+            "teacher_onnx": -16.905950052494273,
+            "student_onnx": -16.785606113619124
+          },
+          "relative_percent": 2.809771494961266
+        },
+        "ETU_doppler_100Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4252620022271718,
+            "teacher_onnx": 0.027244730348449295,
+            "student_onnx": 0.027315323487267992
+          },
+          "db": {
+            "ls": -3.713434203903516,
+            "teacher_onnx": -15.647174861177376,
+            "student_onnx": -15.63593651898307
+          },
+          "relative_percent": 0.25910749681070655
+        },
+        "ETU_doppler_300Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4254677971950901,
+            "teacher_onnx": 0.04032052988407483,
+            "student_onnx": 0.038453001915897976
+          },
+          "db": {
+            "ls": -3.7113330521447696,
+            "teacher_onnx": -13.94473769116658,
+            "student_onnx": -14.150697504108042
+          },
+          "relative_percent": -4.63170492438012
+        },
+        "ETU_doppler_30Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4220592223955994,
+            "teacher_onnx": 0.021159322511935315,
+            "student_onnx": 0.021744469485860056
+          },
+          "db": {
+            "ls": -3.7462660554295595,
+            "teacher_onnx": -16.74498241837153,
+            "student_onnx": -16.626511836378327
+          },
+          "relative_percent": 2.765433409291229
+        },
+        "ETU_doppler_5Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4040776097036181,
+            "teacher_onnx": 0.019366461035513583,
+            "student_onnx": 0.020060602627589984
+          },
+          "db": {
+            "ls": -3.935352135305493,
+            "teacher_onnx": -17.129497336003748,
+            "student_onnx": -16.976560247599732
+          },
+          "relative_percent": 3.584245933232233
+        },
+        "EVA_doppler_0Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4409737062888659,
+            "teacher_onnx": 0.013368680263497443,
+            "student_onnx": 0.013143023807187442
+          },
+          "db": {
+            "ls": -3.555873052126406,
+            "teacher_onnx": -18.73911463536084,
+            "student_onnx": -18.81304705423263
+          },
+          "relative_percent": -1.687948637130221
+        },
+        "EVA_doppler_100Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4147482406273985,
+            "teacher_onnx": 0.017956351194966476,
+            "student_onnx": 0.017065109280666617
+          },
+          "db": {
+            "ls": -3.8221544758794908,
+            "teacher_onnx": -17.457819091433816,
+            "student_onnx": -17.678909262638346
+          },
+          "relative_percent": -4.963379834928228
+        },
+        "EVA_doppler_300Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4251821636704219,
+            "teacher_onnx": 0.026121766731437585,
+            "student_onnx": 0.02506623540675346
+          },
+          "db": {
+            "ls": -3.7142496235661318,
+            "teacher_onnx": -15.829974531333182,
+            "student_onnx": -16.00910886019446
+          },
+          "relative_percent": -4.040811387438781
+        },
+        "EVA_doppler_30Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4885940677475908,
+            "teacher_onnx": 0.015629666997687024,
+            "student_onnx": 0.015264632783882544
+          },
+          "db": {
+            "ls": -3.1105181030594435,
+            "teacher_onnx": -18.060502748667766,
+            "student_onnx": -18.16313638915384
+          },
+          "relative_percent": -2.3355213764854943
+        },
+        "EVA_doppler_5Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4090961493174329,
+            "teacher_onnx": 0.012907632181172536,
+            "student_onnx": 0.01276444522120842
+          },
+          "db": {
+            "ls": -3.8817460834826756,
+            "teacher_onnx": -18.891534188463094,
+            "student_onnx": -18.939980561126642
+          },
+          "relative_percent": -1.109320113513712
+        }
+      },
+      "by_snr": {
+        "-5": {
+          "samples": 1500,
+          "linear": {
+            "ls": 3.4066158897724743,
+            "teacher_onnx": 0.10368294374824884,
+            "student_onnx": 0.10143113077890768
+          },
+          "db": {
+            "ls": 5.323231678042851,
+            "teacher_onnx": -9.842926808844425,
+            "student_onnx": -9.938287328671029
+          },
+          "relative_percent": -2.171825845154196
+        },
+        "-4": {
+          "samples": 1500,
+          "linear": {
+            "ls": 2.7077550111682314,
+            "teacher_onnx": 0.08783538426848944,
+            "student_onnx": 0.08559357764190133
+          },
+          "db": {
+            "ls": 4.326093682439561,
+            "teacher_onnx": -10.563304943807134,
+            "student_onnx": -10.675588205952945
+          },
+          "relative_percent": -2.552281913784893
+        },
+        "-3": {
+          "samples": 1500,
+          "linear": {
+            "ls": 2.151761538672527,
+            "teacher_onnx": 0.07461685739695686,
+            "student_onnx": 0.07228559800709748
+          },
+          "db": {
+            "ls": 3.327941405180846,
+            "teacher_onnx": -11.271630458861932,
+            "student_onnx": -11.409482217800226
+          },
+          "relative_percent": -3.124306585919634
+        },
+        "-2": {
+          "samples": 1500,
+          "linear": {
+            "ls": 1.7116527388426894,
+            "teacher_onnx": 0.06361714645472004,
+            "student_onnx": 0.0611437132111955
+          },
+          "db": {
+            "ls": 2.334156593470088,
+            "teacher_onnx": -11.96425815058307,
+            "student_onnx": -12.136481904355016
+          },
+          "relative_percent": -3.88799778261828
+        },
+        "-1": {
+          "samples": 1500,
+          "linear": {
+            "ls": 1.3612991674872488,
+            "teacher_onnx": 0.05451808698515721,
+            "student_onnx": 0.05190967074113108
+          },
+          "db": {
+            "ls": 1.339535789219794,
+            "teacher_onnx": -12.634593917655785,
+            "student_onnx": -12.847517258074037
+          },
+          "relative_percent": -4.784497014240962
+        },
+        "0": {
+          "samples": 1500,
+          "linear": {
+            "ls": 1.0807685978051855,
+            "teacher_onnx": 0.04631177725403374,
+            "student_onnx": 0.04379071638650335
+          },
+          "db": {
+            "ls": 0.337327175849848,
+            "teacher_onnx": -13.343085522643799,
+            "student_onnx": -13.586179499857593
+          },
+          "relative_percent": -5.443671171809328
+        },
+        "1": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.8593645931400998,
+            "teacher_onnx": 0.03953066998392144,
+            "student_onnx": 0.0370035011411223
+          },
+          "db": {
+            "ls": -0.6582254374106998,
+            "teacher_onnx": -14.030658249726306,
+            "student_onnx": -14.317571825726244
+          },
+          "relative_percent": -6.39293197870674
+        },
+        "2": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.6841023065806454,
+            "teacher_onnx": 0.03379182529831321,
+            "student_onnx": 0.031547344853123535
+          },
+          "db": {
+            "ls": -1.6487894526678557,
+            "teacher_onnx": -14.711883487526213,
+            "student_onnx": -15.01037186789453
+          },
+          "relative_percent": -6.642081110965359
+        },
+        "3": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.5450904997334628,
+            "teacher_onnx": 0.02879632341711787,
+            "student_onnx": 0.026760030017644907
+          },
+          "db": {
+            "ls": -2.6353138713261943,
+            "teacher_onnx": -15.406629574346775,
+            "student_onnx": -15.725134037409024
+          },
+          "relative_percent": -7.071365917020145
+        },
+        "4": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.43398452833688955,
+            "teacher_onnx": 0.024556906468585625,
+            "student_onnx": 0.02273990844001078
+          },
+          "db": {
+            "ls": -3.625257529245514,
+            "teacher_onnx": -16.098263438925375,
+            "student_onnx": -16.432112882884834
+          },
+          "relative_percent": -7.399132422885735
+        },
+        "5": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.3456296061694332,
+            "teacher_onnx": 0.02097348221845437,
+            "student_onnx": 0.019384297889645373
+          },
+          "db": {
+            "ls": -4.613890635157468,
+            "teacher_onnx": -16.783294578175074,
+            "student_onnx": -17.125499247663853
+          },
+          "relative_percent": -7.577112433006905
+        },
+        "6": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.2757009458157006,
+            "teacher_onnx": 0.01791803572480074,
+            "student_onnx": 0.016534931354634033
+          },
+          "db": {
+            "ls": -5.5956174400726555,
+            "teacher_onnx": -17.46709601852333,
+            "student_onnx": -17.81597603735796
+          },
+          "relative_percent": -7.719062465381299
+        },
+        "7": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.22019433481408382,
+            "teacher_onnx": 0.015384178116860383,
+            "student_onnx": 0.014217796627435395
+          },
+          "db": {
+            "ls": -6.5719385880038095,
+            "teacher_onnx": -18.1292570051153,
+            "student_onnx": -18.471677022483263
+          },
+          "relative_percent": -7.581695171266157
+        },
+        "8": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.17604761399278906,
+            "teacher_onnx": 0.013219868781409403,
+            "student_onnx": 0.012187147234624763
+          },
+          "db": {
+            "ls": -7.543698566306477,
+            "teacher_onnx": -18.787728555759948,
+            "student_onnx": -19.14097942064537
+          },
+          "relative_percent": -7.8118895418759156
+        },
+        "9": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.14100236253838963,
+            "teacher_onnx": 0.011438459094446931,
+            "student_onnx": 0.010576651620334753
+          },
+          "db": {
+            "ls": -8.507736105446906,
+            "teacher_onnx": -19.416324765790197,
+            "student_onnx": -19.7565180044562
+          },
+          "relative_percent": -7.534296945036612
+        },
+        "10": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.1133011926662768,
+            "teacher_onnx": 0.009994406454490236,
+            "student_onnx": 0.009231737204235323
+          },
+          "db": {
+            "ls": -9.457655185068008,
+            "teacher_onnx": -20.002429925607508,
+            "student_onnx": -20.347165668806
+          },
+          "relative_percent": -7.630960915265406
+        },
+        "11": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.09125328831495665,
+            "teacher_onnx": 0.008715383220020086,
+            "student_onnx": 0.008064782503342392
+          },
+          "db": {
+            "ls": -10.397514767749467,
+            "teacher_onnx": -20.59713511975559,
+            "student_onnx": -20.93407340472406
+          },
+          "relative_percent": -7.464969700737889
+        },
+        "12": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.07365239929364263,
+            "teacher_onnx": 0.00770041058174721,
+            "student_onnx": 0.007148553946842102
+          },
+          "db": {
+            "ls": -11.328131010546533,
+            "teacher_onnx": -21.134861178621527,
+            "student_onnx": -21.457818010551257
+          },
+          "relative_percent": -7.1665871455375285
+        },
+        "13": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.05966723304715787,
+            "teacher_onnx": 0.006884565805398887,
+            "student_onnx": 0.006379653628494454
+          },
+          "db": {
+            "ls": -12.242641012578497,
+            "teacher_onnx": -21.621234445523747,
+            "student_onnx": -21.95202899855179
+          },
+          "relative_percent": -7.333972703238301
+        },
+        "14": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.04851822650862326,
+            "teacher_onnx": 0.006230093125895076,
+            "student_onnx": 0.005749269593684052
+          },
+          "db": {
+            "ls": -13.14095082323094,
+            "teacher_onnx": -22.05505461565537,
+            "student_onnx": -22.40387326020197
+          },
+          "relative_percent": -7.717758346380165
+        },
+        "15": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.03975524619603404,
+            "teacher_onnx": 0.005700393887157669,
+            "student_onnx": 0.005251348304882894
+          },
+          "db": {
+            "ls": -14.006055527018297,
+            "teacher_onnx": -22.440951343084112,
+            "student_onnx": -22.797291754147086
+          },
+          "relative_percent": -7.877448316096592
+        },
+        "16": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.03277068969792413,
+            "teacher_onnx": 0.005253579653901226,
+            "student_onnx": 0.004850802571495041
+          },
+          "db": {
+            "ls": -14.84514418280407,
+            "teacher_onnx": -22.795446786558088,
+            "student_onnx": -23.14186400874887
+          },
+          "relative_percent": -7.666716961397723
+        },
+        "17": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.027213886370552776,
+            "teacher_onnx": 0.004922340729353844,
+            "student_onnx": 0.0045232301246531945
+          },
+          "db": {
+            "ls": -15.652094329074199,
+            "teacher_onnx": -23.078283272938165,
+            "student_onnx": -23.44551316449381
+          },
+          "relative_percent": -8.108146644960934
+        },
+        "18": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.02278300655919418,
+            "teacher_onnx": 0.004631875207006345,
+            "student_onnx": 0.004246647295593034
+          },
+          "db": {
+            "ls": -16.42388964808793,
+            "teacher_onnx": -23.34243149979802,
+            "student_onnx": -23.719538077492732
+          },
+          "relative_percent": -8.316888823571954
+        },
+        "19": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.01929178600102583,
+            "teacher_onnx": 0.004408955158312033,
+            "student_onnx": 0.0040401945169794866
+          },
+          "db": {
+            "ls": -17.146275642438873,
+            "teacher_onnx": -23.556643181835835,
+            "student_onnx": -23.935977250831606
+          },
+          "relative_percent": -8.363900926443668
+        },
+        "20": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.016493859851587966,
+            "teacher_onnx": 0.0042313405556690595,
+            "student_onnx": 0.003870756553083036
+          },
+          "db": {
+            "ls": -17.826776999596575,
+            "teacher_onnx": -23.735220194581558,
+            "student_onnx": -24.12204142289264
+          },
+          "relative_percent": -8.521743826620643
+        },
+        "21": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.014286618285138542,
+            "teacher_onnx": 0.004083669441248978,
+            "student_onnx": 0.003734146729990125
+          },
+          "db": {
+            "ls": -18.450705587464423,
+            "teacher_onnx": -23.889494197809377,
+            "student_onnx": -24.278086208344405
+          },
+          "relative_percent": -8.559035355025035
+        },
+        "22": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.012537785725030837,
+            "teacher_onnx": 0.003962323519814216,
+            "student_onnx": 0.003622662692273625
+          },
+          "db": {
+            "ls": -19.017791566722003,
+            "teacher_onnx": -24.020500676329128,
+            "student_onnx": -24.40972101434404
+          },
+          "relative_percent": -8.572263870985397
+        },
+        "23": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.01113555659381018,
+            "teacher_onnx": 0.0038723870216604557,
+            "student_onnx": 0.003537175004131025
+          },
+          "db": {
+            "ls": -19.5328807054021,
+            "teacher_onnx": -24.120212440878497,
+            "student_onnx": -24.513434526398076
+          },
+          "relative_percent": -8.656469915181509
+        },
+        "24": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.010029282820595349,
+            "teacher_onnx": 0.0038015293323628812,
+            "student_onnx": 0.003464373549862184
+          },
+          "db": {
+            "ls": -19.98730121635014,
+            "teacher_onnx": -24.200416541752038,
+            "student_onnx": -24.60375285852959
+          },
+          "relative_percent": -8.868951230507394
+        },
+        "25": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.009147461991524337,
+            "teacher_onnx": 0.0037467135332193376,
+            "student_onnx": 0.003413298416935012
+          },
+          "db": {
+            "ls": -20.386993863677873,
+            "teacher_onnx": -24.263495109889575,
+            "student_onnx": -24.6682574068044
+          },
+          "relative_percent": -8.898868657242687
+        },
+        "26": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.008447764665045838,
+            "teacher_onnx": 0.0036981066913455893,
+            "student_onnx": 0.003368416598801045
+          },
+          "db": {
+            "ls": -20.732581930696817,
+            "teacher_onnx": -24.320205634866742,
+            "student_onnx": -24.725742012069226
+          },
+          "relative_percent": -8.915104945892827
+        },
+        "27": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.007892216866242547,
+            "teacher_onnx": 0.0036602151198687843,
+            "student_onnx": 0.0033329037857560053
+          },
+          "db": {
+            "ls": -21.028009894970864,
+            "teacher_onnx": -24.36493389297806,
+            "student_onnx": -24.771772233686843
+          },
+          "relative_percent": -8.94240702782827
+        },
+        "28": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.0074531166741163704,
+            "teacher_onnx": 0.00363162542254423,
+            "student_onnx": 0.0033070661420300986
+          },
+          "db": {
+            "ls": -21.276620800942755,
+            "teacher_onnx": -24.398989523622152,
+            "student_onnx": -24.80557119016918
+          },
+          "relative_percent": -8.937025236670825
+        },
+        "29": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.007102558433771177,
+            "teacher_onnx": 0.0036055794917807587,
+            "student_onnx": 0.0032829573021015816
+          },
+          "db": {
+            "ls": -21.48585184587077,
+            "teacher_onnx": -24.43024925158895,
+            "student_onnx": -24.83734765635649
+          },
+          "relative_percent": -8.947859571939087
+        },
+        "30": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.006823902134465375,
+            "teacher_onnx": 0.003587400247166185,
+            "student_onnx": 0.003266683347888808
+          },
+          "db": {
+            "ls": -21.65967210264688,
+            "teacher_onnx": -24.45220166274005,
+            "student_onnx": -24.85892961309546
+          },
+          "relative_percent": -8.940092467538928
+        }
+      },
+      "latency": {
+        "teacher_onnx": {
+          "calls": 1200,
+          "p50_us": 3753.8500000000004,
+          "p95_us": 5893.17
+        },
+        "student_onnx": {
+          "calls": 1200,
+          "p50_us": 1535.35,
+          "p95_us": 2409.405
+        }
+      },
+      "scenarios_over_one_percent": 3,
+      "student_p50_reduction_percent": 59.09932469331487
+    },
+    "without_srs": {
+      "overall": {
+        "samples": 54000,
+        "linear": {
+          "ls": 0.4650146337101825,
+          "teacher_onnx": 0.022179933736095257,
+          "student_onnx": 0.021463215165442223
+        },
+        "db": {
+          "ls": -3.3253337992814984,
+          "teacher_onnx": -16.54039755666172,
+          "student_onnx": -16.68305220672933
+        },
+        "relative_percent": -3.231382830899343
+      },
+      "by_scenario": {
+        "EPA_doppler_0Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.6104833347750911,
+            "teacher_onnx": 0.018051423858799653,
+            "student_onnx": 0.014999244944083607
+          },
+          "db": {
+            "ls": -2.1432618710649334,
+            "teacher_onnx": -17.434885361610363,
+            "student_onnx": -18.23930602602417
+          },
+          "relative_percent": -16.908244682472407
+        },
+        "EPA_doppler_100Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4720807034250907,
+            "teacher_onnx": 0.02036521076645024,
+            "student_onnx": 0.017997535014650963
+          },
+          "db": {
+            "ls": -3.2598375124694297,
+            "teacher_onnx": -16.91111090894328,
+            "student_onnx": -17.44786972832408
+          },
+          "relative_percent": -11.626080274601435
+        },
+        "EPA_doppler_300Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4871327281901617,
+            "teacher_onnx": 0.027798153655321112,
+            "student_onnx": 0.026862414475375677
+          },
+          "db": {
+            "ls": -3.123526912147137,
+            "teacher_onnx": -15.559840488277763,
+            "student_onnx": -15.708549542061881
+          },
+          "relative_percent": -3.366191839745858
+        },
+        "EPA_doppler_30Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.5892617048672916,
+            "teacher_onnx": 0.01906784665297264,
+            "student_onnx": 0.016000372175768787
+          },
+          "db": {
+            "ls": -2.2969178205983063,
+            "teacher_onnx": -17.196983494047185,
+            "student_onnx": -17.958699153438985
+          },
+          "relative_percent": -16.087157260233365
+        },
+        "EPA_doppler_5Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.5600336069397399,
+            "teacher_onnx": 0.017223855380582433,
+            "student_onnx": 0.014183886390048531
+          },
+          "db": {
+            "ls": -2.5178591072495937,
+            "teacher_onnx": -17.638696297056274,
+            "student_onnx": -18.482047560008084
+          },
+          "relative_percent": -17.64975914719451
+        },
+        "ETU_doppler_0Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.40076646828217233,
+            "teacher_onnx": 0.02291869757264334,
+            "student_onnx": 0.023102089434521515
+          },
+          "db": {
+            "ls": -3.9710862259296853,
+            "teacher_onnx": -16.39810066158654,
+            "student_onnx": -16.36348739205424
+          },
+          "relative_percent": 0.8001844838559924
+        },
+        "ETU_doppler_100Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4252620022271718,
+            "teacher_onnx": 0.029310285898048447,
+            "student_onnx": 0.030172811124967072
+          },
+          "db": {
+            "ls": -3.713434203903516,
+            "teacher_onnx": -15.3297994535074,
+            "student_onnx": -15.20384225814825
+          },
+          "relative_percent": 2.942739043620368
+        },
+        "ETU_doppler_300Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4254677971950901,
+            "teacher_onnx": 0.041072154387514596,
+            "student_onnx": 0.041924478023325856
+          },
+          "db": {
+            "ls": -3.7113330521447696,
+            "teacher_onnx": -13.864525161853011,
+            "student_onnx": -13.775323358298184
+          },
+          "relative_percent": 2.0751860926739196
+        },
+        "ETU_doppler_30Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4220592223955994,
+            "teacher_onnx": 0.02340259010770947,
+            "student_onnx": 0.023901916758165366
+          },
+          "db": {
+            "ls": -3.7462660554295595,
+            "teacher_onnx": -16.307360739045848,
+            "student_onnx": -16.21567270427771
+          },
+          "relative_percent": 2.1336384056541036
+        },
+        "ETU_doppler_5Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4040776097036181,
+            "teacher_onnx": 0.021777784325380637,
+            "student_onnx": 0.022099128074657613
+          },
+          "db": {
+            "ls": -3.935352135305493,
+            "teacher_onnx": -16.619863075099598,
+            "student_onnx": -16.556248611490535
+          },
+          "relative_percent": 1.475557588760168
+        },
+        "EVA_doppler_0Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4409737062888659,
+            "teacher_onnx": 0.014629435695819377,
+            "student_onnx": 0.014258966794289438
+          },
+          "db": {
+            "ls": -3.555873052126406,
+            "teacher_onnx": -18.347724256804547,
+            "student_onnx": -18.4591194235199
+          },
+          "relative_percent": -2.5323526432110333
+        },
+        "EVA_doppler_100Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4147482406273985,
+            "teacher_onnx": 0.01940378305935396,
+            "student_onnx": 0.018947782425610085
+          },
+          "db": {
+            "ls": -3.8221544758794908,
+            "teacher_onnx": -17.121135895732962,
+            "student_onnx": -17.22441610850322
+          },
+          "relative_percent": -2.350060461658543
+        },
+        "EVA_doppler_300Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4251821636704219,
+            "teacher_onnx": 0.02660712076335535,
+            "student_onnx": 0.026965422917918234
+          },
+          "db": {
+            "ls": -3.7142496235661318,
+            "teacher_onnx": -15.750021192194183,
+            "student_onnx": -15.691927639729686
+          },
+          "relative_percent": 1.3466400883794805
+        },
+        "EVA_doppler_30Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4885940677475908,
+            "teacher_onnx": 0.016940365775121535,
+            "student_onnx": 0.01660719420621682
+          },
+          "db": {
+            "ls": -3.1105181030594435,
+            "teacher_onnx": -17.710772166498277,
+            "student_onnx": -17.79703735621341
+          },
+          "relative_percent": -1.9667318482225915
+        },
+        "EVA_doppler_5Hz": {
+          "samples": 3600,
+          "linear": {
+            "ls": 0.4090961493174329,
+            "teacher_onnx": 0.01413029814235603,
+            "student_onnx": 0.013924984722033785
+          },
+          "db": {
+            "ls": -3.8817460834826756,
+            "teacher_onnx": -18.498486746543403,
+            "student_onnx": -18.562052726454407
+          },
+          "relative_percent": -1.4530013326952473
+        }
+      },
+      "by_snr": {
+        "-5": {
+          "samples": 1500,
+          "linear": {
+            "ls": 3.4066158897724743,
+            "teacher_onnx": 0.11351361189397856,
+            "student_onnx": 0.11504198749584775
+          },
+          "db": {
+            "ls": 5.323231678042851,
+            "teacher_onnx": -9.449520572727232,
+            "student_onnx": -9.391436239098768
+          },
+          "relative_percent": 1.3464249585298127
+        },
+        "-4": {
+          "samples": 1500,
+          "linear": {
+            "ls": 2.7077550111682314,
+            "teacher_onnx": 0.09626690766409438,
+            "student_onnx": 0.09717228408717017
+          },
+          "db": {
+            "ls": 4.326093682439561,
+            "teacher_onnx": -10.165229785950318,
+            "student_onnx": -10.12457588823153
+          },
+          "relative_percent": 0.9404856196637557
+        },
+        "-3": {
+          "samples": 1500,
+          "linear": {
+            "ls": 2.151761538672527,
+            "teacher_onnx": 0.0817513228888071,
+            "student_onnx": 0.08184157553411611
+          },
+          "db": {
+            "ls": 3.327941405180846,
+            "teacher_onnx": -10.875052109164757,
+            "student_onnx": -10.87026018602025
+          },
+          "relative_percent": 0.11039900287823645
+        },
+        "-2": {
+          "samples": 1500,
+          "linear": {
+            "ls": 1.7116527388426894,
+            "teacher_onnx": 0.0697382926849571,
+            "student_onnx": 0.06924902212750919
+          },
+          "db": {
+            "ls": 2.334156593470088,
+            "teacher_onnx": -11.565286891163122,
+            "student_onnx": -11.595863549368028
+          },
+          "relative_percent": -0.7015809229201975
+        },
+        "-1": {
+          "samples": 1500,
+          "linear": {
+            "ls": 1.3612991674872488,
+            "teacher_onnx": 0.0597144065567547,
+            "student_onnx": 0.05865857508393422
+          },
+          "db": {
+            "ls": 1.339535789219794,
+            "teacher_onnx": -12.239208793680481,
+            "student_onnx": -12.316684909753224
+          },
+          "relative_percent": -1.7681352519462568
+        },
+        "0": {
+          "samples": 1500,
+          "linear": {
+            "ls": 1.0807685978051855,
+            "teacher_onnx": 0.05072307199010063,
+            "student_onnx": 0.049406680095958395
+          },
+          "db": {
+            "ls": 0.337327175849848,
+            "teacher_onnx": -12.947944517361877,
+            "student_onnx": -13.062143277427705
+          },
+          "relative_percent": -2.5952526976267265
+        },
+        "1": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.8593645931400998,
+            "teacher_onnx": 0.043385777723737404,
+            "student_onnx": 0.041787423647923226
+          },
+          "db": {
+            "ls": -0.6582254374106998,
+            "teacher_onnx": -13.626526130767534,
+            "student_onnx": -13.789544039217423
+          },
+          "relative_percent": -3.684050764266189
+        },
+        "2": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.6841023065806454,
+            "teacher_onnx": 0.037071781815812395,
+            "student_onnx": 0.03544468913184878
+          },
+          "db": {
+            "ls": -1.6487894526678557,
+            "teacher_onnx": -14.309565395658485,
+            "student_onnx": -14.504488282811899
+          },
+          "relative_percent": -4.38903285536062
+        },
+        "3": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.5450904997334628,
+            "teacher_onnx": 0.03151278985812136,
+            "student_onnx": 0.029927929773678263
+          },
+          "db": {
+            "ls": -2.6353138713261943,
+            "teacher_onnx": -15.015131466085181,
+            "student_onnx": -15.23923323886963
+          },
+          "relative_percent": -5.0292598388734895
+        },
+        "4": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.43398452833688955,
+            "teacher_onnx": 0.0268077970307151,
+            "student_onnx": 0.025255551203007223
+          },
+          "db": {
+            "ls": -3.625257529245514,
+            "teacher_onnx": -15.7173887332461,
+            "student_onnx": -15.976431485607726
+          },
+          "relative_percent": -5.790277455209713
+        },
+        "5": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.3456296061694332,
+            "teacher_onnx": 0.02282807735618573,
+            "student_onnx": 0.0213916313055463
+          },
+          "db": {
+            "ls": -4.613890635157468,
+            "teacher_onnx": -16.415306644519877,
+            "student_onnx": -16.697560952796707
+          },
+          "relative_percent": -6.292453053433311
+        },
+        "6": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.2757009458157006,
+            "teacher_onnx": 0.019430711109380897,
+            "student_onnx": 0.018122661346501166
+          },
+          "db": {
+            "ls": -5.5956174400726555,
+            "teacher_onnx": -17.11511305152718,
+            "student_onnx": -17.417780250240263
+          },
+          "relative_percent": -6.731867688816706
+        },
+        "7": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.22019433481408382,
+            "teacher_onnx": 0.01657593272906177,
+            "student_onnx": 0.015399085073619478
+          },
+          "db": {
+            "ls": -6.5719385880038095,
+            "teacher_onnx": -17.80522024450338,
+            "student_onnx": -18.12505081714332
+          },
+          "relative_percent": -7.09973715915837
+        },
+        "8": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.17604761399278906,
+            "teacher_onnx": 0.01412076697775685,
+            "student_onnx": 0.01301022703268108
+          },
+          "db": {
+            "ls": -7.543698566306477,
+            "teacher_onnx": -18.501417136835585,
+            "student_onnx": -18.85715124792733
+          },
+          "relative_percent": -7.86458658247885
+        },
+        "9": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.14100236253838963,
+            "teacher_onnx": 0.012108025337096437,
+            "student_onnx": 0.011137325512580839
+          },
+          "db": {
+            "ls": -8.507736105446906,
+            "teacher_onnx": -19.16926678915526,
+            "student_onnx": -19.532190869520978
+          },
+          "relative_percent": -8.016995319142406
+        },
+        "10": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.1133011926662768,
+            "teacher_onnx": 0.01049222809683355,
+            "student_onnx": 0.009598677600405905
+          },
+          "db": {
+            "ls": -9.457655185068008,
+            "teacher_onnx": -19.79132276591085,
+            "student_onnx": -20.17788595127709
+          },
+          "relative_percent": -8.516308339668177
+        },
+        "11": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.09125328831495665,
+            "teacher_onnx": 0.009060516692874459,
+            "student_onnx": 0.008250410460681331
+          },
+          "db": {
+            "ls": -10.397514767749467,
+            "teacher_onnx": -20.4284703516361,
+            "student_onnx": -20.835244446167902
+          },
+          "relative_percent": -8.94105998204524
+        },
+        "12": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.07365239929364263,
+            "teacher_onnx": 0.007897129405202222,
+            "student_onnx": 0.007161667138526633
+          },
+          "db": {
+            "ls": -11.328131010546533,
+            "teacher_onnx": -21.025307454230777,
+            "student_onnx": -21.449858680854273
+          },
+          "relative_percent": -9.313032988811154
+        },
+        "13": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.05966723304715787,
+            "teacher_onnx": 0.006975836332231245,
+            "student_onnx": 0.006284278079416767
+          },
+          "db": {
+            "ls": -12.242641012578497,
+            "teacher_onnx": -21.564037174164685,
+            "student_onnx": -22.017446056683163
+          },
+          "relative_percent": -9.91362497453091
+        },
+        "14": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.04851822650862326,
+            "teacher_onnx": 0.006236656676301055,
+            "student_onnx": 0.005564326708806102
+          },
+          "db": {
+            "ls": -13.14095082323094,
+            "teacher_onnx": -22.05048162906045,
+            "student_onnx": -22.545873783805423
+          },
+          "relative_percent": -10.78029467374354
+        },
+        "15": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.03975524619603404,
+            "teacher_onnx": 0.005630989976118611,
+            "student_onnx": 0.004974459172363573
+          },
+          "db": {
+            "ls": -14.006055527018297,
+            "teacher_onnx": -22.49415245757952,
+            "student_onnx": -23.032541292349986
+          },
+          "relative_percent": -11.65924298461598
+        },
+        "16": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.03277068969792413,
+            "teacher_onnx": 0.005122188606667447,
+            "student_onnx": 0.004502073762978741
+          },
+          "db": {
+            "ls": -14.84514418280407,
+            "teacher_onnx": -22.905444341989316,
+            "student_onnx": -23.46587393699737
+          },
+          "relative_percent": -12.106442993557787
+        },
+        "17": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.027213886370552776,
+            "teacher_onnx": 0.004740325180923516,
+            "student_onnx": 0.004125097948122448
+          },
+          "db": {
+            "ls": -15.652094329074199,
+            "teacher_onnx": -23.241918651958137,
+            "student_onnx": -23.84565734914283
+          },
+          "relative_percent": -12.978587107840745
+        },
+        "18": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.02278300655919418,
+            "teacher_onnx": 0.0044121027213271284,
+            "student_onnx": 0.003803627740597052
+          },
+          "db": {
+            "ls": -16.42388964808793,
+            "teacher_onnx": -23.553543849929014,
+            "student_onnx": -24.198019938680556
+          },
+          "relative_percent": -13.79104293716561
+        },
+        "19": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.01929178600102583,
+            "teacher_onnx": 0.004161314210274296,
+            "student_onnx": 0.00356759117588324
+          },
+          "db": {
+            "ls": -17.146275642438873,
+            "teacher_onnx": -23.80769490494895,
+            "student_onnx": -24.476249189345538
+          },
+          "relative_percent": -14.267680938996453
+        },
+        "20": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.016493859851587966,
+            "teacher_onnx": 0.003954242272333265,
+            "student_onnx": 0.0033639987207181943
+          },
+          "db": {
+            "ls": -17.826776999596575,
+            "teacher_onnx": -24.02936725433549,
+            "student_onnx": -24.731441780302298
+          },
+          "relative_percent": -14.926843399172595
+        },
+        "21": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.014286618285138542,
+            "teacher_onnx": 0.0037868749532693866,
+            "student_onnx": 0.0032107716597934324
+          },
+          "db": {
+            "ls": -18.450705587464423,
+            "teacher_onnx": -24.217190355186553,
+            "student_onnx": -24.933905790232977
+          },
+          "relative_percent": -15.213158622483093
+        },
+        "22": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.012537785725030837,
+            "teacher_onnx": 0.0036508919242765714,
+            "student_onnx": 0.003082008214425941
+          },
+          "db": {
+            "ls": -19.017791566722003,
+            "teacher_onnx": -24.37601023085613,
+            "student_onnx": -25.111662080980977
+          },
+          "relative_percent": -15.582047391429022
+        },
+        "23": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.01113555659381018,
+            "teacher_onnx": 0.0035462012531244746,
+            "student_onnx": 0.00297992937480398
+          },
+          "db": {
+            "ls": -19.5328807054021,
+            "teacher_onnx": -24.50236621064137,
+            "student_onnx": -25.257940287077652
+          },
+          "relative_percent": -15.968407822922225
+        },
+        "24": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.010029282820595349,
+            "teacher_onnx": 0.003466634844101677,
+            "student_onnx": 0.002899713324140034
+          },
+          "db": {
+            "ls": -19.98730121635014,
+            "teacher_onnx": -24.600919020827497,
+            "student_onnx": -25.37644935859049
+          },
+          "relative_percent": -16.353655503296928
+        },
+        "25": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.009147461991524337,
+            "teacher_onnx": 0.003401920926962955,
+            "student_onnx": 0.0028396482530835304
+          },
+          "db": {
+            "ls": -20.386993863677873,
+            "teacher_onnx": -24.682757851922204,
+            "student_onnx": -25.46735452631043
+          },
+          "relative_percent": -16.52809356687165
+        },
+        "26": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.008447764665045838,
+            "teacher_onnx": 0.0033493370228492416,
+            "student_onnx": 0.0027900783135251786
+          },
+          "db": {
+            "ls": -20.732581930696817,
+            "teacher_onnx": -24.75041149922227,
+            "student_onnx": -25.54383606527651
+          },
+          "relative_percent": -16.697594345053645
+        },
+        "27": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.007892216866242547,
+            "teacher_onnx": 0.003305087423861824,
+            "student_onnx": 0.002747677785645025
+          },
+          "db": {
+            "ls": -21.028009894970864,
+            "teacher_onnx": -24.80817048372403,
+            "student_onnx": -25.610341974207216
+          },
+          "relative_percent": -16.865201028948718
+        },
+        "28": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.0074531166741163704,
+            "teacher_onnx": 0.003270949371812639,
+            "student_onnx": 0.002717335119199381
+          },
+          "db": {
+            "ls": -21.276620800942755,
+            "teacher_onnx": -24.85326177890476,
+            "student_onnx": -25.65856798297526
+          },
+          "relative_percent": -16.92518561687384
+        },
+        "29": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.007102558433771177,
+            "teacher_onnx": 0.0032445826220859684,
+            "student_onnx": 0.0026926783347967507
+          },
+          "db": {
+            "ls": -21.48585184587077,
+            "teacher_onnx": -24.888411622174633,
+            "student_onnx": -25.698155239618764
+          },
+          "relative_percent": -17.010024140929225
+        },
+        "30": {
+          "samples": 1500,
+          "linear": {
+            "ls": 0.006823902134465375,
+            "teacher_onnx": 0.003222330369437247,
+            "student_onnx": 0.0026730486160846103
+          },
+          "db": {
+            "ls": -21.65967210264688,
+            "teacher_onnx": -24.918299355901986,
+            "student_onnx": -25.729931424386464
+          },
+          "relative_percent": -17.046102986906465
+        }
+      },
+      "latency": {
+        "teacher_onnx": {
+          "calls": 1200,
+          "p50_us": 3757.85,
+          "p95_us": 5880.825
+        },
+        "student_onnx": {
+          "calls": 1200,
+          "p50_us": 1533.0,
+          "p95_us": 2415.555
+        }
+      },
+      "scenarios_over_one_percent": 5,
+      "student_p50_reduction_percent": 59.20539670290192
+    }
+  },
+  "retained_25prb": {
+    "metrics": {
+      "teacher": {
+        "with_srs": {
+          "mean_nmse": 0.029218097005893166,
+          "nmse_db": -15.343480733693145
+        },
+        "no_srs": {
+          "mean_nmse": 0.03209310803795233,
+          "nmse_db": -14.935882218770836
+        },
+        "mixed_srs": {
+          "mean_nmse": 0.030777057760133175,
+          "nmse_db": -15.117729004114421
+        }
+      },
+      "student": {
+        "with_srs": {
+          "mean_nmse": 0.027372337009946932,
+          "nmse_db": -15.626881215816418
+        },
+        "no_srs": {
+          "mean_nmse": 0.03141958452014175,
+          "nmse_db": -15.027995621923793
+        },
+        "mixed_srs": {
+          "mean_nmse": 0.029614060220095172,
+          "nmse_db": -15.285020448127668
+        }
+      }
+    },
+    "accuracy_gates": {
+      "with_srs": {
+        "relative_nmse_increase": -0.06317180737588601,
+        "limit": 0.01,
+        "point_pass": true,
+        "ci95_relative_increase": [
+          -0.07956443276061664,
+          -0.04654675033674016
+        ],
+        "independent_seeds": 150,
+        "confidence_pass": true,
+        "passed": true
+      },
+      "no_srs": {
+        "relative_nmse_increase": -0.020986546925093497,
+        "limit": 0.01,
+        "point_pass": true,
+        "ci95_relative_increase": [
+          -0.03609623799356043,
+          -0.006660887842704799
+        ],
+        "independent_seeds": 150,
+        "confidence_pass": true,
+        "passed": true
+      },
+      "mixed_srs": {
+        "relative_nmse_increase": -0.03778780769435608,
+        "limit": 0.01,
+        "point_pass": true,
+        "ci95_relative_increase": [
+          -0.052470600970301096,
+          -0.02305988431828565
+        ],
+        "independent_seeds": 150,
+        "confidence_pass": true,
+        "passed": true
+      }
+    },
+    "confidence_intervals_recomputed": false
+  },
+  "checks": {
+    "test_shards_hashed": 120,
+    "model_files_hashed": 2,
+    "sample_rows": 108000,
+    "accuracy_points_replayed": 3240,
+    "latency_groups_replayed": 60,
+    "inference_or_timing_rerun": false
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-03",
+  "torch": "2.12.1+cpu",
+  "loss_and_gradient_checks": [
+    {
+      "rx": 1,
+      "target_scale": 1.0,
+      "passed": true
+    },
+    {
+      "rx": 1,
+      "target_scale": 1e-06,
+      "passed": true
+    },
+    {
+      "rx": 1,
+      "target_scale": 0.0,
+      "passed": true
+    },
+    {
+      "rx": 2,
+      "target_scale": 1.0,
+      "passed": true
+    },
+    {
+      "rx": 2,
+      "target_scale": 1e-06,
+      "passed": true
+    },
+    {
+      "rx": 2,
+      "target_scale": 0.0,
+      "passed": true
+    }
+  ],
+  "teacher_gradient": "none",
+  "scalar_example": {
+    "loss": 1,
+    "weight_gradient": -4
+  },
+  "recorded_kd_schedules": {
+    "distill_flat_32_4_flat_training.json": {
+      "epoch_210": 1.0,
+      "epoch_215": 0.2
+    },
+    "distill_refine32_32_4_flat_training.json": {
+      "epoch_210": 0.3,
+      "epoch_215": 0.06
+    }
+  },
+  "scope": "Equation and gradient verification only; no retraining or accuracy claim."
+}

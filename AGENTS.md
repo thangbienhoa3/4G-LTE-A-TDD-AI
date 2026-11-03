@@ -43,7 +43,11 @@ When the user reports a bug:
 Never present an unverified hypothesis as a confirmed root cause.
 
 ## 5. Continuous Learning
-Reusable engineering lessons are maintained in `SKILL.md`.
+Reusable engineering lessons are maintained in focused skills under
+`.agents/skills/<skill-name>/SKILL.md`. The root `SKILL.md` is a compatibility
+index. Read the relevant skill before changing or verifying that area.
+Each skill must include YAML frontmatter with `name` and `description`; add
+`scripts/`, `references/`, or `assets/` only when needed.
 
 When a bug reveals a reusable lesson:
 - Validate it before persisting it.
@@ -91,7 +95,7 @@ A task is complete only when applicable conditions are satisfied:
 - Code follows project conventions and important logic is documented.
 - Relevant checks pass.
 - No unnecessary files were modified.
-- Relevant lessons in `SKILL.md` were checked.
+- Relevant lessons in `.agents/skills/` were checked.
 - New lessons were persisted only after validation.
 
 ## 11. Conflict Priority
@@ -99,6 +103,6 @@ If instructions conflict, use this priority:
 1. Explicit current user instruction.
 2. Correctness and security.
 3. Existing project contracts and architecture.
-4. Validated lessons in `SKILL.md`.
+4. Validated lessons in `.agents/skills/`.
 5. Repository conventions.
 6. This file.

@@ -1,0 +1,13 @@
+% !TEX root = ../main.tex
+\section{Triển khai suy luận}
+\subsection{Tổ chức chuỗi xử lý}
+Khác với vòng huấn luyện ở Hình~\ref{fig:training-backpropagation}, chuỗi suy luận chỉ chạy lan truyền tiến của student đã chọn. Không tính loss, không tạo gradient và không cập nhật tham số; teacher và kênh thật không phải đầu vào triển khai.
+Mã nguồn tách thành các nhóm: sinh và nạp dữ liệu; mô hình và huấn luyện; xuất ONNX; đóng gói đầu vào; và benchmark. Trong bộ thu, các bước thực thi lần lượt là lấy LS DMRS/SRS, kiểm tra shape và đơn vị, chuẩn hóa, gọi mạng rồi khôi phục kênh vật lý. Đầu ra giao diện Python triển khai là số phức complex64, kích thước $[1,R,K,14]$.
+
+Bộ nhớ cho đầu vào, đầu ra và các tensor trung gian được chuẩn bị trước để hạn chế cấp phát lặp lại. Các phép tính có thể dùng lại bộ đệm giữa những lần suy luận liên tiếp. Khi xử lý nhiều luồng đồng thời, mỗi tác vụ cần vùng nhớ độc lập để tránh ghi đè dữ liệu.
+
+\subsection{Xuất ONNX và lựa chọn đường CPU}
+Mô hình ONNX hỗ trợ nhiều kích thước được dùng làm mốc đối chiếu số học. Với batch bằng 1, $R=1$, $K=300$, có thể sử dụng đường thực thi AVX2/FMA chuyên biệt sau khi kiểm chứng trên CPU mục tiêu. Các phép tính được tổ chức lại nhưng trọng số và độ chính xác FP32 được giữ nguyên.
+
+Các phần xử lý mask, ghép đặc trưng, tích chập depthwise và ghép đầu ra được tối ưu. Những phép toán nhạy với thứ tự số học được giữ theo cách đã đối chiếu với mô hình tham chiếu. Với kích thước hoặc CPU nằm ngoài phạm vi kiểm chứng, sử dụng đường thực thi chuẩn.
+

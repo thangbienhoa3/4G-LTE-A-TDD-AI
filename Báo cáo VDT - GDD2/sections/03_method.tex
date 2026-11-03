@@ -1,0 +1,135 @@
+% !TEX root = ../main.tex
+\section{Dữ liệu và phương pháp phát triển}
+\label{sec:training-method}
+\subsection{Dữ liệu waveform và cách chia tập}
+Dữ liệu được sinh bằng MATLAB LTE Toolbox, có UL-SCH/QPSK và kênh mô phỏng. Allocation gồm 25 PRB, bắt đầu tại chỉ số PRB 37 trong cell 100 RB. Độ rộng đầu vào là $K=300$ sóng mang con. Tổng số mẫu và seed được trình bày trong Bảng~\ref{tab:split}. Các mẫu cùng seed không được phân tán sang các tập khác nhau.
+\begin{table}[htbp]\centering
+\caption{Phân chia dữ liệu cho các lượt waveform chính.}\label{tab:split}
+\begin{tabular}{lrr}\toprule
+Tập & Số mẫu & Số seed \\\midrule
+Huấn luyện & 5.600 & 700\\
+Validation & 1.200 & 150\\
+Kiểm thử & 1.200 & 150\\\bottomrule
+\end{tabular}
+\end{table}
+
+Trước huấn luyện, dữ liệu cần được kiểm tra về nguồn sinh, mẫu trùng lặp và giao seed giữa các tập. Chỉ RE SRS trên comb thực đo được giữ lại; các điểm đã nội suy không được coi là phép đo mới. Nhãn kênh thật chỉ phục vụ huấn luyện và đánh giá, không được dùng để tạo đặc trưng đầu vào.
+
+Dữ liệu waveform được tổ chức thành các tensor phù hợp đầu vào và đầu ra của mô hình. Mỗi mẫu gồm hai quan sát DMRS, SRS kèm mask nếu có, phương sai nhiễu, công suất kênh và Doppler. Nhãn là đáp ứng kênh trên 14 symbol. Trường hợp thiếu SRS được biểu diễn bằng mask bằng 0, trong khi hai DMRS được giữ nguyên.
+
+\subsection{Chuẩn hóa và đầu vào mô hình}
+Các quan sát DMRS, SRS và thông tin Doppler được biểu diễn bằng các tensor số thực FP32 để đưa vào mạng. Trong Bảng~\ref{tab:io}, $B$ là số mẫu trong một nhóm xử lý, $R$ là số nhánh thu và $K$ là số sóng mang con. Các giá trị kênh phức được tách thành phần thực (Re) và phần ảo (Im); ở đầu ra, hai thành phần này tạo thành trục có kích thước 2, còn trục cuối gồm 14 symbol cần ước lượng.
+\begin{table}[!htbp]\centering\small
+\caption{Kích thước tensor đầu vào và đầu ra.}\label{tab:io}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}\toprule
+Tensor & Kích thước & Nội dung \\\midrule
+DMRS & $[B,R,4,2,K]$ & Re, Im, phương sai nhiễu, công suất kênh; hai pilot.\\
+SRS & $[B,R,5,K]$ & Re, Im, mask, phương sai nhiễu, công suất kênh.\\
+Doppler & $[B,1]$ & Tần số Doppler, đơn vị Hz.\\
+Đầu ra & $[B,R,2,K,14]$ & Re/Im của kênh đã chuẩn hóa trên toàn lưới.\\\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+Trước khi tạo các đặc trưng đưa vào mạng, mỗi mẫu và mỗi nhánh thu được chuẩn hóa bằng một hệ số chung tính từ hai quan sát DMRS có nhiễu. Hệ số này là căn trung bình bình phương (\emph{root mean square}, RMS) của ước lượng LS:
+\begin{equation}
+s=\sqrt{\max\!\left(\operatorname{mean}_{p,k}
+ |\widehat H_{\mathrm{LS}}[k,p]|^2,\epsilon\right)}.
+\end{equation}
+Ở đây $p$ là chỉ số pilot DMRS, $k$ là chỉ số sóng mang con và phép lấy trung bình được thực hiện trên cả hai chỉ số. Ngưỡng $\epsilon$ giữ hệ số chuẩn hóa dương khi năng lượng quan sát rất nhỏ. Với cùng hệ số $s$, các thành phần thực và ảo của DMRS, SRS được chia cho $s$, còn phương sai nhiễu và công suất kênh được chia cho $s^2$ vì là các đại lượng năng lượng. Phương sai nhiễu được hiểu là tổng phương sai của phần thực và phần ảo. Công suất kênh tại mỗi pilot được ước lượng bằng phần năng lượng LS vượt năng lượng nhiễu, với kết quả được chặn dưới bằng 0.
+
+Kênh đích cũng được chia cho $s$ khi tính hàm mất mát, bảo đảm dự đoán và nhãn nằm trên cùng thang giá trị. Sau suy luận, đầu ra mạng được nhân lại với chính hệ số này để khôi phục thang giá trị trước chuẩn hóa rồi mới đưa về bộ thu. Như vậy, quá trình chuẩn hóa đầu vào, so sánh với nhãn và khôi phục đầu ra sử dụng cùng một hệ số cho từng mẫu, từng nhánh thu.
+
+Sau khi chuẩn hóa, mask xác định các vị trí được phép sử dụng thông tin SRS. Giá trị 1 giữ lại các đặc trưng SRS tại vị trí tương ứng, còn giá trị 0 đặt các đặc trưng đó bằng 0. Vì mask biểu diễn trạng thái sử dụng phép đo, một phép đo có giá trị bằng 0 vẫn được giữ khi mask bằng 1. Với mẫu không dùng SRS, toàn bộ mask và đặc trưng SRS đều bằng 0, trong khi hai quan sát DMRS được giữ nguyên.
+
+\subsection{Đường cơ sở và đầu ra hiệu chỉnh}
+Đường cơ sở của mạng nội suy hai DMRS theo thời gian:
+\begin{equation}
+H_0[k,l]=(1-\alpha_l)\widehat H_{\mathrm{LS}}[k,3]
+             +\alpha_l\widehat H_{\mathrm{LS}}[k,10],
+\quad \alpha_l=\min\!\left(1,\max\!\left(0,\frac{l-3}{7}\right)\right).
+\label{eq:baseline}
+\end{equation}
+Với $l$ nằm ngoài đoạn $[3,10]$, đường cơ sở giữ giá trị DMRS gần nhất. Đây là quy tắc chặn hệ số nội suy của đường cơ sở. Mạng học phần hiệu chỉnh cho cả lưới; không coi nội suy là nhãn kênh đúng.
+
+Phần đầu ra của mạng là hiệu chỉnh $\Delta H_\theta$; ước lượng cuối cùng được tính bằng
+\begin{equation}
+\widehat H=H_0+\Delta H_\theta.
+\label{eq:residual}
+\end{equation}
+Cộng với $H_0$ giữ một đường ước lượng từ DMRS, còn mạng tạo phần điều chỉnh trên toàn lưới. Trong các công thức này, $H_0$, $\Delta H_\theta$ và $\widehat H$ thuộc cùng miền chuẩn hóa ở đầu ra mạng. Loss so sánh tổng $\widehat H$ với kênh đích, thay vì so riêng phần hiệu chỉnh với kênh thật. Nhánh $H_0$ không có tham số học được.
+
+\subsection{Hàm mất mát sử dụng trong đồ án}
+\label{sec:project-loss}
+Đầu ra cần dự đoán là đáp ứng kênh liên tục, nên đồ án xét bài toán hồi quy. Kênh thật từ mô phỏng được dùng làm nhãn huấn luyện; đầu vào mạng chỉ gồm các quan sát và thông tin kênh đã mô tả ở trên. Tập tham số $\theta$ gồm trọng số, bias và các tham số học được của lớp chuẩn hóa, bộ sinh hệ số FiLM. Các loss dưới đây sử dụng cơ chế lan truyền ngược nền tảng ở Mục~\ref{sec:backpropagation}.
+
+Gọi $G_{ir}$ và $\widehat G_{ir}$ là kênh đích và dự đoán đã chuẩn hóa của mẫu $i$, nhánh thu $r$. Mỗi tensor có kích thước $[2,K,14]$; trục đầu chứa phần thực và phần ảo. Đặt $M=2K\cdot14$ là số phần tử thực trên mỗi nhánh, $B$ là số mẫu trong mini-batch (nhóm mẫu dùng cho một bước cập nhật) và $R$ là số nhánh thu. Mã huấn luyện lấy trung bình bình phương sai số trên $M$ phần tử rồi chia cho công suất trung bình của nhãn, sau đó lấy trung bình các nhánh thu của từng mẫu. Loss so với kênh thật là
+\begin{equation}
+\begin{aligned}
+E_{ir}&=\|G_{ir}\|_F^2,\qquad
+D_{ir}=\max(E_{ir},M\varepsilon_p),\\
+\mathcal L_{\mathrm{truth}}
+&=\frac{1}{BR}\sum_{i=1}^{B}\sum_{r=1}^{R}
+\frac{\|\widehat G_{ir}-G_{ir}\|_F^2}{D_{ir}},
+\qquad \varepsilon_p=10^{-8}.
+\end{aligned}
+\label{eq:truth-loss}
+\end{equation}
+$\|\cdot\|_F^2$ là tổng bình phương trên cả hai thành phần thực/ảo, tần số và symbol. Nhờ biểu diễn này, tổng sai số thực và ảo chính là bình phương môđun sai số phức. Ngưỡng $\varepsilon_p$ chặn công suất trung bình để tránh chia cho giá trị quá nhỏ. Khi viết bằng tổng năng lượng, ngưỡng tương đương phải là $M\varepsilon_p$, không phải $\varepsilon_p$. Mỗi nhánh của mỗi mẫu đóng góp một tỷ số trước khi lấy trung bình; đây không phải tỷ số giữa tổng sai số và tổng năng lượng của cả batch. Teacher được tinh chỉnh bằng $\mathcal L_T=\mathcal L_{\mathrm{truth}}$.
+
+Student dùng thêm chắt lọc tri thức (\emph{knowledge distillation}, KD): học từ đầu ra của teacher đã cố định, đồng thời vẫn bám kênh thật. Gọi $T_{ir}$ là đầu ra teacher trên đúng quan sát mà student nhận, bao gồm cùng trạng thái có hoặc thiếu SRS. Hàm mất mát của student được viết là
+\begin{equation}
+\begin{aligned}
+\mathcal L_{\mathrm{KD}}
+&=\frac1B\sum_{i=1}^{B}
+\frac{\sum_{r=1}^{R}\|\widehat G_{ir}-\operatorname{sg}(T_{ir})\|_F^2}
+{\max(\sum_{r=1}^{R}E_{ir},\varepsilon_E)},\\
+\mathcal L_S&=\mathcal L_{\mathrm{truth}}+\lambda\mathcal L_{\mathrm{KD}},
+\qquad \varepsilon_E=10^{-8}.
+\end{aligned}
+\label{eq:student-loss}
+\end{equation}
+$\operatorname{sg}$ ký hiệu dừng gradient (\emph{stop-gradient}): đầu ra teacher là đích cố định, không nhận đạo hàm để cập nhật teacher. $\lambda\ge0$ điều khiển mức khớp teacher. Mẫu số KD là năng lượng kênh thật, không phải năng lượng dự đoán teacher; hệ số của loss so với kênh thật luôn bằng 1. Hai thành phần cũng có cách giảm chiều khác nhau: truth chuẩn hóa từng nhánh rồi lấy trung bình, còn KD cộng năng lượng các nhánh trước khi chia. Trong kết quả chính $R=1$, khác biệt còn lại nằm ở cách chặn mẫu số gần 0. Loss được tính và cộng dồn ở FP32, trong miền tuyến tính; không lấy logarit dB trước khi lan truyền ngược.
+
+Với $R=1$, bỏ chỉ số nhánh cho gọn, đạo hàm theo tensor dự đoán là
+\begin{equation}
+\frac{\partial\mathcal L_S}{\partial\widehat G_i}
+=\frac{2}{B}\left[
+\frac{\widehat G_i-G_i}{D_i}
++\lambda\frac{\widehat G_i-\operatorname{sg}(T_i)}{\max(E_i,\varepsilon_E)}
+\right].
+\label{eq:loss-gradient}
+\end{equation}
+Nhãn và mẫu số không phụ thuộc tham số mạng, nên gradient xuất phát từ hai độ lệch trong ngoặc. Gradient này truyền qua phép cộng $H_0+\Delta H_\theta$, head, các residual block, FiLM và stem theo Mục~\ref{sec:backpropagation}. Dữ liệu đầu vào và nhãn không được tối ưu. Teacher không nhận gradient trong giai đoạn huấn luyện student.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/training_backpropagation.pdf}
+\caption{Thứ tự huấn luyện student. Bước 0 chuẩn bị cache teacher một lần trước vòng lặp. Mỗi mini-batch thực hiện các bước 1--6 theo mũi tên: chuẩn bị dữ liệu, lan truyền tiến, tính loss, lan truyền ngược, chặn gradient và cập nhật bằng AdamW; sau đó quay lại bước 1. Teacher cố định cung cấp đích KD cùng trạng thái SRS. Khi tinh chỉnh teacher, chỉ dùng loss so với kênh thật và cập nhật tham số teacher.}
+\label{fig:training-backpropagation}
+\end{figure}
+\FloatBarrier
+
+\subsection{Thiết lập huấn luyện và chọn checkpoint}
+\label{sec:training-selection}
+Quá trình huấn luyện được thực hiện theo hai giai đoạn: tinh chỉnh mạng teacher, sau đó dùng teacher đã cố định để hướng dẫn mạng student. Ở giai đoạn đầu, teacher được tinh chỉnh bằng số học FP32 và bộ tối ưu AdamW, với 64 mẫu cho mỗi bước cập nhật. Tốc độ học (\emph{learning rate}) ban đầu là $10^{-4}$ và giảm theo lịch cosine; hệ số suy giảm trọng số là $10^{-4}$. Quá trình này kéo dài tối đa 80 vòng duyệt toàn bộ tập huấn luyện (\emph{epoch}).
+
+Trong hai epoch đầu của lượt tinh chỉnh, các khối residual được giữ cố định cả tham số và thống kê chuẩn hóa, còn các phần khác được cập nhật để thích nghi với đầu vào. Từ epoch tiếp theo, các khối residual được mở cập nhật cùng mạng. Mỗi mẫu dùng SRS với xác suất 25\%, trong khi hai quan sát DMRS luôn được giữ nguyên. Thiết lập này xác định điều kiện huấn luyện teacher trước khi chuyển sang giai đoạn chắt lọc tri thức.
+
+Student được huấn luyện qua hai lượt FP32, mỗi lượt 300 epoch với 64 mẫu cho mỗi bước cập nhật. Lượt đầu dùng SRS với xác suất 50\%; hệ số chắt lọc tri thức trong công thức~\eqref{eq:student-loss} được đặt là $\lambda=1$ trong 210 epoch đầu rồi giảm xuống $0{,}2$. Lượt tiếp tục bắt đầu từ bộ trọng số student đã lưu (\emph{checkpoint}), nhưng khởi tạo lại trạng thái bộ tối ưu. Tốc độ học ban đầu của lượt tiếp tục là $10^{-4}$, còn xác suất dùng SRS giảm xuống 25\%. Hệ số $\lambda$ ở lượt này bằng $0{,}3$ trong 210 epoch đầu và $0{,}06$ trong 90 epoch còn lại. Cả hai lượt student dùng AdamW với hệ số suy giảm trọng số $10^{-5}$ và lịch giảm tốc độ học cosine.
+
+Trong quá trình học student, trọng số và thống kê chuẩn hóa của teacher được giữ cố định. Dự đoán teacher trên tập huấn luyện được tính và lưu trước cho cả hai trạng thái dùng SRS và không dùng SRS; mỗi mẫu student được ghép với dự đoán teacher có cùng trạng thái quan sát. Cách chuẩn bị này cung cấp đích chắt lọc nhất quán mà không cần tính lại đầu ra teacher ở từng bước cập nhật.
+
+Với mỗi nhóm mẫu, student thực hiện lan truyền tiến để tạo dự đoán và tính hàm mất mát, sau đó lan truyền ngược để xác định gradient theo cơ chế ở Mục~\ref{sec:backpropagation}. Gradient được tính riêng cho bước hiện tại, không cộng dồn với các bước trước. Trước khi AdamW cập nhật tham số, vector gradient của toàn bộ tham số được giới hạn chuẩn Euclid ở mức 1; nếu chuẩn vượt ngưỡng, các thành phần được thu nhỏ theo cùng một tỷ lệ. Trình tự chuẩn bị dữ liệu, tính dự đoán, tính gradient và cập nhật được minh họa ở Hình~\ref{fig:training-backpropagation}.
+
+Để chọn bộ trọng số sử dụng sau huấn luyện, mô hình được đánh giá trên tập validation mà không tính gradient hay cập nhật tham số. Teacher được chọn theo điểm $0{,}25\bar e_{\text{có}}+0{,}75\bar e_{\text{thiếu}}$ nhỏ nhất, trong đó $\bar e_{\text{có}}$ và $\bar e_{\text{thiếu}}$ lần lượt là NMSE tuyến tính trung bình khi dùng SRS và không dùng SRS. Với student, đánh giá được thực hiện sau mỗi năm epoch và điểm lựa chọn là
+\begin{equation}
+S_{\mathrm{val}}=\max\!\left(
+\frac{\bar e_{S,\text{có}}}{\bar e_{T,\text{có}}},
+\frac{\bar e_{S,\text{thiếu}}}{\bar e_{T,\text{thiếu}}}
+\right).
+\label{eq:validation-selection}
+\end{equation}
+Các chỉ số $S,T$ lần lượt chỉ student và teacher. Hai tỷ số so sánh NMSE của student với teacher trong từng trạng thái SRS; phép lấy giá trị lớn nhất tập trung việc lựa chọn vào trạng thái có tỷ số lỗi bất lợi hơn. Bộ trọng số có $S_{\mathrm{val}}$ nhỏ nhất được giữ lại. Tiêu chí này phục vụ lựa chọn mô hình, còn việc cập nhật tham số vẫn dựa trên hàm mất mát huấn luyện ở Mục~\ref{sec:project-loss}.
+
+Ở lượt huấn luyện tiếp tục, bộ trọng số đầu vào cũng được đánh giá trước khi cập nhật và được giữ lại nếu các bước học sau đó không cải thiện điểm validation. Sau khi chọn mô hình, tập kiểm thử được dùng để đánh giá kết quả; giới hạn liên quan đến những lần phân tích tập này trước đó được nêu trong phần thảo luận. Khi triển khai, chỉ cần student cùng các bước chuẩn hóa và khôi phục kênh, vì teacher, nhãn và lan truyền ngược chỉ phục vụ quá trình huấn luyện.

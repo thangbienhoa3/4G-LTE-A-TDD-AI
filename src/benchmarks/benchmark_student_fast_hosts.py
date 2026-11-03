@@ -12,7 +12,7 @@ import torch
 from benchmark_student_fast import DEST, LIBRARY, ROOT, SOURCE, real_inputs
 from data.legacy_history_adapter import inspect_shard, load_waveform_split
 from deployment.optional_srs_ort import OptionalSrsOrt
-from try_numpy_io_25rb import receiver_rows
+from benchmarks.optional_student_support import receiver_rows
 
 
 def main():

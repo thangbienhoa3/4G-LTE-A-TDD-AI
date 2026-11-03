@@ -1,0 +1,28 @@
+{
+  "git_head": "611a1f05f1b19f8b2b94a3ea69b6483f7e32de87",
+  "source_files": {
+    "src/estimation/best_optional_srs.py": "788479fa3eb3b4325ba5a71a660ff3709681c4216e7a198d9b7fcf35e67187ec",
+    "src/estimation/history_channel_model.py": "af611b9ded00eba97cd55204182a0d015b88f13e66dad4124e6d2f600981390a",
+    "src/estimation/channel_model.py": "a79d8d3cbbf87189c513e9684cbc6aa11e0d1ca51b217fd9ea42929d2517251c",
+    "src/estimation/optional_srs_student.py": "4eadf68c7d79173687855fde095db587da255309d646a249cfb7d317dcb71b57",
+    "src/deployment/student_fast_ops.cpp": "9c4590d565486f91163a4f39b470e6b56350a6c6eaf717fdadbd42a2649d6788",
+    "src/deployment/student_fast_graph.py": "9281d32e84131c67afadff9eca4fd43ece1cf96de87fe0ebc3576f0549f11e17",
+    "src/deployment/optional_srs_ort.py": "cb87c4be904b3339a6ffaff74e637e7a555a711dfab15146de6268da87065ad9",
+    "src/deployment/build_optional_student_cpu.cmd": "27170837989a1c83cfe684b9bd7edb71be74d81ae5988e8033dcb1cab2859135"
+  },
+  "checkpoint_architecture_verified": {
+    "teacher": {
+      "parameters": 21756,
+      "stem": "Conv2d 10->32 1x1",
+      "head": "Conv2d 64->28 1x1"
+    },
+    "student": {
+      "parameters": 20092,
+      "normalization": "flat",
+      "context_hidden": 0,
+      "stem": "Conv1d 14->32 kernel1",
+      "head": "Conv1d 32->28 kernel1"
+    }
+  },
+  "literature_status": "Known journal publications; originals not consulted; no Internet access during this revision."
+}
