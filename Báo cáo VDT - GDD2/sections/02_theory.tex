@@ -1,0 +1,41 @@
+% !TEX root = ../main.tex
+\section{Cơ sở ước lượng kênh}
+\subsection{Lưới tài nguyên và tín hiệu tham chiếu}
+LTE sử dụng khoảng cách sóng mang con 15 kHz; một PRB có 12 sóng mang con. Với normal CP, một subframe gồm 14 symbol. Đường lên sử dụng SC-FDMA; mô hình kênh dưới đây được xét trên lưới miền tần số sau FFT và tách tài nguyên. Theo cấu hình PUSCH đang xét, hai DMRS nằm ở symbol 3 và 10 khi đánh chỉ số từ 0, tương ứng symbol thứ 4 và 11.
+
+DMRS cung cấp quan sát trực tiếp cho PUSCH hiện tại. SRS bổ sung thông tin kênh nhưng không phải lúc nào cũng sẵn có hoặc phủ toàn bộ allocation. Vì vậy, chỉ các RE SRS thực đo mới được đưa vào cùng mask. SRS có thể xuất hiện ở thời điểm khác với PUSCH; vì vậy cần xác định đúng quan sát tương ứng trước khi sử dụng.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/resource_grid.pdf}
+\caption{Lưới một PRB trong subframe đường lên normal CP, không rút ngắn bởi SRS. Hai cột DMRS ở symbol 3 và 10; mỗi ô là một RE. SRS tùy chọn được xét như quan sát riêng.}
+\label{fig:resource-grid}
+\end{figure}
+\FloatBarrier
+
+\subsection{LS và nội suy}
+Pilot là tín hiệu tham chiếu mà bộ thu biết trước giá trị phát. Bộ thu dùng pilot để ước lượng tác động của kênh, rồi suy ra kênh tại vị trí dữ liệu chưa biết. Đây là cơ sở của ước lượng kênh có trợ giúp pilot và nội suy được trình bày trong Chương 6 của Cho và cộng sự \cite{cho_channel}. Hai bước dưới đây mô tả cách lấy ước lượng tại pilot và mở rộng ra lưới dữ liệu.
+
+\paragraph{Ước lượng bình phương tối thiểu (LS).}
+LS là viết tắt của \emph{Least Squares}, nghĩa là bình phương tối thiểu: chọn đáp ứng kênh sao cho tổng bình phương độ lệch giữa tín hiệu thu và tín hiệu dự đoán là nhỏ nhất \cite{sarawong2026}.
+Với một cổng phát, tín hiệu tại sóng mang con $k$ và symbol $l$ được viết là
+\begin{equation}
+Y[k,l]=H[k,l]X[k,l]+N[k,l],
+\end{equation}
+trong đó $Y$ là tín hiệu thu, $X$ là tín hiệu phát, $H$ là đáp ứng kênh phức và $N$ là nhiễu cộng. Mô hình này bỏ qua giao thoa giữa các sóng mang con. Ở RE pilot có $X\ne0$, bài toán vô hướng và nghiệm của nó là
+\begin{equation}
+\widehat H_{\mathrm{LS}}[k,l]
+=\underset{h\in\mathbb C}{\operatorname{arg\,min}}\,
+ |Y[k,l]-hX[k,l]|^2
+=\frac{Y[k,l]}{X[k,l]}.
+\end{equation}
+Thay mô hình tín hiệu vào nghiệm cho $\widehat H_{\mathrm{LS}}=H+N/X$: phép chia loại ảnh hưởng của pilot nhưng vẫn giữ nhiễu. Nếu phương sai nhiễu thu là $\sigma_N^2$, phương sai sau chia pilot là $\sigma_N^2/|X|^2$. Phương sai đưa vào mạng phải thuộc chính miền này. LS không cần biết trước thống kê kênh; tuy nhiên, bản thân phép chia không khử nhiễu \cite{sarawong2026}.
+
+\paragraph{Nội suy từ pilot sang dữ liệu.}
+Nội suy (\emph{interpolation}) là ước tính giá trị ở giữa các điểm đã biết. Trong ước lượng kênh, các điểm đã biết là ước lượng tại pilot; các điểm cần điền thuộc vị trí dữ liệu. Có thể nội suy theo thời gian, tần số hoặc cả hai, tùy cách bố trí pilot \cite{cho_channel,sharma2024}. Với nội suy tuyến tính theo thời gian, ta nối hai ước lượng bằng đoạn thẳng. Giữa hai thời điểm pilot $t_0<t_1$, công thức là
+\begin{equation}
+\widehat H[k,t]=(1-\alpha)\widehat H[k,t_0]+\alpha\widehat H[k,t_1],
+\qquad \alpha=\frac{t-t_0}{t_1-t_0}.
+\end{equation}
+Trong khoảng này, $0\leq\alpha\leq1$; ở chính giữa, mỗi pilot đóng góp một nửa. Đây là tổ hợp tuyến tính của các giá trị phức, tương đương áp dụng cùng trọng số cho phần thực và phần ảo. Nội suy không tạo thêm phép đo và không bảo đảm loại bỏ nhiễu pilot. Trong mã của báo cáo, hai DMRS ở symbol 3 và 10 được nội suy theo thời gian; ngoài khoảng đó, $\alpha$ được chặn về $[0,1]$ để giữ giá trị pilot gần nhất. Quy tắc biên này khác với ngoại suy tuyến tính tiếp tục kéo dài đoạn thẳng.
+

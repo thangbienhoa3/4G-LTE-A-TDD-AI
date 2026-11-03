@@ -1,0 +1,57 @@
+[
+  {
+    "source": "docs/best_optional_srs_finetune.md",
+    "snapshot": "best_optional_srs_finetune.md",
+    "sha256": "989788c61b0d3e8b6157fdbb3516a0a45161b0bde85220d9b0c4267b4290fe68"
+  },
+  {
+    "source": "docs/optional_srs_student_distillation.md",
+    "snapshot": "optional_srs_student_distillation.md",
+    "sha256": "e17752dea2e638f0239dd5a0fefcc8b7fc2ccbdd058991a243f9b3142c5c3018"
+  },
+  {
+    "source": "docs/dmrs_srs_history_v3.md",
+    "snapshot": "dmrs_srs_history_v3.md",
+    "sha256": "85b61b2e76ced6dd534d73479566a843a36ebb548ae4173b797484d5946e2f6f"
+  },
+  {
+    "source": "docs/optional_student_cpu.md",
+    "snapshot": "optional_student_cpu.md",
+    "sha256": "4540a501a88bb5465e826c8a5eb1aea3d1d30c654306ab1cc51d20245ed49e09"
+  },
+  {
+    "source": "docs/student_fast_cpu.md",
+    "snapshot": "student_fast_cpu.md",
+    "sha256": "dd6b6961d21dafe6e7a3c511fb39f42a4c1b302904abaa29dfe6cbc8c4ef7144"
+  },
+  {
+    "source": "docs/pusch_validation_report.md",
+    "snapshot": "pusch_validation_report.md",
+    "sha256": "ce83ea696f0f84802f2ab0410c854254f9cb6ead000b3e61db5f5140f22450ae"
+  },
+  {
+    "source": "docs/experiments/best_optional_srs_selected_report.json",
+    "snapshot": "best_optional_srs_selected_report.json",
+    "sha256": "ffcd3645e99a4a0f4fb0cdd0b933f582e3b6d84a3013b8511e9cb60369e09747"
+  },
+  {
+    "source": "docs/experiments/dmrs_srs_v3_waveform_data.json",
+    "snapshot": "dmrs_srs_v3_waveform_data.json",
+    "sha256": "74209808fc464e61f7bd67f94a4124ece9e1036924a98f87336bf7c9beb0401b"
+  },
+  {
+    "source": "artifacts/results/student_fast/confirmation.json",
+    "snapshot": "confirmation.json",
+    "sha256": "3884e1cb81f27192d67f18586ebdff60997f5374c0c74fa73398ec76d91ae697"
+  },
+  {
+    "source": "artifacts/results/student_fast/full_parity.json",
+    "snapshot": "full_parity.json",
+    "sha256": "05a840f6e592c4311bb5ced0bece6bbdd3c252aafce41753386397f0bda743f1"
+  },
+  {
+    "source": "artifacts/results/student_fast/hosts.json",
+    "snapshot": "hosts.json",
+    "sha256": "ece8bc3fb34d93656d3b8fffe188c285b68785c61c0f894a5ce7b3e6a3f4016a"
+  }
+]

@@ -1,0 +1,33 @@
+% !TEX root = ../main.tex
+\usepackage[top=22mm,bottom=22mm,left=30mm,right=20mm]{geometry}
+\usepackage{lmodern}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.85]
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
+\usepackage{placeins}
+% Keep figure-only pages aligned with the top of the text area.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
+\usepackage{setspace}
+\renewcommand{\normalsize}{\fontsize{13pt}{15.6pt}\selectfont}
+\setstretch{1.15}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.18}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={VDT - GDD2: Phát triển AI cho ước lượng kênh 4G LTE TDD-A},pdfauthor={}}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\partname}{Phần}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\sources}[1]{\par\smallskip{\footnotesize Nguồn: #1\par}}
+\urlstyle{same}

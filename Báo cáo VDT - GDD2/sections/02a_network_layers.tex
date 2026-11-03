@@ -1,0 +1,193 @@
+% !TEX root = ../main.tex
+\section{Cơ sở các lớp trong mạng ước lượng kênh}
+\label{sec:layers}
+Mạng tích chập khai thác đặc điểm rằng các giá trị gần nhau thường có quan hệ, còn một mẫu cục bộ có thể xuất hiện ở nhiều vị trí. Một bộ lọc nhỏ được áp dụng lặp lại trên dữ liệu để nhận ra những mẫu này; hệ số của bộ lọc được học từ dữ liệu thay vì thiết kế thủ công. Khi kết hợp nhiều lớp tích chập với hàm phi tuyến, mạng có thể xây dựng các biểu diễn từ đặc điểm đơn giản đến cấu trúc phức tạp hơn \cite{lecun}. Để làm rõ cơ chế đó, phần này trình bày nguyên lý chung của lớp tích chập, minh họa bằng trường hợp một chiều và hai chiều, sau đó xét cách tách thao tác lọc và trộn kênh nhằm giảm chi phí tính toán.
+
+\subsection{Lớp tích chập}
+Lớp tích chập (\emph{convolutional layer}) tạo đặc trưng đầu ra bằng cách áp dụng các bộ lọc có trọng số học được lên những vùng lân cận của dữ liệu đầu vào. Tại mỗi vị trí, bộ lọc nhân các giá trị trong vùng đang xét với trọng số tương ứng, cộng các tích trên các vị trí và kênh đầu vào, rồi cộng hệ số độ lệch (\emph{bias}) nếu có. Kết quả là một giá trị của kênh đầu ra tương ứng với bộ lọc đó. Khi bộ lọc dịch sang vị trí tiếp theo, các trọng số được giữ nguyên; nhờ vậy, cùng một mẫu cục bộ có thể được phát hiện ở nhiều nơi mà không cần học bộ trọng số riêng cho từng vị trí \cite{goodfellow2016}.
+
+Các kênh đặc trưng đầu vào cùng được biểu diễn trên một lưới vị trí. Bộ lọc trượt trên lưới này để tính các giá trị của kênh đầu ra, và số trục mà bộ lọc trượt qua xác định số chiều tích chập. Với tích chập một chiều (\emph{one-dimensional convolution}, Conv1D), bộ lọc trượt dọc theo một trục, chẳng hạn trục thời gian của chuỗi tín hiệu hoặc trục tần số của dãy sóng mang con. Khi lưới có hai trục như hàng và cột của ảnh, tích chập hai chiều (\emph{two-dimensional convolution}, Conv2D) cho phép bộ lọc trượt theo cả hai trục. Cách xác định số chiều này cũng áp dụng cho dữ liệu nhiều chiều hơn, độc lập với số kênh đặc trưng trên lưới \cite{goodfellow2016}.
+
+Để mô tả cụ thể phép tính trên một trục, xét một mẫu đầu vào có $C_{\mathrm{in}}$ kênh, mỗi kênh dài $L$. Lớp Conv1D chuẩn tạo $C_{\mathrm{out}}$ kênh đầu ra, mỗi kênh dài $L_o$, bằng các bộ lọc có kernel độ dài $q$. Với bước dịch (\emph{stride}) bằng 1 và độ giãn (\emph{dilation}) bằng 1, giá trị tại chỉ số $i$ của kênh đầu ra $o$ là
+\begin{equation}
+ y_o[i]=b_o+\sum_{c=1}^{C_{\mathrm{in}}}\sum_{a=0}^{q-1}
+ W_{o,c,a}\,x_c[i+a-p].
+\label{eq:conv1d}
+\end{equation}
+Ở đây $x_c$ là kênh đầu vào thứ $c$, $W_{o,c,a}$ là trọng số tại vị trí $a$ nối kênh vào $c$ với kênh ra $o$, $b_o$ là bias và $p$ là số vị trí đệm ở mỗi phía. Phép tổng theo $a$ kết hợp các vị trí lân cận trong từng kênh, còn phép tổng theo $c$ kết hợp thông tin giữa các kênh. Vì mỗi bộ lọc xử lý đủ $C_{\mathrm{in}}$ kênh với $q$ trọng số cho mỗi kênh, bộ lọc có tổng cộng $C_{\mathrm{in}}q$ trọng số. Toàn lớp sử dụng $C_{\mathrm{out}}$ bộ lọc và tối đa $C_{\mathrm{out}}$ bias.
+
+Tại biên, một phần kernel có thể nằm ngoài miền dữ liệu ban đầu. Phép đệm bằng 0 (\emph{zero-padding}) xử lý các vị trí này bằng cách gán giá trị 0 cho đầu vào ngoài miền. Với $p$ vị trí đệm ở mỗi phía và các giả thiết stride, dilation ở trên, độ dài đầu ra là $L_o=L+2p-q+1$, với điều kiện kernel vừa miền đầu vào sau đệm.
+
+Khi mở rộng sang Conv2D, vùng lân cận được xác định trên hai trục thay vì một trục. Với kernel vuông $q\times q$, dãy $q$ trọng số ứng với mỗi kênh đầu vào trong Conv1D được thay bằng một ma trận trọng số $q\times q$. Mỗi bộ lọc vì thế gồm $C_{\mathrm{in}}$ ma trận như vậy và tạo một trong $C_{\mathrm{out}}$ kênh đầu ra. Giữ stride và dilation bằng 1, phép tính trở thành
+\begin{equation}
+y_o[i,j]=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
+\sum_{a=0}^{q-1}\sum_{b=0}^{q-1}
+W_{o,c,a,b}\,x_c[i+a-p,j+b-p],
+\label{eq:conv2d}
+\end{equation}
+trong đó $i,j$ là tọa độ đầu ra, $o$ là chỉ số kênh đầu ra, $a,b$ là các chỉ số trong kernel và $p$ là số vị trí đệm ở mỗi phía của cả hai trục. Nếu dùng zero-padding, các vị trí ngoài miền đầu vào tiếp tục được gán giá trị 0. Hai phép tổng theo $a,b$ kết hợp lân cận trên mặt phẳng, còn phép tổng theo $c$ vẫn kết hợp các kênh như ở Conv1D. Chẳng hạn, trên ảnh RGB có ba kênh màu, một bộ lọc $3\times3$ gồm ba ma trận trọng số và có tổng cộng $3\times3\times3=27$ trọng số, chưa kể bias.
+
+Cả công thức~\eqref{eq:conv1d} và~\eqref{eq:conv2d} đều giữ nguyên thứ tự trọng số khi bộ lọc trượt. Theo định nghĩa toán học, cách tính này là tương quan chéo (\emph{cross-correlation}); phép tích chập có thêm thao tác lật kernel theo các trục vị trí. Trong mạng học sâu, tên lớp tích chập vẫn được dùng cho phép tính không lật kernel ở cả Conv1D và Conv2D \cite{goodfellow2016}.
+
+Việc kết hợp thông tin trong lân cận và giữa các kênh cho phép bộ lọc phản ứng với những cấu trúc cục bộ của dữ liệu. Trong ảnh, một bộ lọc có thể phản ứng mạnh ở ranh giới sáng--tối; các lớp tiếp theo kết hợp những phản ứng đó thành đặc trưng về đường nét, kết cấu hoặc bộ phận của vật thể. Khả năng khai thác cấu trúc không gian này là cơ sở để sử dụng Conv2D trong phân loại ảnh, phát hiện vật thể và phân đoạn ảnh \cite{lecun}.
+
+Các công thức trên xét stride và dilation bằng 1 để làm rõ cơ chế lọc. Khi thay đổi cấu hình lớp, kích thước kernel và dilation cùng quyết định phạm vi lân cận được lấy mẫu: kernel xác định số điểm lấy mẫu trên mỗi trục, còn dilation giãn khoảng cách giữa các điểm đó. Tăng dilation vì thế có thể mở rộng vùng quan sát mà không tăng số trọng số. Với vùng lấy mẫu đã chọn, stride xác định khoảng dịch giữa hai vị trí đầu ra liên tiếp; stride lớn hơn 1 thường làm giảm độ phân giải đầu ra. Ở các vị trí sát biên, padding xác định phần đệm bổ sung và, nếu chọn phù hợp, có thể giúp giữ kích thước lưới. Cấu hình các tham số này do đó ảnh hưởng đến cả thông tin được thu nhận lẫn lượng tính toán của lớp.
+
+\subsection{Tích chập depthwise và pointwise}
+Trong mạng tích chập hai chiều, mỗi bộ lọc đồng thời xử lý lân cận không gian và trộn tất cả các kênh. Khi số kênh tăng, số trọng số và phép nhân cũng tăng theo tích $C_{\mathrm{in}}C_{\mathrm{out}}$. Depthwise separable convolution tách hai nhiệm vụ này thành hai bước liên tiếp: depthwise lọc từng kênh độc lập, rồi pointwise kết hợp kết quả giữa các kênh.
+
+Xét depthwise với một bộ lọc cho mỗi kênh đầu vào, tức depth multiplier bằng 1. Mỗi kênh có kernel $q\times q$ riêng và tạo ra một kênh đã lọc:
+\begin{equation}
+u_c[i,j]=\delta_c+\sum_{a=0}^{q-1}\sum_{b=0}^{q-1}
+D_{c,a,b}\,x_c[i+a-p,j+b-p].
+\label{eq:dw2d}
+\end{equation}
+Không có phép tổng theo $c$ trong công thức này, nên depthwise chưa trao đổi thông tin giữa các kênh. Với ảnh RGB, có thể hình dung ba bộ lọc riêng lần lượt xử lý ba mặt màu; đặc trưng của mặt đỏ chưa được kết hợp với mặt lục hay mặt lam ở bước này.
+
+Pointwise thực hiện phần kết hợp còn thiếu bằng convolution $1\times1$:
+\begin{equation}
+y_o[i,j]=\eta_o+\sum_{c=1}^{C_{\mathrm{in}}}P_{o,c}u_c[i,j].
+\label{eq:pw}
+\end{equation}
+Kernel chỉ phủ một vị trí không gian nhưng trải trên tất cả các kênh, nên pointwise vẫn có thể học cách tạo $C_{\mathrm{out}}$ đặc trưng mới từ các kênh đã lọc. Nó không tự mở rộng vùng quan sát sang các điểm ảnh lân cận. Như vậy, depthwise đảm nhiệm quan hệ trong từng kênh theo không gian, còn pointwise đảm nhiệm quan hệ giữa các kênh tại cùng vị trí. Cả hai vẫn là các dạng tích chập hai chiều; sự khác biệt cần so sánh là với Conv2D chuẩn nối đầy đủ các kênh.
+
+Để lượng hóa lợi ích, xét cùng đầu vào $C_{\mathrm{in}}$ kênh, cùng đầu ra $C_{\mathrm{out}}$ kênh và cùng lưới đầu ra $H_o\times W_o$. Bỏ qua bias, chuẩn hóa và kích hoạt, số trọng số và MAC danh nghĩa là
+\begin{equation}
+\begin{aligned}
+P_{\mathrm{std}}&=q^2C_{\mathrm{in}}C_{\mathrm{out}},
+&M_{\mathrm{std}}&=H_oW_oP_{\mathrm{std}},\\
+P_{\mathrm{sep}}&=q^2C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}},
+&M_{\mathrm{sep}}&=H_oW_oP_{\mathrm{sep}}.
+\end{aligned}
+\end{equation}
+Một MAC gồm một phép nhân kèm tích lũy. Ở đây giả sử depth multiplier bằng 1, depthwise dùng stride 1 và padding giữ nguyên lưới, còn pointwise cũng dùng stride 1. Từ hai biểu thức trên, tỉ lệ còn lại về trọng số và MAC là
+\begin{equation}
+\frac{P_{\mathrm{sep}}}{P_{\mathrm{std}}}
+=\frac{M_{\mathrm{sep}}}{M_{\mathrm{std}}}
+=\frac{1}{C_{\mathrm{out}}}+\frac{1}{q^2}.
+\label{eq:separable-cost}
+\end{equation}
+Chẳng hạn, với kernel $3\times3$, $C_{\mathrm{in}}=32$ và $C_{\mathrm{out}}=64$, Conv2D chuẩn cần 18.432 trọng số và 18.432 MAC tại mỗi vị trí đầu ra. Cặp depthwise--pointwise chỉ cần $9\times32+32\times64=2.336$ trọng số và cùng số MAC tại mỗi vị trí. Chi phí còn khoảng 12,67\%, tương đương giảm 87,33\% hay giảm theo hệ số khoảng 7,89. Đây là ưu thế rõ rệt về dung lượng trọng số và khối lượng tính toán khi cần thiết kế mạng gọn cho thiết bị có tài nguyên hạn chế.
+
+Mức giảm này đi kèm một ràng buộc về biểu diễn. Nếu không có phi tuyến giữa hai bước, kernel tương đương có dạng $W_{o,c,a,b}=P_{o,c}D_{c,a,b}$: với mỗi kênh vào, các kênh ra dùng chung một mẫu lọc không gian, chỉ khác hệ số trộn. Conv2D chuẩn không bị ràng buộc như vậy. Do đó, phép tách không thể thay thế một Conv2D bất kỳ mà luôn giữ nguyên ánh xạ; chất lượng của mạng sau thay đổi phải được kiểm tra trên nhiệm vụ cụ thể. Công thức cũng không bảo đảm tiết kiệm trong mọi cấu hình, chẳng hạn $q=1$ khiến cặp tách có thêm chi phí depthwise mà không thu được lợi ích lọc không gian.
+
+Số MAC nhỏ hơn tạo cơ hội giảm thời gian và năng lượng suy luận, nhưng không trực tiếp xác định mức tăng tốc. Depthwise thực hiện ít phép toán trên mỗi lượng dữ liệu truy cập; việc ghi rồi đọc đặc trưng trung gian và gọi hai toán tử cũng có chi phí. Thư viện, phần cứng và khả năng gộp phép toán quyết định mức tiết kiệm có chuyển thành tốc độ thực tế hay không \cite{sze}. Vì thế, kết luận phù hợp là depthwise separable convolution tiết kiệm tham số và MAC trong các điều kiện đã nêu; tốc độ, năng lượng và độ chính xác vẫn cần đo riêng.
+
+Khi chuyển sang dữ liệu một chiều, cùng nguyên lý được áp dụng với kernel độ dài $q$. Depthwise trên đặc trưng $x_c[k]$ có dạng
+\begin{equation}
+u_c[k]=b_c+\sum_{j=0}^{q-1}w_{c,j}\,
+x_c\!\left[k+d\left(j-\lfloor q/2\rfloor\right)\right].
+\label{eq:dw}
+\end{equation}
+Ở đây $q$ là độ dài kernel, $d$ là dilation, còn $b_c$ là bias. Các vị trí ngoài lưới được đệm bằng 0. Depthwise chỉ kết hợp các vị trí trong cùng một kênh đặc trưng; việc trộn các kênh vẫn cần pointwise. Với $q=3$, mỗi đầu ra phụ thuộc ba vị trí $k-d,k,k+d$.
+
+Pointwise khi đó dùng kernel độ dài 1 và trộn các kênh tại cùng chỉ số $k$, tương tự công thức~\eqref{eq:pw}. Với $K$ vị trí đầu ra, bỏ qua bias, convolution chuẩn một chiều cần $KqC_{\mathrm{in}}C_{\mathrm{out}}$ MAC; cặp depthwise--pointwise cần
+\begin{equation}
+KqC_{\mathrm{in}}+KC_{\mathrm{in}}C_{\mathrm{out}},
+\end{equation}
+nên tỉ lệ còn lại là $1/C_{\mathrm{out}}+1/q$. Sự khác nhau giữa $1/q$ ở một chiều và $1/q^2$ ở hai chiều xuất phát từ số phần tử kernel, không phải từ quy ước đếm MAC. Phép so sánh này xét một cặp depthwise--pointwise, không thay cho phép đếm toàn bộ một residual block có thêm lớp mở rộng hoặc thu hẹp kênh.
+
+\subsection{Hàm kích hoạt: ReLU và SiLU}
+\label{sec:activations}
+Hàm kích hoạt (\emph{activation function}) biến đổi giá trị sau phép nhân trọng số và cộng bias để tạo đặc trưng cho lớp tiếp theo. Với đầu vào $\mathbf a$, phép tính có dạng
+\begin{equation}
+\mathbf z=W\mathbf a+\mathbf b,\qquad
+\mathbf h=\phi(\mathbf z).
+\label{eq:activation-layer}
+\end{equation}
+$W$ là ma trận trọng số, $\mathbf b$ là bias, $\mathbf z$ là giá trị trước kích hoạt và $\mathbf h$ là đầu ra sau kích hoạt. Với ReLU và SiLU, hàm $\phi$ được áp dụng riêng cho từng phần tử của $\mathbf z$, nên đầu ra giữ nguyên kích thước tensor. Phép biến đổi này đưa tính phi tuyến vào các lớp ẩn, giúp mạng biểu diễn những quan hệ mà chỉ nhân trọng số và cộng bias chưa mô tả được \cite{goodfellow2016}.
+
+Để thấy vai trò của tính phi tuyến, xét trường hợp chỉ ghép các phép biến đổi affine, tức phép nhân trọng số cộng bias. Khi đó, hai lớp liên tiếp vẫn gộp được thành một lớp:
+\begin{equation}
+W_2(W_1\mathbf a+\mathbf b_1)+\mathbf b_2
+=(W_2W_1)\mathbf a+(W_2\mathbf b_1+\mathbf b_2).
+\end{equation}
+Kết quả vẫn có dạng một phép nhân ma trận cộng bias, nên tăng số lớp affine đơn thuần không mở rộng lớp ánh xạ biểu diễn được. Hàm kích hoạt phi tuyến được đặt giữa các lớp để vượt qua giới hạn này \cite{goodfellow2016}.
+
+ReLU, viết tắt của \emph{Rectified Linear Unit} (đơn vị tuyến tính chỉnh lưu), giữ nguyên đầu vào dương và đưa đầu vào âm về 0:
+\begin{equation}
+\operatorname{ReLU}(z)=\max(0,z).
+\end{equation}
+Chẳng hạn, $\operatorname{ReLU}(-2)=0$ và $\operatorname{ReLU}(2)=2$. Hai miền đầu vào âm và dương vì thế được xử lý khác nhau: một miền bị đưa về 0, còn miền kia được giữ nguyên. Mặc dù từng nhánh đều tuyến tính, toàn bộ hàm ReLU là phi tuyến và thường được dùng trong các lớp ẩn \cite{elfwing}.
+
+Thay vì chặn toàn bộ giá trị âm như ReLU, SiLU, viết tắt của \emph{Sigmoid-Weighted Linear Unit} (đơn vị tuyến tính có trọng số sigmoid), điều chỉnh đầu vào bằng một hệ số thay đổi trơn theo chính giá trị đó. Hệ số này được tính bằng hàm sigmoid $\sigma(z)$ và nằm trong khoảng $(0,1)$:
+\begin{equation}
+\operatorname{SiLU}(z)=z\,\sigma(z),\qquad
+\sigma(z)=\frac{1}{1+\exp(-z)}.
+\end{equation}
+Do $\sigma(z)$ luôn dương, SiLU vẫn cho đầu ra âm khi $z<0$. Khi $z$ tăng lớn, $\sigma(z)$ tiến tới 1 nên đầu ra tiến gần $z$; khi $z$ giảm về âm vô cùng, tích $z\sigma(z)$ tiến về 0 từ phía âm. Nhờ đó, SiLU chuyển tiếp trơn giữa các miền đầu vào, trong khi ReLU đổi nhánh tại 0 \cite{elfwing}. Sự khác nhau về dạng hàm cũng thể hiện ở đạo hàm được dùng để tính gradient trong quá trình lan truyền ngược, trình bày ở Mục~\ref{sec:backpropagation}.
+
+\subsection{Chuẩn hóa GroupNorm và BatchNorm}
+Ngoài hàm kích hoạt, mạng còn sử dụng các lớp chuẩn hóa để điều chỉnh giá trị đặc trưng theo trung bình và phương sai trên một miền dữ liệu xác định. Với một phần tử $x$, phép chuẩn hóa có dạng
+\begin{equation}
+\mathcal N(x)=\gamma\frac{x-\mu}{\sqrt{v+\epsilon}}+\beta,
+\label{eq:norm}
+\end{equation}
+trong đó $\mu,v$ lần lượt là trung bình và phương sai trên miền tính thống kê, còn $\epsilon>0$ giúp tránh chia cho 0. Sau khi trừ trung bình và chia cho $\sqrt{v+\epsilon}$, kết quả được nhân với hệ số $\gamma$ và cộng độ lệch $\beta$. Hai hệ số học được này cho phép mạng điều chỉnh lại thang giá trị của đặc trưng sau chuẩn hóa.
+
+Chuẩn hóa theo nhóm (\emph{Group Normalization}, GroupNorm) và chuẩn hóa theo batch (\emph{Batch Normalization}, BatchNorm) khác nhau chủ yếu ở miền dùng để tính $\mu,v$. GroupNorm chia các kênh thành nhóm và tính thống kê trên toàn bộ các vị trí không gian và các kênh thuộc từng nhóm của mỗi mẫu. Vì thống kê được tính riêng cho từng mẫu, kết quả không phụ thuộc vào các mẫu khác trong batch. BatchNorm tính thống kê riêng cho từng kênh, gộp các mẫu trong batch và các vị trí không gian khi huấn luyện; khi suy luận, lớp dùng các thống kê đã tích lũy thay cho thống kê của batch hiện tại.
+
+Việc cố định thống kê khi suy luận khiến BatchNorm trở thành một phép biến đổi affine với các hệ số cố định. Nếu lớp này nằm ngay sau một lớp tích chập, có thể gộp hai phép tính bằng cách đưa hệ số chuẩn hóa vào trọng số và bias của tích chập. Với trọng số $W$ và bias $b$ của tích chập, đặt theo từng kênh đầu ra
+\begin{equation}
+a=\frac{\gamma}{\sqrt{v+\epsilon}},\qquad
+W'=aW,\qquad b'=a(b-\mu)+\beta.
+\label{eq:bnfold}
+\end{equation}
+Khi đó, chuỗi tích chập--BatchNorm được thay bằng một lớp tích chập có trọng số $W'$ và bias $b'$; nếu tích chập ban đầu không có bias thì lấy $b=0$. Cách gộp này giữ nguyên biểu thức toán học khi thống kê đã cố định, đồng thời tránh một bước chuẩn hóa riêng và giảm lưu chuyển dữ liệu trung gian \cite{sze}. GroupNorm vẫn tính thống kê từ đầu vào của từng mẫu khi suy luận, nên không thể gộp bằng các hệ số cố định theo cách này.
+
+\subsection{Residual và FiLM}
+Kết nối phần dư (\emph{residual connection}) giữ một nhánh truyền trực tiếp đầu vào $x$, đồng thời đưa $x$ qua một nhánh biến đổi $F_\theta$ có các tham số học được $\theta$. Hai nhánh được cộng theo từng phần tử để tạo đầu ra
+\begin{equation}
+r=x+F_\theta(x).
+\end{equation}
+Phép cộng yêu cầu $x$ và $F_\theta(x)$ có cùng kích thước. Với dạng này, nhánh $F_\theta$ học phần hiệu chỉnh bổ sung cho đầu vào; nếu nhánh trả về 0 thì đầu ra vẫn bằng $x$. Nhánh truyền trực tiếp cũng tạo một đường truyền gradient khi huấn luyện, bên cạnh đường qua nhánh biến đổi. Cơ chế lan truyền qua hai nhánh được giải thích ở Mục~\ref{sec:backpropagation}.
+
+Sau khi kết hợp hai nhánh, đặc trưng $r$ có thể được điều chỉnh theo thông tin ngữ cảnh bằng FiLM (\emph{Feature-wise Linear Modulation}), tức điều chế affine theo từng kênh đặc trưng \cite{dumoulin}. Thông tin ngữ cảnh được biểu diễn bằng vector $z$ và dùng để sinh hệ số nhân cùng độ lệch cho từng kênh. Với bộ sinh hệ số affine có ma trận trọng số $A$ và vector bias $a$, dạng điều chế được dùng ở đây là
+\begin{equation}
+\begin{bmatrix}\gamma\!\left(z\right)\\\beta\!\left(z\right)\end{bmatrix}
+=Az+a,\qquad
+h_c[k]=(1+\gamma_c(z))\,r_c[k]+\beta_c(z).
+\label{eq:film}
+\end{equation}
+Ở đây $c$ là chỉ số kênh, $k$ là chỉ số vị trí, $r_c[k]$ là đặc trưng sau phép cộng residual và $h_c[k]$ là đặc trưng sau điều chế. Hai hệ số $\gamma_c(z),\beta_c(z)$ phụ thuộc ngữ cảnh nhưng được dùng chung trên mọi vị trí của kênh $c$; chúng lần lượt điều chỉnh hệ số nhân và độ lệch của kênh đó. Với cách viết $1+\gamma_c(z)$, trạng thái $\gamma_c(z)=\beta_c(z)=0$ giữ nguyên $r_c[k]$, nên phép điều chế có thể bắt đầu từ ánh xạ đồng nhất.
+
+Residual và FiLM vì thế đảm nhiệm hai vai trò liên tiếp: residual bổ sung phần hiệu chỉnh học được vào đầu vào, còn FiLM điều chỉnh đặc trưng thu được theo ngữ cảnh. Ý nghĩa của vector ngữ cảnh phụ thuộc bài toán; các thành phần cụ thể được xác định khi mô tả kiến trúc mạng.
+
+
+\subsection{Hàm mất mát và lan truyền ngược}
+\label{sec:backpropagation}
+Các lớp đã trình bày xác định cách mạng biến đổi đầu vào thành dự đoán. Để học các trọng số của những phép biến đổi này, cần một tiêu chuẩn đánh giá dự đoán so với kết quả mong muốn. Trong học có giám sát, hàm mất mát (\emph{loss function}) thực hiện việc đó bằng cách biểu diễn độ sai khác giữa dự đoán $\widehat{\mathbf y}=f_\theta(\mathbf x)$ và giá trị đích $\mathbf y$ bằng một số vô hướng. Ở đây $\mathbf x$ là đầu vào, còn $\theta$ là tập tham số học được, chẳng hạn trọng số và bias. Quá trình huấn luyện điều chỉnh $\theta$ nhằm giảm hàm mất mát trên dữ liệu học.
+
+Việc lựa chọn hàm mất mát phụ thuộc vào loại đầu ra và mục tiêu của bài toán. Với bài toán hồi quy có đầu ra liên tục, sai số bình phương trung bình (\emph{Mean Squared Error}, MSE) đánh giá độ lệch bằng cách bình phương sai số của từng giá trị rồi lấy trung bình. Nếu mỗi mẫu có $D$ giá trị đầu ra và một nhóm gồm $B$ mẫu được dùng cho mỗi bước cập nhật (\emph{mini-batch}), MSE được viết là
+\begin{equation}
+\mathcal L_{\mathrm{MSE}}=\frac{1}{BD}\sum_{i=1}^{B}\sum_{j=1}^{D}
+(\widehat y_{ij}-y_{ij})^2.
+\label{eq:generic-mse}
+\end{equation}
+Ở đây $i$ là chỉ số mẫu, còn $j$ là chỉ số thành phần đầu ra. Phép bình phương ngăn các độ lệch trái dấu triệt tiêu nhau và tăng mức phạt đối với sai số lớn. MSE vì thế cung cấp một tiêu chuẩn để so sánh dự đoán với giá trị đích; tùy mục tiêu, tiêu chuẩn này có thể được thay bằng hàm mất mát hoặc cách chuẩn hóa khác. Hàm mất mát cụ thể của đồ án được trình bày ở Mục~\ref{sec:project-loss}.
+
+
+Sau khi xác định hàm mất mát, mỗi bước huấn luyện bắt đầu bằng lan truyền tiến (\emph{forward propagation}): dữ liệu đi qua các lớp để tạo dự đoán, từ đó tính được độ sai khác so với giá trị đích. Tuy nhiên, giá trị mất mát chỉ cho biết mức sai khác hiện tại; để điều chỉnh tham số, còn cần biết giá trị đó thay đổi như thế nào khi từng trọng số hoặc bias thay đổi. Lan truyền ngược (\emph{backpropagation}) tính các đạo hàm cần thiết bằng cách xuất phát từ hàm mất mát và áp dụng quy tắc dây chuyền qua các phép tính theo thứ tự ngược với lan truyền tiến \cite{rumelhart1986}. Các đạo hàm hợp thành gradient, cung cấp thông tin cho bộ tối ưu cập nhật tham số.
+
+Xét lớp có giá trị trước kích hoạt $\mathbf z=W\mathbf a+\mathbf b$ và đầu ra $\mathbf h=\phi(\mathbf z)$ như trong công thức~\eqref{eq:activation-layer}. Khi lan truyền ngược tới lớp này, gradient $\mathbf g_h=\partial\mathcal L/\partial\mathbf h$ đã được tính từ các phép biến đổi phía sau, cho biết độ nhạy của hàm mất mát $\mathcal L$ đối với đầu ra lớp. Quy tắc dây chuyền tiếp tục chuyển độ nhạy đó thành các đạo hàm theo $W$, $\mathbf b$ và đầu vào $\mathbf a$:
+\begin{equation}
+\begin{aligned}
+\mathbf g_z&=\mathbf g_h\odot\phi'(\mathbf z),
+&\frac{\partial\mathcal L}{\partial W}&=\mathbf g_z\mathbf a^{\mathsf T},\\
+\frac{\partial\mathcal L}{\partial\mathbf b}&=\mathbf g_z,
+&\frac{\partial\mathcal L}{\partial\mathbf a}&=W^{\mathsf T}\mathbf g_z.
+\end{aligned}
+\label{eq:backprop-layer}
+\end{equation}
+Trong đó $\odot$ là phép nhân từng phần tử, còn $\phi'(\mathbf z)$ là đạo hàm của hàm kích hoạt tại các giá trị trước kích hoạt. Trước hết, $\mathbf g_z$ chuyển gradient qua hàm kích hoạt; từ đó, hai đạo hàm theo $W,\mathbf b$ phục vụ cập nhật tham số, còn đạo hàm theo $\mathbf a$ được truyền tiếp tới lớp trước. Công thức trên xét một vị trí và một mẫu. Với tích chập, do cùng một trọng số được dùng tại nhiều vị trí, gradient theo trọng số đó là tổng đóng góp từ mọi vị trí và mẫu có sử dụng nó. Cách cộng dồn này giữ đúng cơ chế dùng chung trọng số của bộ lọc.
+
+Khi mạng có các nhánh, quy tắc dây chuyền được áp dụng cho từng đường phụ thuộc rồi cộng các đóng góp tại điểm chung. Với kết nối residual $\mathbf r=\mathbf a+F_\theta(\mathbf a)$, đầu vào $\mathbf a$ tham gia cả nhánh đồng nhất lẫn nhánh biến đổi, nên đạo hàm theo đầu vào có dạng
+\begin{equation}
+\frac{\partial\mathcal L}{\partial\mathbf a}
+=\mathbf g_r+J_F(\mathbf a)^{\mathsf T}\mathbf g_r,
+\qquad \mathbf g_r=\frac{\partial\mathcal L}{\partial\mathbf r}.
+\label{eq:backprop-residual}
+\end{equation}
+$J_F$ là ma trận các đạo hàm riêng của $F$ theo đầu vào. Thành phần $\mathbf g_r$ đi qua nhánh đồng nhất, còn $J_F(\mathbf a)^{\mathsf T}\mathbf g_r$ đi qua nhánh biến đổi. Nhánh đồng nhất vì thế tạo một đường truyền gradient trực tiếp, dù riêng đặc điểm này không bảo đảm mọi cấu hình đều hội tụ tốt. Cùng nguyên tắc đạo hàm theo chuỗi cũng áp dụng cho các lớp chuẩn hóa và FiLM; những tham số học được trên đường tính hàm mất mát đều có thể nhận gradient nếu không bị cố định.
+
+Sau khi gradient đã được xác định, bộ tối ưu dùng thông tin đó để cập nhật tham số. Với AdamW, các trung bình lũy thừa của gradient và bình phương gradient được dùng để điều chỉnh bước cập nhật cho từng tham số, còn suy giảm trọng số được tách khỏi bước cập nhật theo gradient \cite{adamw}. Như vậy, lan truyền ngược tính đạo hàm, còn bộ tối ưu quyết định mức thay đổi của tham số. Hai thao tác này chỉ phục vụ quá trình học; khi suy luận, mạng thực hiện lan truyền tiến với bộ trọng số đã chọn.

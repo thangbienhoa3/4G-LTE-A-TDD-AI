@@ -1,0 +1,56 @@
+{
+  "source_sha256": "7c3ff6b3869dd73babf34662515b82b76fc0b8ca4e5eb718463885585699c264",
+  "model_sha256": "a9e3e6f3f1c87d0258ee4fe5ade8183337e37b9ff735948c15c3d3ec547b3de9",
+  "library_sha256": "6b2604521db3cdd20c3bd338b1cefc891108a16a35cda82708ea866989d92024",
+  "ort": "1.30.0",
+  "rows_per_mode": 1200,
+  "modes": {
+    "with_srs": {
+      "exact_normalized_output": true,
+      "exact_physical_output": true,
+      "max_abs_drift": 0.0,
+      "per_row_nmse_change": 0.0,
+      "cohorts": {
+        "all": {
+          "rows": 1200,
+          "mean_nmse": 0.02737233696268317,
+          "relative_nmse_change": 0.0
+        },
+        "snr_below_0": {
+          "rows": 50,
+          "mean_nmse": 0.10220754606100005,
+          "relative_nmse_change": 0.0
+        },
+        "doppler_at_least_200": {
+          "rows": 192,
+          "mean_nmse": 0.03758817663445461,
+          "relative_nmse_change": 0.0
+        }
+      }
+    },
+    "no_srs": {
+      "exact_normalized_output": true,
+      "exact_physical_output": true,
+      "max_abs_drift": 0.0,
+      "per_row_nmse_change": 0.0,
+      "cohorts": {
+        "all": {
+          "rows": 1200,
+          "mean_nmse": 0.03141958452236588,
+          "relative_nmse_change": 0.0
+        },
+        "snr_below_0": {
+          "rows": 50,
+          "mean_nmse": 0.12032929309879681,
+          "relative_nmse_change": 0.0
+        },
+        "doppler_at_least_200": {
+          "rows": 192,
+          "mean_nmse": 0.04237207322846215,
+          "relative_nmse_change": 0.0
+        }
+      }
+    }
+  },
+  "scope": "Full available previously examined 25-RB simulation test; no training or checkpoint selection"
+}

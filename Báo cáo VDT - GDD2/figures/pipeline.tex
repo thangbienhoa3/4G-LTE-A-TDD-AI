@@ -1,0 +1,8 @@
+% !TEX root = ../main.tex
+\begin{tikzpicture}[node distance=7mm,box/.style={draw,rounded corners=2pt,align=center,text width=10cm,minimum height=10mm,font=\small},>=Latex]
+\node[box] (a) {LS tại hai DMRS; SRS thực đo nếu có; noise và Doppler};
+\node[box,below=of a] (b) {Chuẩn hóa chung theo RMS DMRS\\Gắn mask SRS; mask bằng 0 khi không có SRS};
+\node[box,below=of b] (c) {Student dự đoán phần hiệu chỉnh\\Cộng với đường cơ sở nội suy hai DMRS};
+\node[box,below=of c] (d) {Khôi phục đơn vị kênh\\Đầu ra cho cân bằng và giải điều chế};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);
+\end{tikzpicture}

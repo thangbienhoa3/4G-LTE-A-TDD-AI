@@ -90,7 +90,7 @@ của công ty.
 - Thay model thì giữ hash, contract, tập đánh giá và lý do chọn.
 - Đổi ORT/CPU/weights thì tạo lại bundle native và kiểm tra parity.
 - Giữ báo cáo theo ngày; kết quả mới dùng output riêng.
-- Đọc `AGENTS.md`, bài học phù hợp trong `SKILL.md`; chỉ thêm bài học đã xác minh.
+- Đọc `AGENTS.md`, skill và bài học phù hợp trong `.agents/skills/`; chỉ thêm bài học đã xác minh.
 
 
 

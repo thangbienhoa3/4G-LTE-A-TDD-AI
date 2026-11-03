@@ -1,0 +1,25 @@
+{
+  "source_sha256": "7c3ff6b3869dd73babf34662515b82b76fc0b8ca4e5eb718463885585699c264",
+  "ort_version": "1.30.0",
+  "shape": [
+    1,
+    1,
+    300
+  ],
+  "files": {
+    "static.onnx": "3b6fa0bbe3ac12c5e77f8bda60d8881a1d0f2fc99aa9c1698106081c906e3b49",
+    "fused.onnx": "b0f21d41b9663d81715f7805e3441e382d77bc7aef99536d71a1b8dd8402d566",
+    "fusion.dll": "9dff991342fe17f71ea428870f49b3cbc7091a2fd4c493586cb7e603360b7780"
+  },
+  "fast": {
+    "cpu_signature": 591594,
+    "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "machine": "AMD64",
+    "ort_build_sha256": "38706032f74f236c51f1e7e56b9a169eb6d636f71cfaecd268ffd9a9a5cd4051",
+    "exact_synthetic_cases": 64,
+    "files": {
+      "fast.onnx": "a9e3e6f3f1c87d0258ee4fe5ade8183337e37b9ff735948c15c3d3ec547b3de9",
+      "fast.dll": "6b2604521db3cdd20c3bd338b1cefc891108a16a35cda82708ea866989d92024"
+    }
+  }
+}

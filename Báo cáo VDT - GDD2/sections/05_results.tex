@@ -1,0 +1,117 @@
+% !TEX root = ../main.tex
+\section{Kết quả thực nghiệm}
+\subsection{Chỉ số và điều kiện đánh giá}
+Báo cáo phân biệt hai tập đánh giá: tập waveform 25 PRB dùng để đánh giá student sau huấn luyện và tập quét LTE pilot-only 100 PRB của lượt benchmark ngày 01/11/2026. Tập thứ hai chỉ phát các tín hiệu tham chiếu để tạo quan sát kênh; không chứa tải UL-SCH để đánh giá giải mã. Các mô hình đã xuất được giữ nguyên khi chạy benchmark này. Hai tập khác allocation, dạng tín hiệu và phân bố điều kiện kênh, nên không dùng chênh lệch NMSE giữa hai tập để kết luận mô hình được cải thiện.
+
+Với $N$ mẫu đánh giá, đặt $e_i$ là NMSE tuyến tính của mẫu $i$ theo cách giảm chiều và chặn công suất ở công thức~\eqref{eq:truth-loss}. Ở cấu hình $R=1$ của báo cáo,
+\begin{equation}
+e_i=\frac{\|\widehat G_i-G_i\|_F^2}{\max(\|G_i\|_F^2,M\varepsilon_p)},
+\qquad \mathrm{NMSE}_{\mathrm{dB}}=10\log_{10}\!\left(\frac1N\sum_i e_i\right).
+\label{eq:nmse}
+\end{equation}
+$G_i$ và $\widehat G_i$ thuộc cùng miền chuẩn hóa như khi huấn luyện. Khi ngưỡng chặn không tác động, nhân cả hai với cùng hệ số khôi phục không làm đổi tỷ số. Chỉ số báo cáo chỉ đo sai số so với kênh thật, không cộng thành phần KD của loss student.
+
+NMSE càng thấp càng tốt. Công thức lấy trung bình trong miền tuyến tính rồi đổi sang dB, không lấy trung bình các giá trị dB. Chế độ trộn dùng khoảng một nửa mẫu có SRS và một nửa thiếu SRS; khác với lấy trung bình hai số dB trong bảng.
+
+Chênh lệch tương đối student so với teacher được tính bằng
+\begin{equation}
+\delta=\frac{\operatorname{mean}(e_s)}{\operatorname{mean}(e_t)}-1.
+\end{equation}
+Ngưỡng suy giảm 1\% nghĩa là $\delta\le0{,}01$, tương đương khoảng $0{,}0432$ dB. Trên tập waveform 25 PRB, khoảng tin cậy 95\% dùng bootstrap ghép cặp theo 150 seed, giữ tám mẫu cùng seed trong một nhóm để tránh coi chúng là quan sát độc lập.
+
+\subsection{Độ chính xác của teacher và student}
+Bảng~\ref{tab:accuracy} so sánh teacher và student trên cùng 1.200 mẫu kiểm thử waveform 25 PRB, trong hai chế độ có SRS và thiếu SRS.
+
+\begin{table}[htbp]\centering
+\caption{NMSE trên test waveform 25 PRB, đơn vị dB.}\label{tab:accuracy}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}\toprule
+Mô hình & Có SRS & Thiếu SRS \\\midrule
+Teacher đã fine-tune & $-15{,}3435$ & $-14{,}9359$\\
+Student triển khai & $-15{,}6269$ & $-15{,}0280$\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Chất lượng student và các nhóm khó}
+Student giảm NMSE tuyến tính $6{,}317\%$ khi có SRS và $2{,}099\%$ khi thiếu SRS so với teacher đã fine-tune. Khoảng tin cậy 95\% lần lượt là $[-7{,}956\%;-4{,}655\%]$ và $[-3{,}610\%;-0{,}666\%]$. Chế độ trộn đạt $-15{,}2850$ dB, so với $-15{,}1177$ dB của teacher; mức giảm lỗi tuyến tính là $3{,}779\%$. Ba tiêu chí trung bình đạt ngưỡng đã đặt của phép đánh giá.
+
+Tuy nhiên, student chưa đạt ngưỡng 1\% trên mọi nhóm khó. Khi thiếu SRS và SNR dưới 0 dB, lỗi tăng $4{,}504\%$ so với teacher, trên 50 mẫu thuộc 33 seed; khoảng tin cậy $[1{,}231\%;7{,}737\%]$. Khi thiếu SRS và Doppler từ 200 Hz trở lên, lỗi tăng $1{,}552\%$ trên 192 mẫu thuộc 24 seed; khoảng tin cậy $[-0{,}277\%;3{,}218\%]$. Nhóm thứ nhất thể hiện suy giảm rõ hơn; nhóm thứ hai còn bất định. Cần đánh giá riêng các phương án huấn luyện bổ sung cho những nhóm khó này.
+
+\subsection{Benchmark LTE ở allocation 100 PRB}
+\label{sec:lte-results}
+Lượt benchmark ngày 01/11/2026 đánh giá 54.000 mẫu trên 120 shard kiểm thử, với $B=R=1$, $K=1200$ và 14 symbol. Có 15 cấu hình kênh, kết hợp ba profile EPA, EVA, ETU với Doppler 0, 5, 30, 100 và 300 Hz. Mỗi cấu hình gồm 36 điểm SNR từ $-5$ đến 30 dB, bước 1 dB, mỗi điểm 100 mẫu. SRS có tuổi 1 ms; SNR tham chiếu công suất kênh kỳ vọng đơn vị trên mỗi RE pilot. Các tổ hợp profile--Doppler gồm cả trường hợp khảo sát mở rộng; không coi toàn bộ 15 tổ hợp là các cặp truyền sóng chuẩn. Cùng một mẫu được chấm ở cả hai chế độ SRS, tạo 108.000 bản ghi đánh giá; đây vẫn là 54.000 mẫu nguồn.
+
+Đầu vào DMRS, SRS và kênh đích được khôi phục về đơn vị kênh vật lý bằng hệ số RMS đã lưu. SRS chỉ sử dụng các RE comb thực sự được đo; khi thiếu SRS, quan sát và mask của nhánh này đều bằng 0. NMSE của một mẫu lấy tổng trên nhánh thu, sóng mang con và symbol trong miền vật lý, chia cho năng lượng kênh thật; mẫu đích năng lượng bằng 0 bị từ chối. Khác với công thức có ngưỡng chặn của tập huấn luyện, phép chấm này không chặn mẫu số. Trung bình các tỷ số tuyến tính trước khi đổi sang dB như công thức~\eqref{eq:nmse}.
+
+Đường cơ sở LS nội suy tuyến tính theo thời gian giữa DMRS ở symbol 3 và 10, đánh số từ 0, rồi giữ giá trị biên ngoài đoạn này. Đường LS chỉ dùng DMRS nên cho cùng kết quả ở hai chế độ SRS. Teacher và student dùng cùng hợp đồng đầu vào, bao gồm noise và Doppler chính xác từ mô phỏng. Vì vậy, so sánh với LS thể hiện chênh lệch của các phương pháp dưới điều kiện thông tin này; không tách riêng đóng góp của kiến trúc, dữ liệu huấn luyện hay metadata.
+
+\begin{table}[htbp]\centering
+\caption{NMSE trên 54.000 mẫu LTE 100 PRB mỗi chế độ, gộp cân bằng 15 cấu hình và 36 điểm SNR.}\label{tab:lte-accuracy}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}\toprule
+Phương pháp & Có SRS & Thiếu SRS\\\midrule
+LS và nội suy (dB) & $-3{,}3253$ & $-3{,}3253$\\
+Teacher ONNX (dB) & $-16{,}8560$ & $-16{,}5404$\\
+Student ONNX (dB) & $-17{,}0824$ & $-16{,}6831$\\
+Thay đổi lỗi student/teacher & $-5{,}080\%$ & $-3{,}231\%$\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:lte-accuracy} cho thấy student giảm NMSE tuyến tính trung bình so với teacher ở cả hai chế độ. Hình~\ref{fig:lte-accuracy} trình bày xu hướng theo SNR; mỗi điểm gộp 1.500 mẫu từ 15 cấu hình và được tính trong miền tuyến tính.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/lte_accuracy_summary.pdf}
+\caption{NMSE theo SNR trên tập LTE 100 PRB: có SRS (trái), thiếu SRS (phải). Mỗi điểm lấy trung bình NMSE tuyến tính của 1.500 mẫu rồi đổi sang dB. LS chỉ dùng DMRS; hai mạng còn sử dụng metadata noise và Doppler từ mô phỏng.}\label{fig:lte-accuracy}
+\end{figure}
+\FloatBarrier
+
+Trung bình toàn tập che khuất một số suy giảm theo cấu hình. Bảng~\ref{tab:lte-cohorts} giữ trường hợp cải thiện rõ trên EPA, các trường hợp student kém teacher trên ETU và một trường hợp EVA ở Doppler cao. Mỗi hàng có 3.600 mẫu, gộp cùng 36 điểm SNR. Có SRS, ba trong 15 cấu hình vượt mức tăng lỗi 1\%; thiếu SRS, năm trong 15 cấu hình vượt mức này. Khi gộp riêng 1.500 mẫu tại SNR $-5$ dB và thiếu SRS, lỗi student tăng $1{,}346\%$ so với teacher. Do đó kết quả trung bình tốt hơn không chứng minh student đạt ngưỡng 1\% trên mọi điều kiện.
+
+\begin{table}[htbp]\centering\small
+\caption{Một số cấu hình đáng chú ý ở 100 PRB; $100\delta$ là thay đổi NMSE tuyến tính student so với teacher.}\label{tab:lte-cohorts}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}\toprule
+Cấu hình và chế độ & Teacher (dB) & Student (dB) & $100\delta$\\\midrule
+EPA, 5 Hz, có SRS & $-18{,}1853$ & $-18{,}9301$ & $-15{,}759\%$\\
+EPA, 5 Hz, thiếu SRS & $-17{,}6387$ & $-18{,}4820$ & $-17{,}650\%$\\
+ETU, 5 Hz, có SRS & $-17{,}1295$ & $-16{,}9766$ & $+3{,}584\%$\\
+ETU, 100 Hz, thiếu SRS & $-15{,}3298$ & $-15{,}2038$ & $+2{,}943\%$\\
+EVA, 300 Hz, thiếu SRS & $-15{,}7500$ & $-15{,}6919$ & $+1{,}347\%$\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Các tỷ lệ của benchmark 100 PRB là ước lượng điểm, chưa có khoảng tin cậy ghép cặp. Cùng seed kênh được dùng qua các điểm SNR với nhiễu AWGN độc lập, nên không được coi mọi bản ghi là độc lập khi xây dựng khoảng tin cậy. Các suy giảm ETU nêu trên là quan sát thực nghiệm; chưa có thí nghiệm tách yếu tố để xác định nguyên nhân. Bộ sinh dữ liệu cũng ghi nhận tap cuối 5~$\mu$s của ETU vượt CP thường ngắn nhất, nên LS không nhiễu không nhất thiết trùng kênh đích đường chéo. Điều này cần được giữ trong phạm vi diễn giải, không dùng để tự quy nguyên nhân cho chênh lệch teacher--student.
+
+\subsection{Chi phí mô hình và huấn luyện}
+Số tham số giảm từ 21.756 xuống 20.092, tương đương $7{,}65\%$. Tại $B=R=1$, $K=300$, số MAC của Conv/Linear giảm từ 11.252.224 xuống 5.434.624. MAC không bao gồm chuẩn hóa, activation, packing hay lưu chuyển bộ nhớ; cần đo thời gian thực để quyết định triển khai.
+
+Thời gian huấn luyện teacher FP32 là $109{,}706$ s trên GPU Tesla T4. Tổng thời gian của hai lượt huấn luyện student ở Mục~\ref{sec:training-selection} là $483{,}004$ s. Các giá trị này chỉ tính quá trình huấn luyện, chưa gồm chuẩn bị dữ liệu, đánh giá và chuyển đổi mô hình.
+
+\subsection{Thời gian suy luận CPU}
+\subsubsection{Đầu vào vật lý 100 PRB}
+Benchmark LTE chạy FP32 với ONNX Runtime 1.30.0 trên Windows 10, CPU được nhật ký nhận diện là Intel64 Family 6 Model 158 Stepping 10, một luồng và tắt spinning. Mỗi cấu hình kênh đo 16 mẫu đầu, warm-up ba lần mỗi mẫu/chế độ, sau đó đo năm vòng và luân phiên thứ tự mô hình. Có 1.200 thời gian đo cho mỗi mô hình/chế độ, trên 240 mẫu nguồn được chọn; không phải đo thời gian toàn bộ 54.000 mẫu.
+
+Phép đo bắt đầu khi các mảng vật lý liên tục đã nằm trong bộ nhớ Python, bao gồm chuẩn bị đầu vào, gọi ORT và khôi phục đầu ra complex64 về đơn vị vật lý. Tổng thời gian được đo trực tiếp quanh cả ba bước. Không tính đọc HDF5, truyền MATLAB/Python, tạo LS của bộ thu, khởi tạo session hoặc warm-up. Các phân vị trong Bảng~\ref{tab:lte-latency} được tính lại từ thời gian từng lời gọi, không lấy trung bình phân vị của từng cấu hình.
+
+\begin{table}[htbp]\centering\small
+\caption{Thời gian chuẩn bị, suy luận và khôi phục đầu ra ở 100 PRB: p50 / p95, đơn vị $\mu$s.}\label{tab:lte-latency}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}\toprule
+Mô hình & Có SRS & Thiếu SRS\\\midrule
+Teacher ONNX & 3.753,85 / 5.893,17 & 3.757,85 / 5.880,83\\
+Student ONNX & 1.535,35 / 2.409,41 & 1.533,00 / 2.415,56\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Student có p50 thấp hơn teacher khoảng 59\% trong cùng benchmark. Cả hai dùng đường ONNX động ở $K=1200$; bộ thực thi AVX2 chuyên biệt chỉ được xác nhận ở $K=300$ nên không có cột AVX2 ở đây. Số đo 100 PRB không được dùng để suy tỷ lệ tăng thời gian theo băng thông từ bảng 25 PRB vì cả đường thực thi lẫn phạm vi tính giờ đều khác.
+
+\subsubsection{Bộ thực thi chuyên biệt 25 PRB}
+Bảng~\ref{tab:latency} sử dụng lượt xác nhận độc lập của tối ưu bộ thực thi: FP32, một luồng, tắt spinning, $B=R=1$, $K=300$, bảy vòng luân phiên; mỗi chế độ có 16 mẫu thật đã xem và tám lần gọi mỗi mẫu mỗi vòng. Tổng cộng có 896 thời gian đo cho mỗi cấu hình/chế độ. Chỉ lời gọi ORT được tính giờ.
+
+\begin{table}[htbp]\centering\small
+\caption{Thời gian gọi ORT: p50 / p95, đơn vị $\mu$s.}\label{tab:latency}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}\toprule
+Đường thực thi & Có SRS & Thiếu SRS\\\midrule
+Static + residual fusion trước đó & 346,80 / 413,35 & 346,15 / 440,85\\
+Bộ thực thi được giữ lại & 190,70 / 301,55 & 190,80 / 261,60\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Độ trễ trung vị giảm khoảng 45\% so với đường static + residual fusion trong cùng lượt đo. Mục tiêu $150\,\mu$s chưa đạt. Đây là so sánh hai cách thực thi cùng student; không phải so teacher với student.
+

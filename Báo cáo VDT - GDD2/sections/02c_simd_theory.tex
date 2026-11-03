@@ -1,0 +1,26 @@
+% !TEX root = ../main.tex
+\section{Cơ sở tính toán SIMD và số học FP32}
+\subsection{Từ phép toán vô hướng đến vector}
+Khi suy luận mạng trên CPU, nhiều phần tử dữ liệu cần được xử lý bằng cùng một phép toán. Cách tính một lệnh trên nhiều dữ liệu (Single Instruction, Multiple Data, SIMD) khai thác đặc điểm này bằng cách thực hiện phép toán đồng thời trên các phần tử trong một thanh ghi vector. Với thanh ghi rộng 256 bit và số thực dấu phẩy động 32 bit (FP32), mỗi vector chứa tám số thực; mỗi vị trí chứa một số được gọi là một lane.
+
+Chẳng hạn, để tính $y_k=a x_k+b$, có thể nạp tám phần tử $x_k$ liên tiếp vào một vector, nhân với tám bản sao của $a$, rồi cộng tám bản sao của $b$ và ghi tám kết quả. Cách tổ chức này cho phép xử lý nhiều đầu ra trong cùng một lệnh, nhưng tám lane không bảo đảm toàn mạng nhanh hơn tám lần. Mức tăng tốc còn phụ thuộc vào thời gian truy cập bộ nhớ, quan hệ phụ thuộc giữa các phép toán, chi phí gọi kernel và phần tính toán chưa được vector hóa.
+
+Để thực hiện các bước trên, triển khai sử dụng các lệnh AVX (Advanced Vector Extensions) cho số thực 256 bit, kết hợp AVX2 cho các thao tác như gather, tức nạp các phần tử từ nhiều địa chỉ vào một vector. Bên cạnh việc chọn lệnh, cách tổ chức và tái sử dụng dữ liệu cũng quyết định hiệu quả thực thi, như các nghiên cứu tính toán hiệu năng cao đã phân tích \cite{roofline,blis}. Vì vậy, đánh giá khả năng tăng tốc cần xét đồng thời năng lực tính toán và lượng dữ liệu phải truyền.
+
+Mối quan hệ giữa hai yếu tố này được mô tả bằng giới hạn định hướng của mô hình Roofline:
+\begin{equation}
+P\ \le\ \min\!\left(P_{\mathrm{peak}},\ B_{\mathrm{mem}}\,I\right),
+\qquad I=\frac{\text{số FLOP}}{\text{số byte truyền}},
+\label{eq:roofline}
+\end{equation}
+trong đó $P$ là tốc độ tính, $P_{\mathrm{peak}}$ là tốc độ tính toán đỉnh, $B_{\mathrm{mem}}$ là băng thông tại cấp bộ nhớ đang xét và $I$ là cường độ tính toán, đo bằng số phép toán dấu phẩy động (FLOP) trên mỗi byte truyền \cite{roofline}. Khi $I$ thấp, giới hạn do truyền dữ liệu có thể thấp hơn giới hạn tính toán. Trong trường hợp đó, giảm dữ liệu trung gian có thể hữu ích hơn việc chỉ giảm số phép nhân; lợi ích của vector hóa vì thế cần được xem xét cùng với cách truy cập bộ nhớ.
+
+\subsection{FMA, thứ tự cộng và tính đúng số học}
+Ngoài thời gian thực thi, vector hóa còn cần giữ được hành vi số học của phép tính. Với FP32, kết quả phép toán phải được làm tròn về giá trị biểu diễn được, nên các cách thực hiện cùng một biểu thức toán học có thể cho kết quả khác nhau. Sự khác biệt này xuất hiện khi thay phép nhân và phép cộng tách rời bằng phép nhân--cộng hợp nhất (Fused Multiply-Add, FMA):
+\begin{equation}
+\operatorname{fl}\!\left(\operatorname{fl}(ab)+c\right)
+\ne\operatorname{fl}(ab+c).
+\end{equation}
+Ở đây $\operatorname{fl}$ biểu thị phép làm tròn về FP32, còn dấu $\ne$ cho biết hai cách tính có thể khác nhau, không có nghĩa chúng luôn cho kết quả khác nhau. Với phép tính tách rời ở vế trái, tích $ab$ được làm tròn trước khi cộng với $c$, rồi tổng tiếp tục được làm tròn. FMA ở vế phải giữ tích--tổng mà không làm tròn trung gian và chỉ làm tròn một lần ở kết quả cuối.
+
+Tương tự, thay đổi thứ tự cộng các tích trong một tích vô hướng cũng có thể thay đổi các bit của kết quả FP32. Do đó, việc kiểm tra một triển khai vector cần xét cả cách sử dụng FMA lẫn thứ tự tích lũy, thay vì chỉ đối chiếu công thức toán học. Đây là cơ sở để kiểm soát sai lệch số khi tối ưu các phép tính của mô hình ở phần triển khai trên CPU.

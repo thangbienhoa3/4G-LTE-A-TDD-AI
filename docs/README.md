@@ -48,5 +48,6 @@ Tái lập có thể cần model/DLL ngoài Git; không cộng phần trăm gi�
   chúng không chứng minh máy nhận bàn giao đã kiểm thử tương tự.
 - `docs/experiments/` chứa một phần chứng cứ được Git quản lý; kết quả ở
   `artifacts/results/` cần chuyển riêng.
-- `AGENTS.md` là quy tắc sửa code; `SKILL.md` ở gốc lưu bài học đã xác minh.
+- `AGENTS.md` là quy tắc sửa code; `.agents/skills/` lưu các skill và bài học đã xác minh;
+  `SKILL.md` ở gốc là mục lục tương thích.
   Đây không phải điểm bắt đầu của người vận hành.

@@ -1,0 +1,55 @@
+% !TEX root = ../main.tex
+\clearpage
+\section{Tối ưu thực thi mô hình trên CPU}
+\subsection{Vector hóa depthwise theo tần số}
+Layout nội bộ student là NCK: batch, kênh, tần số; $K$ nằm liên tục trong bộ nhớ. Vì weights depthwise dùng chung theo vị trí, vector hóa theo $k$ cho phép một hệ số kernel được broadcast cho tám vị trí liền nhau. Với $q=3$, phần trong của lưới được tính theo
+\begin{equation}
+\mathbf u=w_0\mathbf x_{k-d}+w_1\mathbf x_k
+              +w_2\mathbf x_{k+d}+b\mathbf 1,
+\qquad \mathbf y=\max(\mathbf u,\mathbf0),
+\end{equation}
+trong đó mỗi vector chứa tám vị trí, ví dụ $\mathbf x_k=[x[k],\ldots,x[k+7]]$. Không cần cộng ngang giữa các lane vì mỗi lane tạo một đầu ra độc lập. Trình tự cộng ba tích được giữ theo mốc đối chiếu.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/depthwise_vector.pdf}
+\caption{Vector hóa depthwise theo tần số: mỗi lane tính một SC đầu ra từ ba vị trí cách nhau $d$ trong cùng feature. Tám lane sử dụng chung ba hệ số kernel và bias.}
+\label{fig:depthwise-vector}
+\end{figure}
+\FloatBarrier
+
+Với student một chiều, đoạn giữa dùng nạp không yêu cầu căn hàng 32 byte, nhân, cộng và max vector. Hai đầu lưới cùng phần dư được xử lý vô hướng để giữ zero-padding và tránh đọc ra ngoài. Điều này cần thiết vì $K=300$ không chia hết cho 8, và dilation làm giới hạn vùng vector khác nhau. Các block $d=1,2,4,8$ dùng chung nguyên tắc nhưng có vị trí biên riêng.
+
+ReLU được thực hiện cùng vòng ghi kết quả depthwise đã gộp BatchNorm. Nhờ vậy không cần ghi tensor depthwise ra rồi quét lại chỉ để chuẩn hóa và cắt phần âm. Với tensor 32 kênh, $K=300$, một tensor FP32 chiếm $32\times300\times4=38.400$ byte. Tránh một lượt ghi rồi đọc đầy đủ tensor có thể bỏ được 76.800 byte truy cập logic; con số này không đồng nghĩa số byte thực đi tới DRAM vì cache có thể phục vụ một phần dữ liệu \cite{sze,roofline}.
+
+\clearpage
+\subsection{Gộp residual--FiLM và tổ chức bộ nhớ}
+Sau pointwise projection, block cần tính
+\begin{equation}
+y_c[k]=\big(x_c[k]+p_c[k]\big)\big(1+\gamma_c\big)+\beta_c.
+\end{equation}
+Có thể gộp cộng residual, nhân gain và cộng bias trong một vòng vector. Hai hệ số FiLM được broadcast theo kênh; hai tensor $x,p$ được nạp theo tần số. Các tensor trung gian của ba phép elementwise không còn phải được ghi ra thành các bước riêng. Đây là gộp thực thi của cùng công thức, không phải thêm một lớp học được.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/residual_film_fusion.pdf}
+\caption{Gộp residual--FiLM: chuỗi tính toán giữ nguyên, nhưng các kết quả trung gian được giữ trong thanh ghi SIMD thay vì ghi rồi đọc lại hai tensor $r,t$.}
+\label{fig:residual-film-fusion}
+\end{figure}
+\FloatBarrier
+
+Các trọng số cố định được chuẩn bị một lần trước suy luận. Bộ đệm tạm được cấp phát trước và tái sử dụng, trong khi các tác vụ đồng thời cần vùng nhớ độc lập. Cách tổ chức này giảm chi phí cấp phát khi batch nhỏ. Các nghiên cứu thư viện tính toán như BLIS nhấn mạnh vai trò tổ chức và tái sử dụng dữ liệu bên cạnh phép toán vector \cite{blis}.
+
+Ở đầu ra, head có layout $[1,28,K]$, còn giao diện công khai yêu cầu $[1,1,2,K,14]$. Có thể ghép cộng baseline, chuyển layout và ghi đầu ra: gather lấy các symbol cách nhau $K$ phần tử, rồi ghi liên tiếp theo symbol. Một nhóm tám, một nhóm bốn và hai phần tử vô hướng bao phủ đủ 14 symbol. Gather phục vụ bố trí dữ liệu cụ thể này; không được mặc định nhanh hơn mọi cách transpose khác.
+
+\subsection{Chiếu FiLM và thứ tự tích lũy}
+Lớp sinh FiLM là phép nhân ma trận $4\rightarrow256$. Các trọng số được chuyển từ dạng $[256,4]$ sang bốn hàng 256 phần tử một lần lúc khởi tạo, để xử lý tám đầu ra liên tiếp. Tích đầu tiên được tính bằng multiply; ba thành phần sau cộng bằng FMA theo đúng thứ tự bốn đặc trưng của Gemm đã xác minh, rồi mới cộng bias. Trong khi đó, residual--FiLM và depthwise tiếp tục dùng multiply/add riêng theo mốc của chúng. Chế độ số học nghiêm ngặt và quy tắc không tự hợp nhất phép toán giúp kiểm soát thay đổi ngoài ý muốn; các intrinsics FMA chỉ xuất hiện nơi được chỉ định.
+
+Kết quả số có thể phụ thuộc CPU và thư viện thực thi. Khi đổi môi trường tính toán, cần kiểm tra lại sai lệch đầu ra và thời gian suy luận. Đúng về công thức chưa đủ để kết luận đầu ra FP32 giống nhau từng phần tử.
+
+\subsection{Lựa chọn các phép toán để tối ưu}
+Cấu hình tối ưu được đánh giá với $B=R=1$, $K=300$. Các thay đổi được giữ lại gồm đóng gói đặc trưng, chiếu FiLM, depthwise--ReLU, residual--FiLM và ghép đầu ra. Phép logarit và tính trung bình tiếp tục dùng thư viện suy luận để giữ hành vi số học. Stem, hai pointwise của mỗi block và head cũng sử dụng convolution của thư viện suy luận. Vì thế không nên gọi đây là toàn bộ convolution tự viết bằng AVX2.
+
+Pointwise trộn nhiều kênh có thể tận dụng kernel thư viện, cách đóng gói và layout đã tối ưu. Thay riêng một lớp có thể tăng chi phí chuyển layout. Quyết định cần dựa trên thời gian của cả mạng với cùng ranh giới đo; số MAC ít hoặc một kernel chạy nhanh chưa đủ bảo đảm suy luận nhanh \cite{sze}.
+
+Trước khi dùng lệnh vector, cần kiểm tra hỗ trợ AVX, FMA, AVX2 và khả năng lưu trạng thái thanh ghi của hệ điều hành. Nếu không đáp ứng, sử dụng đường thực thi chuẩn. Kernel có kích thước cố định chỉ áp dụng trong phạm vi đã kiểm thử. Thời gian gọi mạng và thời gian chuẩn bị--chạy--khôi phục cần được đo riêng.

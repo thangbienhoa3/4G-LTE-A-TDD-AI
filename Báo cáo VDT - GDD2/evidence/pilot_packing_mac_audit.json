@@ -1,0 +1,24 @@
+{
+  "teacher": {
+    "mac_by_layer": {
+      "stem": 192000,
+      "film_generator": 1024,
+      "depthwise": 691200,
+      "pointwise": 9830400,
+      "head": 537600
+    },
+    "mac_total": 11252224,
+    "flop_2_per_mac": 22504448
+  },
+  "student": {
+    "mac_by_layer": {
+      "stem": 134400,
+      "film_generator": 1024,
+      "depthwise": 115200,
+      "pointwise": 4915200,
+      "head": 268800
+    },
+    "mac_total": 5434624,
+    "flop_2_per_mac": 10869248
+  }
+}
